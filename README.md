@@ -58,37 +58,30 @@ Buka http://localhost:3000. Kamera butuh HTTPS atau localhost. Kalau kamera tida
    Tanpa langkah ini, email hanya berisi link, padahal app meminta kode.
 4. Project Settings > API: salin Project URL, anon key, dan service_role key.
 
-### 2. Kunci notifikasi (VAPID)
+### 2. Variabel lingkungan di Vercel
 
-```bash
-npx web-push generate-vapid-keys
-```
+Project Vercel sudah berisi `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, dan `CRON_SECRET`. Tambahkan tiga variabel dari Supabase di Project Settings > Environment Variables:
 
-### 3. Variabel lingkungan
+| Nama | Isi |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon public key |
+| `SUPABASE_SERVICE_ROLE_KEY` | service_role key (rahasia) |
 
-Salin `.env.example` menjadi `.env.local` dan isi semuanya. Di Vercel, isi variabel yang sama di Project Settings > Environment Variables. `SUPABASE_SERVICE_ROLE_KEY` dan `VAPID_PRIVATE_KEY` adalah rahasia: jangan beri awalan `NEXT_PUBLIC_` dan jangan di-commit.
+Lalu buka tab Deployments dan pilih Redeploy pada deployment terakhir, supaya variabel baru terpakai.
 
-### 4. Pengingat terjadwal
+Untuk menjalankan di komputer, salin `.env.example` menjadi `.env.local` dan isi variabel yang sama. Kunci VAPID baru bisa dibuat dengan `npx web-push generate-vapid-keys`.
 
-Pengingat dikirim oleh Edge Function `supabase/functions/pengingat`.
+### 3. Pengingat terjadwal
 
-```bash
-npx supabase login
-```
+Pengingat dikirim oleh `app/api/pengingat`, dipanggil Supabase Cron tiap 5 menit. Di dashboard Supabase, buka Integrations > Cron > Create job:
 
-```bash
-npx supabase link --project-ref ID_PROJECT_KAMU
-```
+- Schedule: `*/5 * * * *`
+- Type: HTTP Request, method POST
+- URL: `https://elevo-coral.vercel.app/api/pengingat`
+- Header: `Authorization` dengan isi `Bearer ` diikuti nilai `CRON_SECRET` dari Vercel
 
-```bash
-npx supabase secrets set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=mailto:emailmu@contoh.com
-```
-
-```bash
-npx supabase functions deploy pengingat
-```
-
-Lalu di dashboard Supabase, buka Integrations > Cron > Create job: jadwal `*/5 * * * *`, tipe Supabase Edge Function, pilih `pengingat`.
+Endpoint yang sama juga menghapus foto yang lebih tua dari 6 bulan.
 
 | Kapan | Ke | Isi |
 |---|---|---|
@@ -99,11 +92,11 @@ Lalu di dashboard Supabase, buka Integrations > Cron > Create job: jadwal `*/5 *
 | Pemantau cek | Teman | Disetujui atau diminta ulang |
 | 22.00, belum WO | Berdua | Hari ini belum WO |
 
-### 5. Deploy ke Vercel
+### 4. Deploy otomatis dari GitHub
 
-Import repo ini di [vercel.com/new](https://vercel.com/new), isi variabel lingkungan, lalu Deploy.
+Project Vercel `elevo` belum tersambung ke repo karena aplikasi Vercel belum punya akses ke JOHN1507/Elevo. Di Vercel buka Project Settings > Git > Connect Git Repository, izinkan akses ke repo ini, lalu pilih `main` sebagai Production Branch.
 
-### 6. Install di HP
+### 5. Install di HP
 
 - **Android (Chrome)**: buka web-nya, ketuk menu ⋮ > Install app.
 - **iPhone**: butuh iOS 16.4 ke atas. Buka di Safari, ketuk Bagikan > Tambahkan ke Layar Utama, lalu buka Elevo dari Home Screen dan nyalakan notifikasi di Pengaturan.
@@ -127,7 +120,8 @@ Import repo ini di [vercel.com/new](https://vercel.com/new), isi variabel lingku
 | `lib/gif.ts` | Pemetaan gerakan ke GIF ExerciseDB |
 | `lib/data.ts` | Tipe data, streak, data demo |
 | `public/sw.js` | Service worker: cache offline dan push |
-| `supabase/` | Skema database dan Edge Function pengingat |
+| `app/api/pengingat/` | Pengingat terjadwal dan hapus foto lama |
+| `supabase/` | Skema database |
 | `docs/` | Catatan perencanaan (vault Obsidian) |
 
 ## GIF gerakan
