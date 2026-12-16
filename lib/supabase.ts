@@ -30,5 +30,9 @@ export type Pasangan = { teman_id: string; pemantau_id: string | null; kode: str
 /** Pesan error dari fungsi SQL (raise exception) tanpa awalan teknis. */
 export function pesanError(e: unknown) {
   const m = (e as { message?: string })?.message ?? String(e);
+  if (/failed to fetch|networkerror|load failed|fetch failed/i.test(m)) {
+    return "Tidak bisa terhubung ke server. Periksa koneksi internet, lalu coba lagi.";
+  }
+  if (/rate limit|too many/i.test(m)) return "Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.";
   return m.replace(/^.*?ERROR:\s*/, "");
 }

@@ -48,19 +48,32 @@ export function AkunProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     const uid = s.user.id;
-    const { data: p } = await sb().from("profiles").select("*").eq("id", uid).maybeSingle();
-    const { data: pas } = await sb()
-      .from("pasangan")
-      .select("*")
-      .or(`teman_id.eq.${uid},pemantau_id.eq.${uid}`)
-      .maybeSingle();
-    const idRekan = pas ? (pas.teman_id === uid ? pas.pemantau_id : pas.teman_id) : null;
-    const { data: r } = idRekan
-      ? await sb().from("profiles").select("*").eq("id", idRekan).maybeSingle()
-      : { data: null };
-    setProfil(p);
-    setPasangan(pas);
-    setRekan(r);
+    const kunci = `elevo.akun.${uid}`;
+    try {
+      const { data: p, error: e1 } = await sb().from("profiles").select("*").eq("id", uid).maybeSingle();
+      const { data: pas, error: e2 } = await sb()
+        .from("pasangan")
+        .select("*")
+        .or(`teman_id.eq.${uid},pemantau_id.eq.${uid}`)
+        .maybeSingle();
+      if (e1 || e2) throw e1 ?? e2;
+      const idRekan = pas ? (pas.teman_id === uid ? pas.pemantau_id : pas.teman_id) : null;
+      const { data: r } = idRekan
+        ? await sb().from("profiles").select("*").eq("id", idRekan).maybeSingle()
+        : { data: null };
+      setProfil(p);
+      setPasangan(pas);
+      setRekan(r);
+      localStorage.setItem(kunci, JSON.stringify({ p, pas, r }));
+    } catch {
+      // Offline: pakai data akun terakhir yang tersimpan di perangkat.
+      const simpan = JSON.parse(localStorage.getItem(kunci) ?? "null");
+      if (simpan) {
+        setProfil(simpan.p);
+        setPasangan(simpan.pas);
+        setRekan(simpan.r);
+      }
+    }
     setMemuat(false);
   }, []);
 

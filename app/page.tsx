@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useAkun, useWajibMasuk } from "@/components/Akun";
 import { Api, Memuat, Shell } from "@/components/ui";
 import * as repo from "@/lib/repo";
+import { pesanError } from "@/lib/supabase";
 import {
   HARI_JADWAL,
   JAM_JADWAL,
@@ -33,7 +34,7 @@ export default function Beranda() {
     repo
       .riwayat(uid)
       .then(setSesi)
-      .catch((e) => setGalat(String(e.message ?? e)));
+      .catch((e) => setGalat(pesanError(e)));
   }, [akun.demo, boleh, uid]);
 
   if (!boleh || !sesi) {
