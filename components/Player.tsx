@@ -128,7 +128,7 @@ export function Player({
   const gif = gifData && !gifGagal.includes(gifData.url) ? gifData : undefined;
 
   return (
-    <div className={`-mx-5 -mt-5 flex min-h-dvh flex-col px-5 pt-5 pb-6 ${istirahat ? "bg-tinta text-kertas" : ""}`}>
+    <div className={`-mx-5 -mt-5 flex min-h-dvh flex-col px-5 pt-5 pb-6 ${istirahat ? "matras-garis text-kertas" : ""}`}>
       <header className="flex items-center justify-between gap-3">
         <button type="button" onClick={onKeluar} className="rounded-full px-3 py-2 font-bold opacity-70 hover:opacity-100">
           Keluar
@@ -177,7 +177,7 @@ export function Player({
         </section>
       ) : (
         <section className="flex flex-1 flex-col">
-          <div className="relative mt-4 grid h-60 place-items-center overflow-hidden rounded-[28px] bg-kertas">
+          <div className="tetap-terang relative mt-4 grid h-60 place-items-center overflow-hidden rounded-[28px] bg-kertas">
             {gif ? (
               // GIF anatomi dari ExerciseDB; figur dipakai kalau belum ada.
               <img

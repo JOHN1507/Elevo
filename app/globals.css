@@ -8,11 +8,43 @@
   --color-anatomi: #9aa5ae;     /* figur gerakan */
   --color-api: #f2a20c;         /* streak */
   --color-api-gelap: #b86e00;
+  --color-api-teks: #a35f00;    /* teks oranye yang tetap terbaca di latar terang */
   --color-sah: #0f7b6c;         /* disetujui / syarat terpenuhi */
   --color-bata: #b9432f;        /* tidak sah / minta ulang */
 
   --font-display: var(--font-barlow), "Arial Narrow", sans-serif;
   --font-sans: var(--font-atkinson), system-ui, sans-serif;
+}
+
+/* Mode gelap: kelas "gelap" di <html>, dipasang oleh lib/tema.ts sebelum halaman tampil. */
+html.gelap {
+  --color-matras: #0d1821;
+  --color-kertas: #172633;
+  --color-tinta: #e8eef2;
+  --color-tinta-2: #a2b2be;
+  --color-anatomi: #5f707c;
+  --color-api-gelap: #8f5600;
+  --color-api-teks: #f5b53d;
+  --color-sah: #2fb5a1;
+  --color-bata: #e8705b;
+  color-scheme: dark;
+}
+
+/*
+ * Area yang memakai warna mode terang di kedua mode: isi panel gelap
+ * (matras-garis) dan kotak GIF berlatar putih.
+ */
+html.gelap .matras-garis,
+html.gelap .tetap-terang {
+  --color-matras: #e3e9ed;
+  --color-kertas: #f6f8f9;
+  --color-tinta: #172a3a;
+  --color-tinta-2: #4b5d6b;
+  --color-anatomi: #9aa5ae;
+  --color-api-gelap: #b86e00;
+  --color-api-teks: #a35f00;
+  --color-sah: #0f7b6c;
+  --color-bata: #b9432f;
 }
 
 html {
@@ -48,6 +80,10 @@ body {
     rgb(255 255 255 / 0.028) 0 1px,
     transparent 1px 7px
   );
+}
+html.gelap .matras-garis {
+  background-color: #07111a;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
 }
 
 /* Figur anatomi: gerakan naik turun sederhana sampai GIF asli dipasang. */

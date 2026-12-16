@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible, Barlow_Condensed } from "next/font/google";
 import { AkunProvider } from "@/components/Akun";
+import { SKRIP_TEMA } from "@/lib/tema-skrip";
 import "./globals.css";
 
 const barlow = Barlow_Condensed({
@@ -30,7 +31,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={`${barlow.variable} ${atkinson.variable}`}>
+    <html lang="id" className={`${barlow.variable} ${atkinson.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SKRIP_TEMA }} />
+      </head>
       <body className="antialiased">
         <AkunProvider>{children}</AkunProvider>
       </body>

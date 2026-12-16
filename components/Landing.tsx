@@ -32,7 +32,7 @@ export default function Landing({ tamu = true }: { tamu?: boolean }) {
   return (
     <div className="mx-auto w-full max-w-5xl px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-16">
       <header className="flex items-center justify-between">
-        <p className="angka text-3xl font-extrabold">elevo</p>
+        <p className="angka text-3xl font-extrabold">Elevo</p>
         {tamu ? (
           <Link href="/masuk" className="rounded-full px-4 py-2 font-bold hover:bg-kertas">
             Masuk
@@ -107,7 +107,7 @@ export default function Landing({ tamu = true }: { tamu?: boolean }) {
         <ol className="mt-6 grid gap-3 md:grid-cols-5">
           {LANGKAH.map((l, i) => (
             <li key={l.judul} className="flex gap-4 rounded-3xl bg-kertas p-5 md:flex-col md:gap-2">
-              <span className="angka w-8 shrink-0 text-5xl font-extrabold text-api-gelap">{i + 1}</span>
+              <span className="angka w-8 shrink-0 text-5xl font-extrabold text-api-teks">{i + 1}</span>
               <div>
                 <h3 className="text-lg font-bold">{l.judul}</h3>
                 <p className="mt-1 text-tinta-2">{l.isi}</p>

@@ -18,7 +18,9 @@ Web app (PWA) untuk latihan bodyweight di rumah, dengan bukti latihan. Satu oran
   5. Foto bukti depan, kiri, kanan dengan garis panduan posisi dan timer 5 detik
   6. Mood sesudah latihan dan catatan singkat
   7. Daftar syarat sesi sah. Server memeriksa ulang semua syarat sebelum menerima sesi.
-- **Menu**: ringkasan streak, sesi minggu ini, dan berat terakhir, plus pintasan ke latihan, cek sesi, riwayat, dan setiap bagian Pengaturan.
+- **Menu**: sapaan, satu kartu aksi utama (mulai atau lanjutkan latihan, atau sesi yang perlu dicek), streak dengan titik minggu ini, perubahan berat 30 hari, menit latihan bulan ini, dan pintasan berwarna ke setiap fitur.
+- **Mode terang dan gelap**: pilih Terang, Gelap, atau Ikuti HP di Menu, Pengaturan, atau sidebar laptop. Pilihan tersimpan di perangkat.
+- **Tampilan laptop**: dari lebar 1024 px muncul sidebar, dari 1280 px halaman utama terbagi dua kolom.
 - **Riwayat**: semua sesi beserta statusnya, total sesi sah, dan total menit latihan. Pemantau melihat riwayat temannya.
 - **Dashboard pemantau**: sesi yang perlu dicek beserta 4 foto, tombol Setujui atau Minta ulang, grafik rata-rata berat mingguan, riwayat.
 - **Notifikasi**: pengingat jadwal, pemberitahuan saat teman mulai atau selesai, dan hasil cek pemantau.

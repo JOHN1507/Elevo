@@ -104,7 +104,7 @@ export default function Beranda() {
             `Hai, ${akun.profil.nama}`
           ) : (
             <>
-              <span className="lg:hidden">elevo</span>
+              <span className="lg:hidden">Elevo</span>
               <span className="hidden lg:inline">Latihanku</span>
             </>
           )}
@@ -289,7 +289,7 @@ export default function Beranda() {
                       Program {id}: {p.judul}
                     </span>
                     <span className={`block text-tinta-2`}>{p.ringkas}</span>
-                    <span className={`mt-1 block truncate text-sm ${aktif ? "text-api-gelap" : "text-tinta-2"}`}>
+                    <span className={`mt-1 block truncate text-sm ${aktif ? "text-api-teks" : "text-tinta-2"}`}>
                       {[...new Set(p.gerakan.map((g) => g.nama))].slice(0, 4).join(", ")}
                     </span>
                   </span>

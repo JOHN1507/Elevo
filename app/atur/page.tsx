@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAkun } from "@/components/Akun";
-import { Shell, Tombol } from "@/components/ui";
+import { PilihTema, Shell, Tombol } from "@/components/ui";
 import { NAMA_HARI } from "@/lib/data";
 import { matikanPush, nyalakanPush, statusPush, type StatusPush } from "@/lib/push";
 import { hapusSemuaFoto } from "@/lib/repo";
@@ -31,6 +31,7 @@ export default function Atur() {
       </p>
       {a.profil.peran === "teman" ? <BagianTeman /> : <BagianPemantau />}
       <BagianNotif />
+      <BagianTampilan />
       {a.profil.peran === "teman" && <BagianFoto />}
       <section className="mt-10">
         <Tombol varian="kedua" className="w-full" onClick={() => sb().auth.signOut()}>
@@ -47,6 +48,18 @@ function Judul({ children, id }: { children: React.ReactNode; id?: string }) {
     <h2 id={id} className="angka mt-10 scroll-mt-6 text-3xl font-extrabold">
       {children}
     </h2>
+  );
+}
+
+function BagianTampilan() {
+  return (
+    <>
+      <Judul id="tampilan">Tampilan</Judul>
+      <p className="mt-1 text-tinta-2">Mode gelap lebih nyaman untuk latihan pagi buta atau malam hari.</p>
+      <div className="mt-3 rounded-3xl bg-kertas p-3">
+        <PilihTema />
+      </div>
+    </>
   );
 }
 
@@ -347,6 +360,7 @@ function AturDemo() {
       >
         Hapus data demo
       </Tombol>
+      <BagianTampilan />
     </Shell>
   );
 }

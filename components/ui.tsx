@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MOODS, type Mood } from "@/lib/data";
 import { sb } from "@/lib/supabase";
+import { useTema, type Tema } from "@/lib/tema";
 import { useAkun } from "./Akun";
 
 export function Memuat() {
@@ -130,7 +131,7 @@ function Sidebar() {
     <aside className="matras-garis fixed inset-y-0 left-0 z-20 hidden w-[17rem] flex-col px-4 py-7 text-kertas lg:flex">
       <Link href={a.profil?.peran === "pemantau" ? "/pemantau" : "/"} className="flex items-center gap-2 px-3">
         <Api className="h-9 w-auto" />
-        <span className="angka text-4xl font-extrabold">elevo</span>
+        <span className="angka text-4xl font-extrabold">Elevo</span>
       </Link>
       <nav aria-label="Navigasi utama" className="mt-10 flex flex-col gap-1">
         {items.map((it) => {
@@ -150,7 +151,10 @@ function Sidebar() {
           );
         })}
       </nav>
-      <div className="mt-auto border-t border-white/10 px-3 pt-5">
+      <div className="mt-auto px-1">
+        <PilihTema diPanel ringkas />
+      </div>
+      <div className="mt-5 border-t border-white/10 px-3 pt-5">
         {a.demo ? (
           <p className="text-sm text-kertas/60">Mode demo. Data contoh tersimpan di browser ini.</p>
         ) : (
@@ -200,6 +204,71 @@ function BottomNav() {
         })}
       </div>
     </nav>
+  );
+}
+
+const PILIHAN_TEMA: { t: Tema; label: string; ikon: React.ReactNode }[] = [
+  {
+    t: "terang",
+    label: "Terang",
+    ikon: (
+      <>
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4" />
+      </>
+    ),
+  },
+  { t: "gelap", label: "Gelap", ikon: <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /> },
+  {
+    t: "sistem",
+    label: "Ikuti HP",
+    ikon: (
+      <>
+        <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
+        <path d="M10.5 18.5h3" />
+      </>
+    ),
+  },
+];
+
+/** Pilihan mode terang, gelap, atau ikut pengaturan HP. `diPanel` untuk dipakai di atas panel gelap. */
+export function PilihTema({ diPanel = false, ringkas = false }: { diPanel?: boolean; ringkas?: boolean }) {
+  const [tema, setTema] = useTema();
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Tampilan"
+      className={`grid grid-cols-3 gap-1 rounded-2xl p-1 ${diPanel ? "bg-white/8" : "bg-matras"}`}
+    >
+      {PILIHAN_TEMA.map((p) => {
+        const aktif = tema === p.t;
+        return (
+          <button
+            key={p.t}
+            type="button"
+            role="radio"
+            aria-checked={aktif}
+            aria-label={ringkas ? p.label : undefined}
+            title={p.label}
+            onClick={() => setTema(p.t)}
+            className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-sm font-bold transition-colors ${
+              aktif
+                ? diPanel
+                  ? "bg-api text-tinta"
+                  : "bg-kertas text-tinta shadow-sm"
+                : diPanel
+                  ? "text-kertas/60 hover:text-kertas"
+                  : "text-tinta-2 hover:text-tinta"
+            }`}
+          >
+            <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              {p.ikon}
+            </svg>
+            {!ringkas && p.label}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 

@@ -2,12 +2,20 @@
 
 import Link from "next/link";
 import { useAkun, useWajibMasuk } from "@/components/Akun";
-import { Api, Memuat, Shell } from "@/components/ui";
+import { Api, Figur, Memuat, PilihTema, Shell } from "@/components/ui";
 import { useRiwayat } from "@/components/useRiwayat";
-import { HARI_JADWAL, STATUS_SAH, hitungStreak, sameDay } from "@/lib/data";
+import { HARI_JADWAL, JAM_JADWAL, NAMA_HARI, STATUS_SAH, hitungStreak, sameDay } from "@/lib/data";
 import { sb } from "@/lib/supabase";
 
-type Item = { href: string; judul: string; isi: string; ikon: React.ReactNode; angka?: number };
+type Warna = "api" | "sah" | "bata" | "tinta";
+type Pintasan = { href: string; judul: string; isi: string; ikon: React.ReactNode; warna: Warna; angka?: number };
+
+const CHIP: Record<Warna, string> = {
+  api: "bg-api/20 text-api-teks",
+  sah: "bg-sah/15 text-sah",
+  bata: "bg-bata/15 text-bata",
+  tinta: "bg-tinta/10 text-tinta",
+};
 
 const IKON = {
   mulai: <path d="M8 5.5v13l10.5-6.5z" />,
@@ -53,6 +61,13 @@ const IKON = {
       <path d="M12 11v5.5M12 7.5v.5" />
     </>
   ),
+  atur: (
+    <>
+      <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+      <circle cx="16" cy="7" r="2" />
+      <circle cx="8" cy="17" r="2" />
+    </>
+  ),
 };
 
 function Ikon({ children, className = "h-6 w-6" }: { children: React.ReactNode; className?: string }) {
@@ -72,6 +87,13 @@ function Ikon({ children, className = "h-6 w-6" }: { children: React.ReactNode; 
   );
 }
 
+function sapaan(jam: number) {
+  if (jam < 11) return "Selamat pagi";
+  if (jam < 15) return "Selamat siang";
+  if (jam < 18) return "Selamat sore";
+  return "Selamat malam";
+}
+
 export default function Menu() {
   const a = useAkun();
   const boleh = useWajibMasuk();
@@ -80,175 +102,239 @@ export default function Menu() {
   if (!boleh) return <Memuat />;
 
   const peran = a.demo ? "demo" : a.profil!.peran;
+  const teman = peran === "teman" ? a.profil : a.rekan;
   const tersambung = a.demo || !!a.rekan;
-  const jadwal = a.demo ? HARI_JADWAL : (peran === "teman" ? a.profil! : a.rekan)?.jadwal_hari ?? HARI_JADWAL;
+  const jadwal = a.demo ? HARI_JADWAL : (teman?.jadwal_hari ?? HARI_JADWAL);
+  const jam = a.demo ? JAM_JADWAL : (teman?.jadwal_jam?.slice(0, 5).replace(":", ".") ?? "");
   const hariIni = new Date();
+  const nama = a.demo ? "Tamu demo" : a.profil!.nama;
 
-  // Ringkasan minggu berjalan, Senin sampai hari ini.
+  const semua = sesi ?? [];
+  const sah = semua.filter((s) => STATUS_SAH.includes(s.status));
   const senin = new Date(hariIni);
   senin.setHours(0, 0, 0, 0);
   senin.setDate(senin.getDate() - ((senin.getDay() + 6) % 7));
-  const sah = (sesi ?? []).filter((s) => STATUS_SAH.includes(s.status));
+  const minggu = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(senin);
+    d.setDate(d.getDate() + i);
+    return d;
+  });
   const mingguIni = sah.filter((s) => new Date(s.tanggal) >= senin).length;
-  const targetMinggu = jadwal.length;
   const streak = sesi ? hitungStreak(sesi, jadwal, hariIni).streak : null;
-  const beratTerakhir = (sesi ?? []).find((s) => s.berat !== null)?.berat ?? null;
-  const perluCek = (sesi ?? []).filter((s) => s.status === "menunggu").length;
+  const perluCek = semua.filter((s) => s.status === "menunggu").length;
+  const berjalan = semua.find((s) => s.status === "berjalan" && sameDay(new Date(s.tanggal), hariIni));
   const sudahHariIni = sah.some((s) => sameDay(new Date(s.tanggal), hariIni));
+  const jadwalHariIni = jadwal.includes(hariIni.getDay());
 
-  const utama: Item[] = [
-    ...(peran !== "pemantau"
+  // Berat: data terbaru dibanding data terlama dalam 30 hari terakhir.
+  const berat = semua.filter((s) => s.berat !== null);
+  const batas = new Date(hariIni.getTime() - 30 * 864e5);
+  const beratBaru = berat[0]?.berat ?? null;
+  const beratLama = [...berat].reverse().find((s) => new Date(s.tanggal) >= batas)?.berat ?? null;
+  const selisih = beratBaru !== null && beratLama !== null ? beratBaru - beratLama : null;
+  const menitBulanIni = Math.round(
+    sah
+      .filter((s) => {
+        const d = new Date(s.tanggal);
+        return d.getMonth() === hariIni.getMonth() && d.getFullYear() === hariIni.getFullYear();
+      })
+      .reduce((t, s) => t + s.durasi, 0) / 60,
+  );
+
+  // Kartu aksi utama: satu hal terpenting untuk dilakukan sekarang.
+  const aksi =
+    peran === "pemantau"
+      ? !tersambung
+        ? { href: "/atur#sambung", kecil: "Belum tersambung", judul: "Masukkan kode", isi: "Minta kode 6 huruf dari temanmu.", terang: true }
+        : berjalan
+          ? { href: "/pemantau", kecil: `${a.rekan!.nama} sedang latihan`, judul: "Pantau sesinya", isi: "Kamu dapat notifikasi saat sesinya terkirim.", terang: true }
+          : perluCek
+            ? { href: "/pemantau", kecil: "Menunggu kamu", judul: `${perluCek} sesi perlu dicek`, isi: "Lihat foto dan durasinya, lalu setujui atau minta ulang.", terang: true }
+            : { href: "/pemantau", kecil: "Beres", judul: "Semua sesi sudah dicek", isi: "Sesi baru muncul setelah temanmu mengirimnya.", terang: false }
+      : berjalan
+        ? { href: "/latihan", kecil: "Sesi belum selesai", judul: "Lanjutkan sesi", isi: "Selesaikan dan kirim sebelum pukul 23.59.", terang: true }
+        : sudahHariIni
+          ? { href: "/riwayat", kecil: "Hari ini", judul: "Latihan beres", isi: "Sesimu sudah terkirim ke pemantau.", terang: false }
+          : jadwalHariIni
+            ? { href: "/", kecil: `Jadwal hari ini, ${jam}`, judul: "Mulai latihan", isi: "Program A 13 menit atau Program B 15 menit.", terang: true }
+            : { href: "/", kecil: "Hari ini rest day", judul: "Mau latihan?", isi: "Rest day tidak memutus streak. Latihan tetap boleh.", terang: false };
+
+  const pintasan: Pintasan[] = [
+    ...(peran === "demo"
+      ? [{ href: "/pemantau", judul: "Cek sesi", isi: "Tampilan pemantau", ikon: IKON.cek, warna: "sah" as Warna, angka: perluCek }]
+      : []),
+    { href: "/riwayat", judul: "Riwayat", isi: "Semua sesi dan statusnya", ikon: IKON.riwayat, warna: "tinta" },
+    ...(peran === "teman"
       ? [
-          {
-            href: "/",
-            judul: sudahHariIni ? "Latihan beres" : "Mulai latihan",
-            isi: sudahHariIni ? "Sesi hari ini sudah terkirim" : "Pilih Program A atau B",
-            ikon: IKON.mulai,
-          },
+          { href: "/atur#jadwal", judul: "Jadwal", isi: jam ? `Mulai pukul ${jam}` : "Hari dan jam", ikon: IKON.jadwal, warna: "api" as Warna },
+          { href: "/atur#pemantau", judul: "Pemantau", isi: a.rekan ? a.rekan.nama : "Bagikan kodemu", ikon: IKON.kode, warna: "sah" as Warna },
         ]
       : []),
-    ...(peran !== "teman"
-      ? [{ href: "/pemantau", judul: "Cek sesi", isi: "Setujui atau minta ulang", ikon: IKON.cek, angka: perluCek }]
+    ...(peran === "pemantau"
+      ? [{ href: "/atur#sambung", judul: "Teman", isi: a.rekan ? a.rekan.nama : "Masukkan kode", ikon: IKON.kode, warna: "sah" as Warna }]
       : []),
-    { href: "/riwayat", judul: "Riwayat", isi: "Semua sesi dan statusnya", ikon: IKON.riwayat },
+    ...(peran !== "demo"
+      ? [{ href: "/atur#notif", judul: "Notifikasi", isi: "Pengingat dan kabar sesi", ikon: IKON.notif, warna: "bata" as Warna }]
+      : []),
+    ...(peran === "teman"
+      ? [{ href: "/atur#foto", judul: "Foto bukti", isi: "Kelola fotomu", ikon: IKON.foto, warna: "tinta" as Warna }]
+      : []),
+    ...(peran === "demo"
+      ? [{ href: "/atur", judul: "Pengaturan", isi: "Hapus data demo", ikon: IKON.atur, warna: "api" as Warna }]
+      : []),
+    { href: "/tentang", judul: "Tentang Elevo", isi: "Cara kerja dan aturan", ikon: IKON.info, warna: "tinta" },
   ];
-
-  const atur: Item[] = a.demo
-    ? [{ href: "/atur", judul: "Pengaturan demo", isi: "Hapus data contoh", ikon: IKON.jadwal }]
-    : [
-        ...(peran === "teman"
-          ? [
-              { href: "/atur#jadwal", judul: "Jadwal latihan", isi: "Hari dan jam mulai", ikon: IKON.jadwal },
-              {
-                href: "/atur#pemantau",
-                judul: "Kode pemantau",
-                isi: a.rekan ? `Tersambung dengan ${a.rekan.nama}` : "Bagikan kode ke temanmu",
-                ikon: IKON.kode,
-              },
-            ]
-          : [
-              {
-                href: "/atur#sambung",
-                judul: a.rekan ? "Teman yang dipantau" : "Sambungkan ke teman",
-                isi: a.rekan ? a.rekan.nama : "Masukkan kode 6 huruf",
-                ikon: IKON.kode,
-              },
-            ]),
-        { href: "/atur#notif", judul: "Notifikasi", isi: "Pengingat dan kabar sesi", ikon: IKON.notif },
-        ...(peran === "teman"
-          ? [{ href: "/atur#foto", judul: "Foto", isi: "Hapus semua foto buktimu", ikon: IKON.foto }]
-          : []),
-      ];
-
-  // Item ganjil terakhir dibuat selebar dua kolom.
-  const lebar = (i: number) => utama.length % 2 === 1 && i === utama.length - 1;
 
   return (
     <Shell>
-      <header>
-        <h1 className="angka text-5xl font-extrabold">Menu</h1>
-        <p className="mt-1 text-tinta-2">
-          {a.demo
-            ? "Mode demo, data contoh"
-            : `${a.profil!.nama}, ${peran === "teman" ? "yang latihan" : "pemantau"}`}
-        </p>
+      <header className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-tinta-2">{sapaan(hariIni.getHours())},</p>
+          <h1 className="angka mt-1 truncate text-5xl font-extrabold lg:text-6xl">{nama}</h1>
+          <p className="mt-2 text-sm text-tinta-2">
+            {hariIni.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}
+            {peran === "pemantau" && a.rekan && `. Memantau ${a.rekan.nama}`}
+          </p>
+        </div>
+        <span
+          aria-hidden="true"
+          className="angka grid h-14 w-14 shrink-0 place-items-center rounded-full bg-api text-3xl font-extrabold text-tinta lg:hidden"
+        >
+          {nama.charAt(0).toUpperCase()}
+        </span>
       </header>
 
-      {/* Ringkasan */}
-      {tersambung || peran === "teman" ? (
-        <section aria-label="Ringkasan" className="mt-5 grid grid-cols-2 gap-3 lg:mt-8 lg:grid-cols-4">
-          <div className="matras-garis relative col-span-2 flex items-center lg:py-6 justify-between overflow-hidden rounded-3xl px-5 py-4 text-kertas">
-            <div>
-              <p className="angka text-6xl font-extrabold">{streak ?? "–"}</p>
-              <p className="mt-1 text-kertas/70">
-                hari jadwal beruntun{peran === "pemantau" && a.rekan ? `, ${a.rekan.nama}` : ""}
-              </p>
-            </div>
-            <Api className="h-20 w-auto" />
+      <div className="mt-6 grid gap-3 lg:grid-cols-3">
+        {/* Aksi utama */}
+        <Link
+          href={aksi.href}
+          className={`group relative flex min-h-52 overflow-hidden rounded-[2rem] p-6 lg:col-span-2 ${
+            aksi.terang ? "tetap-terang bg-api text-tinta" : "bg-kertas"
+          }`}
+        >
+          <div className="relative z-10 flex max-w-[68%] flex-col">
+            <p className={`text-sm font-bold ${aksi.terang ? "text-tinta/70" : "text-tinta-2"}`}>{aksi.kecil}</p>
+            <p className="angka mt-2 text-5xl font-extrabold lg:text-6xl">{aksi.judul}</p>
+            <p className={`mt-2 ${aksi.terang ? "text-tinta/80" : "text-tinta-2"}`}>{aksi.isi}</p>
+            <span className="mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-tinta px-4 py-2 font-bold text-kertas transition-transform group-active:scale-95">
+              <Ikon className="h-4 w-4">{IKON.mulai}</Ikon>
+              Buka
+            </span>
           </div>
-          <div className="rounded-3xl bg-kertas p-4">
-            <p className="angka text-5xl font-extrabold">
-              {sesi ? mingguIni : "–"}
-              <span className="text-3xl text-anatomi">/{targetMinggu}</span>
-            </p>
-            <p className="mt-1 text-sm text-tinta-2">sesi minggu ini</p>
-          </div>
-          <div className="rounded-3xl bg-kertas p-4">
-            <p className="angka text-5xl font-extrabold">
-              {beratTerakhir !== null ? beratTerakhir.toFixed(1) : "–"}
-              {beratTerakhir !== null && <span className="text-3xl text-anatomi"> kg</span>}
-            </p>
-            <p className="mt-1 text-sm text-tinta-2">berat terakhir</p>
-          </div>
-        </section>
-      ) : (
-        <Link href="/atur#sambung" className="matras-garis mt-5 block rounded-3xl p-5 text-kertas">
-          <p className="angka text-3xl font-extrabold">Belum tersambung</p>
-          <p className="mt-1 text-kertas/70">Minta kode 6 huruf dari temanmu, lalu masukkan di sini.</p>
+          <Figur
+            gerak={aksi.terang}
+            className="pointer-events-none absolute -right-3 bottom-0 h-44 w-auto opacity-90 lg:right-6 lg:h-52"
+          />
         </Link>
-      )}
 
-      <div className="lg:mt-10 lg:grid lg:grid-cols-2 lg:items-start lg:gap-10">
-        {/* Menu utama */}
-        <nav aria-label="Menu utama" className="mt-8 grid grid-cols-2 gap-3 lg:mt-0">
-          {utama.map((it, i) => (
-            <Link
-              key={it.href}
-              href={it.href}
-              className={`relative flex rounded-3xl p-4 transition-colors ${
-                i === 0 ? "bg-api text-tinta" : "bg-kertas hover:bg-white"
-              } ${lebar(i) ? "col-span-2 flex-row items-center gap-3" : "min-h-36 flex-col justify-between"}`}
-            >
-              <Ikon className="h-8 w-8">{it.ikon}</Ikon>
-              <span className={lebar(i) ? "flex-1" : "mt-6"}>
-                <span className="block text-lg leading-tight font-bold">{it.judul}</span>
-                <span className={`block text-sm ${i === 0 ? "text-tinta/75" : "text-tinta-2"}`}>{it.isi}</span>
-              </span>
-              {!!it.angka && (
-                <span className="angka absolute top-3 right-3 grid h-9 min-w-9 place-items-center rounded-full bg-tinta px-2 text-xl font-extrabold text-api">
-                  {it.angka}
-                </span>
-              )}
-            </Link>
-          ))}
-        </nav>
-
-        <div>
-          {/* Pengaturan */}
-          <h2 className="angka mt-10 text-3xl font-extrabold lg:mt-0">Pengaturan</h2>
-          <ul className="mt-3 overflow-hidden rounded-3xl bg-kertas">
-            {[...atur, { href: "/tentang", judul: "Tentang Elevo", isi: "Cara kerja dan aturannya", ikon: IKON.info }].map(
-              (it) => (
-                <li key={it.href} className="border-b border-tinta/10 last:border-0">
-                  <Link href={it.href} className="flex items-center gap-4 px-4 py-3.5 hover:bg-white">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-matras text-tinta">
-                      <Ikon>{it.ikon}</Ikon>
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-bold">{it.judul}</span>
-                      <span className="block truncate text-sm text-tinta-2">{it.isi}</span>
-                    </span>
-                    <Ikon className="h-5 w-5 shrink-0 text-anatomi">
-                      <path d="M9 6l6 6-6 6" />
-                    </Ikon>
-                  </Link>
+        {/* Streak dan minggu ini */}
+        <section aria-label="Streak" className="matras-garis relative overflow-hidden rounded-[2rem] p-6 text-kertas">
+          <Api className="pointer-events-none absolute top-5 right-5 h-16 w-auto" />
+          <p className="angka text-7xl font-extrabold">{streak ?? "–"}</p>
+          <p className="mt-1 text-kertas/70">hari jadwal beruntun</p>
+          <div className="mt-5 flex items-center justify-between text-sm">
+            <span className="text-kertas/70">Minggu ini</span>
+            <span className="font-bold">
+              {sesi ? mingguIni : "–"} dari {jadwal.length} sesi
+            </span>
+          </div>
+          <ol className="mt-2 grid grid-cols-7 gap-1.5" aria-label="Minggu ini">
+            {minggu.map((d) => {
+              const terjadwal = jadwal.includes(d.getDay());
+              const ada = sah.some((s) => sameDay(new Date(s.tanggal), d));
+              const ini = sameDay(d, hariIni);
+              return (
+                <li key={d.toISOString()} className="text-center">
+                  <span
+                    className={`block h-2.5 rounded-full ${
+                      ada ? "bg-api" : ini ? "bg-white/40" : terjadwal ? "bg-white/15" : "bg-white/5"
+                    }`}
+                  />
+                  <span className={`mt-1 block text-[11px] ${ini ? "font-bold text-api" : "text-kertas/50"}`}>
+                    {NAMA_HARI[d.getDay()]}
+                  </span>
+                  <span className="sr-only">{ada ? "sah" : terjadwal ? "terjadwal" : "rest day"}</span>
                 </li>
-              ),
-            )}
-          </ul>
-        </div>
+              );
+            })}
+          </ol>
+        </section>
       </div>
 
+      {/* Angka dan tampilan */}
+      <dl className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="rounded-3xl bg-kertas p-5">
+          <dt className="text-sm text-tinta-2">Berat terakhir</dt>
+          <dd className="angka mt-2 text-5xl font-extrabold">
+            {beratBaru !== null ? beratBaru.toFixed(1) : "–"}
+            <span className="text-2xl text-anatomi"> kg</span>
+          </dd>
+          {selisih !== null && Math.abs(selisih) >= 0.05 && (
+            <dd className={`mt-1 text-sm font-bold ${selisih < 0 ? "text-sah" : "text-bata"}`}>
+              {selisih < 0 ? "Turun" : "Naik"} {Math.abs(selisih).toFixed(1)} kg dalam 30 hari
+            </dd>
+          )}
+        </div>
+        <div className="rounded-3xl bg-kertas p-5">
+          <dt className="text-sm text-tinta-2">Latihan bulan ini</dt>
+          <dd className="angka mt-2 text-5xl font-extrabold">
+            {sesi ? menitBulanIni : "–"}
+            <span className="text-2xl text-anatomi"> menit</span>
+          </dd>
+        </div>
+        <div className="col-span-2 rounded-3xl bg-kertas p-5">
+          <dt className="text-sm text-tinta-2">Tampilan</dt>
+          <dd className="mt-3">
+            <PilihTema />
+          </dd>
+        </div>
+      </dl>
+
+      {/* Pintasan */}
+      <h2 className="angka mt-10 text-3xl font-extrabold">Pintasan</h2>
+      <nav aria-label="Pintasan" className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3">
+        {pintasan.map((it) => (
+          <Link
+            key={it.href}
+            href={it.href}
+            className="relative flex flex-col rounded-3xl bg-kertas p-4 ring-tinta/15 transition-shadow hover:ring-2"
+          >
+            <span className={`grid h-11 w-11 place-items-center rounded-2xl ${CHIP[it.warna]}`}>
+              <Ikon>{it.ikon}</Ikon>
+            </span>
+            <span className="mt-4 block font-bold">{it.judul}</span>
+            <span className="block truncate text-sm text-tinta-2">{it.isi}</span>
+            {!!it.angka && (
+              <span className="angka absolute top-3 right-3 grid h-8 min-w-8 place-items-center rounded-full bg-api px-2 text-lg font-extrabold text-tinta">
+                {it.angka}
+              </span>
+            )}
+          </Link>
+        ))}
+      </nav>
+
+      {/* Akun (di laptop sudah ada di sidebar) */}
       {!a.demo && (
-        <section className="mt-8 text-center">
+        <section aria-label="Akun" className="mt-10 flex items-center gap-4 rounded-3xl bg-kertas p-4 lg:hidden">
+          <span
+            aria-hidden="true"
+            className="angka grid h-12 w-12 shrink-0 place-items-center rounded-full bg-tinta text-2xl font-extrabold text-kertas"
+          >
+            {nama.charAt(0).toUpperCase()}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-bold">{nama}</p>
+            <p className="truncate text-sm text-tinta-2">
+              {peran === "teman" ? "Yang latihan" : "Pemantau"}, {a.sesi?.user.email}
+            </p>
+          </div>
           <button
             type="button"
             onClick={() => sb().auth.signOut()}
-            className="w-full rounded-2xl border-2 border-tinta/15 py-3.5 font-bold"
+            className="shrink-0 rounded-xl border-2 border-tinta/15 px-3 py-2 text-sm font-bold"
           >
-            Keluar dari akun
+            Keluar
           </button>
-          <p className="mt-2 text-sm text-tinta-2">{a.sesi?.user.email}</p>
         </section>
       )}
     </Shell>

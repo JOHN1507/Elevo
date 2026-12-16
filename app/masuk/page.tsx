@@ -105,7 +105,7 @@ export default function Masuk() {
         {mode === "masuk" || mode === "daftar" ? (
           <div className="matras-garis relative overflow-hidden rounded-[2rem] px-5 pt-5 pb-6 text-kertas">
             <Api nyala className="pointer-events-none absolute -right-3 -bottom-4 h-36 w-auto opacity-90" />
-            <p className="angka text-4xl font-extrabold">elevo</p>
+            <p className="angka text-4xl font-extrabold">Elevo</p>
             <p className="relative mt-10 pr-24 text-lg leading-snug">
               Latihan 13 menit di rumah. Foto jadi bukti, temanmu yang mengecek.
             </p>

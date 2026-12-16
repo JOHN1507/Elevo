@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import type { Session } from "@supabase/supabase-js";
 import { kirimAntrean } from "@/lib/repo";
 import { MODE_DEMO, sb, type Pasangan, type Profil } from "@/lib/supabase";
+import { pantauTemaSistem } from "@/lib/tema";
 
 type Akun = {
   demo: boolean;
@@ -76,6 +77,8 @@ export function AkunProvider({ children }: { children: React.ReactNode }) {
     }
     setMemuat(false);
   }, []);
+
+  useEffect(() => pantauTemaSistem(), []);
 
   useEffect(() => {
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
