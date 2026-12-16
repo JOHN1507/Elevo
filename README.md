@@ -6,7 +6,7 @@ Web app (PWA) untuk latihan bodyweight di rumah, dengan bukti latihan. Satu oran
 
 ## Fitur
 
-- **Login tanpa password**: kode 6 digit dikirim ke email.
+- **Login dengan email dan password**: daftar sekali, konfirmasi lewat link di email, lalu masuk. Ada juga Lupa password.
 - **Pairing**: yang latihan membagikan kode 6 huruf, pemantau memasukkannya.
 - **Beranda**: streak api, minggu berjalan (sah, rest day, bolong), sisa kartu bolong, pilihan Program A atau B, riwayat mood. Jadwal hari dan jam bisa diatur.
 - **Sesi latihan**, 7 langkah:
@@ -50,12 +50,7 @@ Buka http://localhost:3000. Kamera butuh HTTPS atau localhost. Kalau kamera tida
 
 1. Buat project di [supabase.com](https://supabase.com).
 2. Buka SQL Editor, tempel isi `supabase/migrations/0001_init.sql`, lalu jalankan. File ini membuat tabel, aturan akses (RLS), bucket foto privat, dan cron penanda sesi tidak sah.
-3. Authentication > Email Templates > **Magic Link**: ganti isinya supaya memuat kode, misalnya:
-   ```html
-   <h2>Kode masuk Elevo</h2>
-   <p>{{ .Token }}</p>
-   ```
-   Tanpa langkah ini, email hanya berisi link, padahal app meminta kode.
+3. Authentication > URL Configuration: isi Site URL dengan alamat situs (misalnya `https://elevo-coral.vercel.app`), supaya link konfirmasi dan atur ulang password mengarah ke Elevo.
 4. Project Settings > API: salin Project URL, anon key, dan service_role key.
 
 ### 2. Variabel lingkungan di Vercel
@@ -108,7 +103,7 @@ Project Vercel `elevo` belum tersambung ke repo karena aplikasi Vercel belum pun
 | `app/page.tsx` | Beranda |
 | `app/latihan/` | Sesi latihan |
 | `app/pemantau/` | Dashboard pemantau |
-| `app/masuk/` | Login dengan kode email |
+| `app/masuk/` | Masuk, daftar, dan lupa password |
 | `app/atur/` | Profil, jadwal, pairing, notifikasi, hapus foto |
 | `app/api/notif/` | Kirim push ke pasangan saat mulai, kirim, dan cek |
 | `components/Player.tsx` | Player gerakan dan timer, progres disimpan untuk dilanjutkan |

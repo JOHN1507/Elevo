@@ -11,7 +11,7 @@ let client: SupabaseClient | null = null;
 export function sb(): SupabaseClient {
   if (MODE_DEMO) throw new Error("Supabase belum dikonfigurasi.");
   client ??= createClient(url!, anon!, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
   });
   return client;
 }
@@ -34,5 +34,9 @@ export function pesanError(e: unknown) {
     return "Tidak bisa terhubung ke server. Periksa koneksi internet, lalu coba lagi.";
   }
   if (/rate limit|too many/i.test(m)) return "Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.";
+  if (/invalid login credentials/i.test(m)) return "Email atau password salah.";
+  if (/email not confirmed/i.test(m)) return "Email belum dikonfirmasi. Buka email dari Supabase dan klik link konfirmasinya dulu.";
+  if (/already registered|already exists/i.test(m)) return "Email ini sudah terdaftar. Pilih Masuk.";
+  if (/password should be at least/i.test(m)) return "Password minimal 8 karakter.";
   return m.replace(/^.*?ERROR:\s*/, "");
 }
