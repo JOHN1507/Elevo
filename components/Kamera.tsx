@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useAkun } from "./Akun";
 import { Tombol } from "./ui";
 
 // Foto diambil langsung dari kamera, bukan dari galeri (docs/08 Kamera dan Upload.md).
@@ -50,6 +51,8 @@ export function Kamera({ posisi, onPakai }: { posisi: Posisi; onPakai: (dataUrl:
   const [status, setStatus] = useState<"memuat" | "siap" | "gagal">("memuat");
   const [hitung, setHitung] = useState<number | null>(null);
   const [hasil, setHasil] = useState<string | null>(null);
+  // Foto contoh hanya untuk mencoba alur di mode demo. Di akun sungguhan bukti wajib dari kamera.
+  const { demo } = useAkun();
 
   const nyalakan = useCallback(async () => {
     setStatus("memuat");
@@ -130,7 +133,11 @@ export function Kamera({ posisi, onPakai }: { posisi: Posisi; onPakai: (dataUrl:
             </p>
             <div className="flex gap-2">
               <Tombol varian="api" onClick={nyalakan}>Coba lagi</Tombol>
-              <Tombol varian="kedua" onClick={() => setHasil(fotoContoh(posisi))}>Foto contoh</Tombol>
+              {demo && (
+                <Tombol varian="kedua" onClick={() => setHasil(fotoContoh(posisi))}>
+                  Foto contoh
+                </Tombol>
+              )}
             </div>
           </div>
         )}
