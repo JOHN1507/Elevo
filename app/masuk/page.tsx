@@ -28,6 +28,11 @@ export default function Masuk() {
   const [galat, setGalat] = useState("");
   const [info, setInfo] = useState("");
 
+  // Tombol "Buat akun" di landing page membuka halaman ini dengan ?mode=daftar.
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("mode") === "daftar") setMode("daftar");
+  }, []);
+
   // Link "atur ulang password" dari email membuka halaman ini dengan sesi pemulihan.
   useEffect(() => {
     if (a.demo) return;

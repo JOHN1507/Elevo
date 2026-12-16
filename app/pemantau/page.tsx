@@ -16,22 +16,8 @@ import {
   type Sesi,
 } from "@/lib/data";
 import * as repo from "@/lib/repo";
+import { DaftarRiwayat, jam, tgl } from "@/components/DaftarRiwayat";
 import { pesanError } from "@/lib/supabase";
-
-const STATUS: Record<Sesi["status"], { teks: string; gaya: string }> = {
-  menunggu: { teks: "Perlu dicek", gaya: "bg-api text-tinta" },
-  disetujui: { teks: "Disetujui", gaya: "bg-sah/15 text-sah" },
-  diulang: { teks: "Diminta ulang", gaya: "bg-bata/15 text-bata" },
-  berjalan: { teks: "Belum selesai", gaya: "bg-kertas text-tinta-2" },
-  tidak_sah: { teks: "Tidak sah", gaya: "bg-bata/15 text-bata" },
-};
-
-function jam(iso: string) {
-  return new Date(iso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-}
-function tgl(iso: string, panjang = false) {
-  return new Date(iso).toLocaleDateString("id-ID", panjang ? { weekday: "long", day: "numeric", month: "long" } : { day: "numeric", month: "short" });
-}
 
 export default function Pemantau() {
   const akun = useAkun();
@@ -157,27 +143,7 @@ export default function Pemantau() {
         <h2 id="judul-riwayat" className="angka text-3xl font-extrabold">
           Riwayat
         </h2>
-        <ul className="mt-3 divide-y divide-tinta/10">
-          {riwayat.slice(0, 12).map((s) => (
-            <li key={s.id} className="flex items-center gap-3 py-3">
-              <div className="w-14 shrink-0">
-                <p className="font-bold">{tgl(s.tanggal)}</p>
-                <p className="text-sm text-tinta-2">{jam(s.tanggal)}</p>
-              </div>
-              <p className="flex-1 text-sm text-tinta-2">
-                Program {s.program}, {Math.round(s.durasi / 60)} menit
-                {s.berat !== null && `, ${s.berat.toFixed(1)} kg`}
-              </p>
-              <p className="text-lg" aria-label={`Mood ${s.moodAwal} jadi ${s.moodAkhir}`}>
-                {s.moodAwal}
-                {s.status === "tidak_sah" ? "" : s.moodAkhir}
-              </p>
-              <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${STATUS[s.status].gaya}`}>
-                {STATUS[s.status].teks}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <DaftarRiwayat list={riwayat.slice(0, 12)} />
       </section>
     </Shell>
   );

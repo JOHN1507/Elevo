@@ -111,15 +111,17 @@ export function AkunProvider({ children }: { children: React.ReactNode }) {
  * Halaman yang butuh login. Di mode demo selalu lolos.
  * Mengembalikan true kalau halaman boleh ditampilkan.
  */
-export function useWajibMasuk(peran?: "teman" | "pemantau") {
+export function useWajibMasuk(peran?: "teman" | "pemantau", tamuBoleh = false) {
   const a = useAkun();
   const router = useRouter();
   const siap = a.demo || (!a.memuat && !!a.sesi && !!a.profil && (!peran || a.profil.peran === peran));
   useEffect(() => {
     if (a.demo || a.memuat) return;
-    if (!a.sesi) router.replace("/masuk");
+    if (!a.sesi) {
+      if (!tamuBoleh) router.replace("/masuk");
+    }
     else if (!a.profil) router.replace("/atur");
     else if (peran && a.profil.peran !== peran) router.replace(a.profil.peran === "teman" ? "/" : "/pemantau");
-  }, [a.demo, a.memuat, a.sesi, a.profil, peran, router]);
+  }, [a.demo, a.memuat, a.sesi, a.profil, peran, tamuBoleh, router]);
   return siap;
 }

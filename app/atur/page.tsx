@@ -42,8 +42,12 @@ export default function Atur() {
   );
 }
 
-function Judul({ children }: { children: React.ReactNode }) {
-  return <h2 className="angka mt-10 text-3xl font-extrabold">{children}</h2>;
+function Judul({ children, id }: { children: React.ReactNode; id?: string }) {
+  return (
+    <h2 id={id} className="angka mt-10 scroll-mt-6 text-3xl font-extrabold">
+      {children}
+    </h2>
+  );
 }
 
 function BuatProfil() {
@@ -126,7 +130,7 @@ function BagianTeman() {
 
   return (
     <>
-      <Judul>Jadwal latihan</Judul>
+      <Judul id="jadwal">Jadwal latihan</Judul>
       <p className="mt-1 text-tinta-2">Hari di luar jadwal jadi rest day dan tidak memutus streak.</p>
       <div className="mt-3 grid grid-cols-7 gap-1.5">
         {URUT_HARI.map((h) => {
@@ -153,7 +157,7 @@ function BagianTeman() {
       </Tombol>
       {info && <p className="mt-2 text-tinta-2" role="status">{info}</p>}
 
-      <Judul>Pemantau</Judul>
+      <Judul id="pemantau">Pemantau</Judul>
       {a.rekan ? (
         <p className="mt-2 rounded-2xl bg-kertas p-4">
           Dipantau oleh <strong>{a.rekan.nama}</strong>. Dia bisa melihat sesi, berat, mood, dan fotomu.
@@ -203,7 +207,7 @@ function BagianPemantau() {
   if (a.rekan) {
     return (
       <>
-        <Judul>Teman yang dipantau</Judul>
+        <Judul id="sambung">Teman yang dipantau</Judul>
         <p className="mt-2 rounded-2xl bg-kertas p-4">
           Kamu memantau <strong>{a.rekan.nama}</strong>.
         </p>
@@ -212,7 +216,7 @@ function BagianPemantau() {
   }
   return (
     <>
-      <Judul>Sambungkan ke temanmu</Judul>
+      <Judul id="sambung">Sambungkan ke temanmu</Judul>
       <form
         className="mt-2"
         onSubmit={async (e) => {
@@ -264,7 +268,7 @@ function BagianNotif() {
 
   return (
     <>
-      <Judul>Notifikasi</Judul>
+      <Judul id="notif">Notifikasi</Judul>
       <p className="mt-2 text-tinta-2">{st ? TEKS_PUSH[st] : "Memeriksa…"}</p>
       {(st === "belum" || st === "aktif") && (
         <Tombol
@@ -296,7 +300,7 @@ function BagianFoto() {
   const [info, setInfo] = useState("");
   return (
     <>
-      <Judul>Foto</Judul>
+      <Judul id="foto">Foto</Judul>
       <p className="mt-2 text-tinta-2">
         Foto disimpan privat dan otomatis terhapus setelah 6 bulan. Hanya kamu dan pemantaumu yang bisa melihatnya.
       </p>

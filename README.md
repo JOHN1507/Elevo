@@ -6,6 +6,7 @@ Web app (PWA) untuk latihan bodyweight di rumah, dengan bukti latihan. Satu oran
 
 ## Fitur
 
+- **Landing page**: pengunjung yang belum masuk melihat penjelasan Elevo, cara kerja, kedua program, dan aturannya di halaman depan. Halaman yang sama ada di `/tentang` untuk yang sudah masuk.
 - **Login dengan email dan password**: daftar sekali, konfirmasi lewat link di email, lalu masuk. Ada juga Lupa password.
 - **Pairing**: yang latihan membagikan kode 6 huruf, pemantau memasukkannya.
 - **Beranda**: streak api, minggu berjalan (sah, rest day, bolong), sisa kartu bolong, pilihan Program A atau B, riwayat mood. Jadwal hari dan jam bisa diatur.
@@ -17,6 +18,8 @@ Web app (PWA) untuk latihan bodyweight di rumah, dengan bukti latihan. Satu oran
   5. Foto bukti depan, kiri, kanan dengan garis panduan posisi dan timer 5 detik
   6. Mood sesudah latihan dan catatan singkat
   7. Daftar syarat sesi sah. Server memeriksa ulang semua syarat sebelum menerima sesi.
+- **Menu**: ringkasan streak, sesi minggu ini, dan berat terakhir, plus pintasan ke latihan, cek sesi, riwayat, dan setiap bagian Pengaturan.
+- **Riwayat**: semua sesi beserta statusnya, total sesi sah, dan total menit latihan. Pemantau melihat riwayat temannya.
 - **Dashboard pemantau**: sesi yang perlu dicek beserta 4 foto, tombol Setujui atau Minta ulang, grafik rata-rata berat mingguan, riwayat.
 - **Notifikasi**: pengingat jadwal, pemberitahuan saat teman mulai atau selesai, dan hasil cek pemantau.
 - **PWA**: bisa di-install ke Home Screen dan halaman tetap terbuka saat offline.
@@ -100,7 +103,11 @@ Project Vercel `elevo` belum tersambung ke repo karena aplikasi Vercel belum pun
 
 | Path | Isi |
 |---|---|
-| `app/page.tsx` | Beranda |
+| `app/page.tsx` | Beranda, atau landing page untuk yang belum masuk |
+| `app/menu/` | Menu dan ringkasan |
+| `app/riwayat/` | Riwayat semua sesi |
+| `app/tentang/` | Landing page untuk yang sudah masuk |
+| `components/Landing.tsx` | Isi landing page |
 | `app/latihan/` | Sesi latihan |
 | `app/pemantau/` | Dashboard pemantau |
 | `app/masuk/` | Masuk, daftar, dan lupa password |

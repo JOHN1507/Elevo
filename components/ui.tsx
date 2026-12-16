@@ -31,11 +31,12 @@ const IKON: Record<string, React.ReactNode> = {
       <circle cx="12" cy="12" r="3" />
     </>
   ),
-  "/atur": (
+  "/menu": (
     <>
-      <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
-      <circle cx="16" cy="7" r="2" />
-      <circle cx="8" cy="17" r="2" />
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1.8" />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8" />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8" />
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8" />
     </>
   ),
 };
@@ -46,8 +47,10 @@ function BottomNav() {
   const items = [
     ...(a.demo || a.profil?.peran === "teman" ? [{ href: "/", label: "Latihanku" }] : []),
     ...(a.demo || a.profil?.peran === "pemantau" ? [{ href: "/pemantau", label: "Pemantau" }] : []),
-    { href: "/atur", label: "Pengaturan" },
+    { href: "/menu", label: "Menu" },
   ];
+  // Halaman yang dibuka dari Menu tetap menandai tab Menu.
+  const bagianMenu = ["/menu", "/atur", "/riwayat", "/tentang"];
   return (
     <nav
       aria-label="Navigasi utama"
@@ -55,7 +58,7 @@ function BottomNav() {
     >
       <div className="matras-garis flex gap-1 rounded-[1.75rem] p-1.5 shadow-[0_10px_30px_-12px_rgb(23_42_58/0.6)]">
         {items.map((it) => {
-          const aktif = path === it.href;
+          const aktif = path === it.href || (it.href === "/menu" && bagianMenu.includes(path));
           return (
             <Link
               key={it.href}

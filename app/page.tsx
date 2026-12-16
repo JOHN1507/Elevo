@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAkun, useWajibMasuk } from "@/components/Akun";
 import { Api, Memuat, Shell } from "@/components/ui";
+import Landing from "@/components/Landing";
 import * as repo from "@/lib/repo";
 import { pesanError } from "@/lib/supabase";
 import {
@@ -22,7 +23,7 @@ import { PROGRAMS } from "@/lib/program";
 
 export default function Beranda() {
   const akun = useAkun();
-  const boleh = useWajibMasuk("teman");
+  const boleh = useWajibMasuk("teman", true);
   const [sesi, setSesi] = useState<Sesi[] | null>(() => (akun.demo ? riwayatDemo() : null));
   const [pilih, setPilih] = useState<"A" | "B">("A");
   const [galat, setGalat] = useState("");
@@ -36,6 +37,9 @@ export default function Beranda() {
       .then(setSesi)
       .catch((e) => setGalat(pesanError(e)));
   }, [akun.demo, boleh, uid]);
+
+  // Pengunjung yang belum masuk melihat landing page.
+  if (!akun.demo && !akun.memuat && !akun.sesi) return <Landing />;
 
   if (!boleh || !sesi) {
     return galat ? (
