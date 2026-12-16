@@ -15,8 +15,11 @@ export type Sesi = {
   moodAkhir: Mood;
   catatan?: string;
   foto: Foto;
-  status: "menunggu" | "disetujui" | "diulang";
+  status: "berjalan" | "menunggu" | "disetujui" | "diulang" | "tidak_sah";
   demo?: boolean;
+  // Mode Supabase: path di storage. Ditampilkan lewat signed URL.
+  fotoPath?: Foto;
+  selesaiGerak?: boolean;
 };
 
 // Jadwal: Senin, Selasa, Rabu, Jumat, Sabtu. Kamis dan Minggu rest day.
@@ -120,15 +123,17 @@ export function sameDay(a: Date, b: Date) {
 }
 
 /** Streak dihitung dari hari jadwal saja; hari bolong dijaga kartu (maks 2 per bulan). */
-export function hitungStreak(list: Sesi[], hariIni = new Date()) {
-  const sah = new Set(list.filter((s) => s.status !== "diulang").map((s) => new Date(s.tanggal).toDateString()));
+export const STATUS_SAH: Sesi["status"][] = ["menunggu", "disetujui"];
+
+export function hitungStreak(list: Sesi[], jadwal = HARI_JADWAL, hariIni = new Date()) {
+  const sah = new Set(list.filter((s) => STATUS_SAH.includes(s.status)).map((s) => new Date(s.tanggal).toDateString()));
   let streak = 0;
   let kartuDipakai = 0;
   const d = new Date(hariIni);
   // Hari ini belum latihan tidak memutus streak.
   if (!sah.has(d.toDateString())) d.setDate(d.getDate() - 1);
   for (let i = 0; i < 400; i++) {
-    if (HARI_JADWAL.includes(d.getDay())) {
+    if (jadwal.includes(d.getDay())) {
       if (sah.has(d.toDateString())) streak++;
       else if (kartuDipakai < 2 && d.getMonth() === hariIni.getMonth()) kartuDipakai++;
       else break;

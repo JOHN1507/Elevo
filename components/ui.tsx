@@ -3,6 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MOODS, type Mood } from "@/lib/data";
+import { useAkun } from "./Akun";
+
+export function Memuat() {
+  return (
+    <div className="grid min-h-dvh place-items-center" role="status">
+      <Api nyala className="h-16 w-auto opacity-60" />
+      <span className="sr-only">Memuat</span>
+    </div>
+  );
+}
 
 export function Shell({ children, nav = true }: { children: React.ReactNode; nav?: boolean }) {
   return (
@@ -15,9 +25,11 @@ export function Shell({ children, nav = true }: { children: React.ReactNode; nav
 
 function BottomNav() {
   const path = usePathname();
+  const a = useAkun();
   const items = [
-    { href: "/", label: "Latihanku" },
-    { href: "/pemantau", label: "Pemantau" },
+    ...(a.demo || a.profil?.peran === "teman" ? [{ href: "/", label: "Latihanku" }] : []),
+    ...(a.demo || a.profil?.peran === "pemantau" ? [{ href: "/pemantau", label: "Pemantau" }] : []),
+    { href: "/atur", label: "Pengaturan" },
   ];
   return (
     <nav

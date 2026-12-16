@@ -1,13 +1,29 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Api, Figur, Shell } from "@/components/ui";
-import { beratMingguan, formatDurasi, hitungStreak, riwayatDemo, semuaSesi, ubahStatus, type Sesi } from "@/lib/data";
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { useAkun, useWajibMasuk } from "@/components/Akun";
+import { Api, Figur, Memuat, Shell } from "@/components/ui";
+import {
+  HARI_JADWAL,
+  beratMingguan,
+  formatDurasi,
+  hitungStreak,
+  riwayatDemo,
+  sameDay,
+  semuaSesi,
+  ubahStatus,
+  type Sesi,
+} from "@/lib/data";
+import * as repo from "@/lib/repo";
+import { pesanError } from "@/lib/supabase";
 
 const STATUS: Record<Sesi["status"], { teks: string; gaya: string }> = {
   menunggu: { teks: "Perlu dicek", gaya: "bg-api text-tinta" },
   disetujui: { teks: "Disetujui", gaya: "bg-sah/15 text-sah" },
   diulang: { teks: "Diminta ulang", gaya: "bg-bata/15 text-bata" },
+  berjalan: { teks: "Belum selesai", gaya: "bg-kertas text-tinta-2" },
+  tidak_sah: { teks: "Tidak sah", gaya: "bg-bata/15 text-bata" },
 };
 
 function jam(iso: string) {
@@ -18,25 +34,86 @@ function tgl(iso: string, panjang = false) {
 }
 
 export default function Pemantau() {
-  const [sesi, setSesi] = useState<Sesi[]>(() => riwayatDemo().sort((a, b) => b.tanggal.localeCompare(a.tanggal)));
-  useEffect(() => setSesi(semuaSesi()), []);
+  const akun = useAkun();
+  const boleh = useWajibMasuk("pemantau");
+  const [sesi, setSesi] = useState<Sesi[] | null>(() =>
+    akun.demo ? riwayatDemo().sort((a, b) => b.tanggal.localeCompare(a.tanggal)) : null,
+  );
+  const [galat, setGalat] = useState("");
+  const temanId = akun.rekan?.id;
 
-  const ubah = (id: string, status: Sesi["status"]) => {
-    ubahStatus(id, status);
-    setSesi(semuaSesi());
+  const muat = useCallback(async () => {
+    if (akun.demo) return setSesi(semuaSesi());
+    if (!temanId) return setSesi([]);
+    try {
+      const list = await repo.riwayat(temanId);
+      // Foto ditampilkan lewat signed URL yang berlaku 5 menit.
+      const perlu = list.filter((s) => s.status === "menunggu");
+      const urls = await repo.urlFoto(perlu.flatMap((s) => Object.values(s.fotoPath ?? {}) as string[]));
+      for (const s of perlu) {
+        for (const [k, v] of Object.entries(s.fotoPath ?? {})) s.foto[k as keyof Sesi["foto"]] = urls[v!];
+      }
+      setSesi(list);
+    } catch (e) {
+      setGalat(pesanError(e));
+    }
+  }, [akun.demo, temanId]);
+
+  useEffect(() => {
+    if (!boleh) return;
+    muat();
+    // Muat ulang saat app dibuka lagi, supaya foto dan status terbaru tampil.
+    const fokus = () => document.visibilityState === "visible" && muat();
+    document.addEventListener("visibilitychange", fokus);
+    return () => document.removeEventListener("visibilitychange", fokus);
+  }, [boleh, muat]);
+
+  const ubah = async (id: string, status: "disetujui" | "diulang") => {
+    if (akun.demo) {
+      ubahStatus(id, status);
+      return setSesi(semuaSesi());
+    }
+    try {
+      await repo.cekSesi(id, status);
+      repo.beriTahu("dicek", id);
+      setSesi((l) => l!.map((s) => (s.id === id ? { ...s, status } : s)));
+    } catch (e) {
+      alert(pesanError(e));
+    }
   };
 
+  if (!boleh || !sesi) return galat ? <Shell><p className="mt-20 text-bata">Data tidak bisa dimuat: {galat}</p></Shell> : <Memuat />;
+
+  if (!akun.demo && !akun.rekan) {
+    return (
+      <Shell>
+        <h1 className="angka mt-6 text-5xl font-extrabold">Belum tersambung</h1>
+        <p className="mt-3 text-tinta-2">Minta kode 6 huruf dari temanmu, lalu masukkan di Pengaturan.</p>
+        <Link href="/atur" className="mt-6 block rounded-2xl bg-tinta px-5 py-4 text-center text-lg font-bold text-kertas">
+          Masukkan kode
+        </Link>
+      </Shell>
+    );
+  }
+
+  const jadwal = akun.demo ? HARI_JADWAL : akun.rekan!.jadwal_hari;
   const perluCek = sesi.filter((s) => s.status === "menunggu");
-  const riwayat = sesi.filter((s) => s.status !== "menunggu");
-  const { streak } = hitungStreak(sesi);
+  const riwayat = sesi.filter((s) => s.status !== "menunggu" && s.status !== "berjalan");
+  const sedangLatihan = sesi.find((s) => s.status === "berjalan" && sameDay(new Date(s.tanggal), new Date()));
+  const { streak } = hitungStreak(sesi, jadwal);
   const berat = beratMingguan(sesi).slice(-6);
 
   return (
     <Shell>
       <header>
         <p className="text-tinta-2">Dashboard pemantau</p>
-        <h1 className="angka mt-1 text-5xl font-extrabold">Latihan temanmu</h1>
+        <h1 className="angka mt-1 text-5xl font-extrabold">{akun.rekan ? `Latihan ${akun.rekan.nama}` : "Latihan temanmu"}</h1>
       </header>
+      {sedangLatihan && (
+        <p className="mt-4 rounded-2xl bg-api px-4 py-3 font-bold" role="status">
+          Sedang latihan, mulai jam {jam(sedangLatihan.tanggal)}. Mood awal {sedangLatihan.moodAwal}
+        </p>
+      )}
 
       <dl className="mt-6 grid grid-cols-2 gap-3">
         <div className="flex items-center gap-3 rounded-3xl bg-tinta p-4 text-kertas">
@@ -93,7 +170,7 @@ export default function Pemantau() {
               </p>
               <p className="text-lg" aria-label={`Mood ${s.moodAwal} jadi ${s.moodAkhir}`}>
                 {s.moodAwal}
-                {s.moodAkhir}
+                {s.status === "tidak_sah" ? "" : s.moodAkhir}
               </p>
               <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${STATUS[s.status].gaya}`}>
                 {STATUS[s.status].teks}
@@ -106,7 +183,7 @@ export default function Pemantau() {
   );
 }
 
-function KartuCek({ s, onUbah }: { s: Sesi; onUbah: (id: string, st: Sesi["status"]) => void }) {
+function KartuCek({ s, onUbah }: { s: Sesi; onUbah: (id: string, st: "disetujui" | "diulang") => void }) {
   const foto = (["awal", "depan", "kiri", "kanan"] as const).map((k) => ({ k, src: s.foto[k] }));
   return (
     <li className="rounded-3xl bg-kertas p-4">

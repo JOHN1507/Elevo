@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible, Barlow_Condensed } from "next/font/google";
+import { AkunProvider } from "@/components/Akun";
 import "./globals.css";
 
 const barlow = Barlow_Condensed({
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
   title: "Elevo",
   description: "Latihan bodyweight di rumah, dengan bukti dan teman yang memantau.",
   appleWebApp: { capable: true, title: "Elevo", statusBarStyle: "default" },
+  icons: { apple: "/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
@@ -29,7 +31,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id" className={`${barlow.variable} ${atkinson.variable}`}>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        <AkunProvider>{children}</AkunProvider>
+      </body>
     </html>
   );
 }

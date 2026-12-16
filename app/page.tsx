@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Api, Shell } from "@/components/ui";
+import { useAkun, useWajibMasuk } from "@/components/Akun";
+import { Api, Memuat, Shell } from "@/components/ui";
+import * as repo from "@/lib/repo";
 import {
   HARI_JADWAL,
   JAM_JADWAL,
   MILESTONE,
   NAMA_HARI,
+  STATUS_SAH,
   hitungStreak,
   riwayatDemo,
   sameDay,
@@ -17,16 +20,44 @@ import {
 import { PROGRAMS } from "@/lib/program";
 
 export default function Beranda() {
-  const [sesi, setSesi] = useState<Sesi[]>(() => riwayatDemo());
+  const akun = useAkun();
+  const boleh = useWajibMasuk("teman");
+  const [sesi, setSesi] = useState<Sesi[] | null>(() => (akun.demo ? riwayatDemo() : null));
   const [pilih, setPilih] = useState<"A" | "B">("A");
-  useEffect(() => setSesi(semuaSesi()), []);
+  const [galat, setGalat] = useState("");
+  const uid = akun.profil?.id;
 
+  useEffect(() => {
+    if (akun.demo) return setSesi(semuaSesi());
+    if (!boleh || !uid) return;
+    repo
+      .riwayat(uid)
+      .then(setSesi)
+      .catch((e) => setGalat(String(e.message ?? e)));
+  }, [akun.demo, boleh, uid]);
+
+  if (!boleh || !sesi) {
+    return galat ? (
+      <Shell>
+        <p className="mt-20 text-bata">Data tidak bisa dimuat: {galat}</p>
+      </Shell>
+    ) : (
+      <Memuat />
+    );
+  }
+
+  const jadwal = akun.demo ? HARI_JADWAL : akun.profil!.jadwal_hari;
+  const jam = akun.demo ? JAM_JADWAL : akun.profil!.jadwal_jam.slice(0, 5).replace(":", ".");
   const hariIni = new Date();
-  const { streak, kartuSisa } = hitungStreak(sesi, hariIni);
+  const { streak, kartuSisa } = hitungStreak(sesi, jadwal, hariIni);
   const target = MILESTONE.find((m) => m > streak) ?? 100;
   const dariSebelumnya = [0, ...MILESTONE].filter((m) => m <= streak).pop() ?? 0;
-  const sudahHariIni = sesi.find((s) => sameDay(new Date(s.tanggal), hariIni) && !s.demo);
-  const jadwalHariIni = HARI_JADWAL.includes(hariIni.getDay());
+  const hariIniSemua = sesi.filter((s) => sameDay(new Date(s.tanggal), hariIni) && !s.demo);
+  const sudahHariIni = hariIniSemua.find((s) => STATUS_SAH.includes(s.status));
+  const diulangHariIni = !sudahHariIni && hariIniSemua.some((s) => s.status === "diulang");
+  const berjalan = hariIniSemua.find((s) => s.status === "berjalan");
+  const jadwalHariIni = jadwal.includes(hariIni.getDay());
+  const selesai = sesi.filter((s) => s.status !== "berjalan" && s.status !== "tidak_sah");
 
   // Minggu berjalan, Senin sampai Minggu.
   const senin = new Date(hariIni);
@@ -40,7 +71,7 @@ export default function Beranda() {
   return (
     <Shell>
       <header className="flex items-baseline justify-between">
-        <p className="angka text-3xl font-extrabold">elevo</p>
+        <p className="angka text-3xl font-extrabold">{akun.profil ? `Hai, ${akun.profil.nama}` : "elevo"}</p>
         <p className="text-tinta-2">
           {hariIni.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}
         </p>
@@ -77,11 +108,11 @@ export default function Beranda() {
 
         <ol className="mt-6 grid grid-cols-7 gap-1.5" aria-label="Minggu ini">
           {minggu.map((d) => {
-            const jadwal = HARI_JADWAL.includes(d.getDay());
-            const ada = sesi.some((s) => sameDay(new Date(s.tanggal), d) && s.status !== "diulang");
+            const terjadwal = jadwal.includes(d.getDay());
+            const ada = sesi.some((s) => sameDay(new Date(s.tanggal), d) && STATUS_SAH.includes(s.status));
             const ini = sameDay(d, hariIni);
             const lewat = d < hariIni && !ini;
-            const keadaan = !jadwal ? "rest" : ada ? "sah" : ini ? "hari ini" : lewat ? "bolong" : "nanti";
+            const keadaan = !terjadwal ? "rest" : ada ? "sah" : ini ? "hari ini" : lewat ? "bolong" : "nanti";
             return (
               <li key={d.toISOString()} className="text-center">
                 <span className="text-xs text-tinta-2">{NAMA_HARI[d.getDay()]}</span>
@@ -123,18 +154,43 @@ export default function Beranda() {
       {/* Latihan hari ini */}
       <section aria-labelledby="judul-hari-ini" className="mt-10">
         <h2 id="judul-hari-ini" className="angka text-4xl font-extrabold">
-          {sudahHariIni ? "Hari ini beres" : jadwalHariIni ? `Jadwal hari ini, ${JAM_JADWAL}` : "Hari ini rest day"}
+          {berjalan
+            ? "Sesi belum selesai"
+            : sudahHariIni
+              ? "Hari ini beres"
+              : jadwalHariIni
+                ? `Jadwal hari ini, ${jam}`
+                : "Hari ini rest day"}
         </h2>
         <p className="mt-1 text-tinta-2">
-          {sudahHariIni
+          {berjalan
+            ? "Lanjutkan sebelum 23.59. Lewat dari itu, sesi tidak sah."
+            : sudahHariIni
             ? sudahHariIni.status === "disetujui"
               ? "Sesimu sudah disetujui pemantau."
               : "Sesimu sedang dicek pemantau."
+            : diulangHariIni
+              ? "Pemantau minta ulang sesimu. Kamu bisa latihan lagi hari ini."
             : jadwalHariIni
               ? "Pilih program, lalu mulai. Timer jalan setelah foto awal."
               : "Rest day tidak memutus streak. Mau latihan tetap boleh."}
         </p>
 
+        {!akun.demo && !akun.rekan && (
+          <p className="mt-4 rounded-2xl bg-kertas p-4">
+            Belum ada pemantau. <Link href="/atur" className="font-bold underline">Bagikan kodemu</Link> supaya sesimu ada yang cek.
+          </p>
+        )}
+
+        {berjalan ? (
+          <Link
+            href="/latihan"
+            className="mt-5 block rounded-2xl bg-api px-5 py-5 text-center text-xl font-bold text-tinta shadow-[0_5px_0_var(--color-api-gelap)] transition active:translate-y-1 active:shadow-none"
+          >
+            Lanjutkan sesi
+          </Link>
+        ) : !sudahHariIni || akun.demo ? (
+        <>
         <fieldset className="mt-5 grid min-w-0 gap-3">
           <legend className="sr-only">Pilih program</legend>
           {(["A", "B"] as const).map((id) => {
@@ -176,6 +232,8 @@ export default function Beranda() {
         >
           Mulai latihan
         </Link>
+        </>
+        ) : null}
       </section>
 
       {/* Mood */}
@@ -183,8 +241,9 @@ export default function Beranda() {
         <h2 id="judul-mood" className="text-lg font-bold">
           Mood sebelum dan sesudah, 5 sesi terakhir
         </h2>
+        {selesai.length === 0 && <p className="mt-2 text-tinta-2">Mood tercatat setelah sesi pertamamu terkirim.</p>}
         <ul className="mt-3 grid grid-cols-5 gap-2">
-          {sesi.slice(0, 5).map((s) => (
+          {selesai.slice(0, 5).map((s) => (
             <li key={s.id} className="rounded-2xl bg-kertas py-3 text-center">
               <span className="block text-xl opacity-60">{s.moodAwal}</span>
               <span className="block text-2xl">{s.moodAkhir}</span>

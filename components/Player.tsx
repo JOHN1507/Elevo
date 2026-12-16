@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useReducer, useState } from "react";
+import { GIF } from "@/lib/gif";
 import type { Program } from "@/lib/program";
 import { formatDurasi } from "@/lib/data";
 import { Figur } from "./ui";
@@ -56,24 +57,43 @@ function reducer(p: Program) {
   };
 }
 
+const kunciProgres = (id: string) => `elevo.player.${id}`;
+
+export function hapusProgres(id: string) {
+  localStorage.removeItem(kunciProgres(id));
+}
+
 export function Player({
   program,
+  sesiId,
+  demo,
   onSelesai,
   onKeluar,
 }: {
   program: Program;
+  sesiId: string;
+  demo: boolean;
   onSelesai: () => void;
   onKeluar: () => void;
 }) {
-  const [s, dispatch] = useReducer(reducer(program), undefined, () =>
-    mulaiGerak(
+  const [s, dispatch] = useReducer(reducer(program), undefined, () => {
+    // Keluar di tengah jalan: lanjutkan dari gerakan terakhir, dalam keadaan pause.
+    try {
+      const simpanan = JSON.parse(localStorage.getItem(kunciProgres(sesiId)) ?? "null") as State | null;
+      if (simpanan?.antrean?.length) return { ...simpanan, jalan: false };
+    } catch {}
+    return mulaiGerak(
       { antrean: [], fase: "gerak", sisa: 0, total: 0, jalan: true, selesai: [], dilewati: [] },
       program,
       program.gerakan.map((_, i) => i),
-    ),
-  );
+    );
+  });
+  useEffect(() => {
+    localStorage.setItem(kunciProgres(sesiId), JSON.stringify(s));
+  }, [s, sesiId]);
   const [lowImpact, setLowImpact] = useState(false);
   const [cepat, setCepat] = useState(false);
+  const [gifGagal, setGifGagal] = useState<string[]>([]);
 
   useEffect(() => {
     let last = performance.now();
@@ -103,6 +123,9 @@ export function Player({
   const detik = Math.ceil(s.sisa / 1000);
   const persen = s.total ? (s.sisa / s.total) * 100 : 0;
   const ulangan = s.dilewati.includes(idx);
+  const gifData = lowImpact && g.lowImpact ? undefined : GIF[g.nama];
+  // Offline atau server GIF tidak bisa dihubungi: pakai figur.
+  const gif = gifData && !gifGagal.includes(gifData.url) ? gifData : undefined;
 
   return (
     <div className={`-mx-5 -mt-5 flex min-h-dvh flex-col px-5 pt-5 pb-6 ${istirahat ? "bg-tinta text-kertas" : ""}`}>
@@ -116,7 +139,7 @@ export function Player({
             {s.selesai.length + 1} / {n}
           </span>
         </p>
-        <button
+        {demo ? <button
           type="button"
           onClick={() => setCepat((c) => !c)}
           aria-pressed={cepat}
@@ -124,7 +147,7 @@ export function Player({
           className={`rounded-full px-3 py-2 text-sm font-bold ${cepat ? "bg-api text-tinta" : "opacity-60 hover:opacity-100"}`}
         >
           ×10
-        </button>
+        </button> : <span className="w-12" />}
       </header>
 
       {/* Peta sesi: tiap gerakan satu ruas. */}
@@ -154,8 +177,19 @@ export function Player({
         </section>
       ) : (
         <section className="flex flex-1 flex-col">
-          <div className="relative mt-4 grid place-items-center rounded-[28px] bg-kertas py-4">
-            <Figur gerak={s.jalan} className="h-52 w-auto" />
+          <div className="relative mt-4 grid h-60 place-items-center overflow-hidden rounded-[28px] bg-kertas">
+            {gif ? (
+              // GIF anatomi dari ExerciseDB; figur dipakai kalau belum ada.
+              <img
+                src={gif.url}
+                alt={`Contoh gerakan ${g.nama}`}
+                onError={() => setGifGagal((l) => [...l, gif.url])} className="h-full w-auto object-contain mix-blend-multiply" />
+            ) : (
+              <Figur gerak={s.jalan} className="h-52 w-auto" />
+            )}
+            {gif?.mirip && (
+              <span className="absolute right-3 bottom-3 rounded-full bg-matras px-2.5 py-1 text-xs text-tinta-2">Gerakan mirip</span>
+            )}
             {ulangan && (
               <span className="absolute top-3 left-3 rounded-full bg-bata px-3 py-1 text-sm font-bold text-kertas">
                 Ulangan dari skip
@@ -167,6 +201,7 @@ export function Player({
             {lowImpact && g.lowImpact ? "Versi tanpa lompat. " : ""}
             {g.tip}
           </p>
+          {gif && <p className="mt-1 text-xs text-tinta-2">GIF: ExerciseDB</p>}
 
           <div className="mt-auto pt-6" aria-live="off">
             <p className="angka text-[8.5rem] font-extrabold" aria-label={`${detik} detik tersisa`}>

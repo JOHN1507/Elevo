@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useRef, useState } from "react";
-import type { Program } from "@/lib/program";
-import { formatDurasi, sesiTersimpan, simpanSesi, type Foto, type Mood, type Sesi as TSesi } from "@/lib/data";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { getProgram } from "@/lib/program";
+import { formatDurasi, sameDay, sesiTersimpan, simpanSesi, type Foto, type Mood, type Sesi as TSesi } from "@/lib/data";
+import * as repo from "@/lib/repo";
+import { pesanError } from "@/lib/supabase";
+import { useAkun, useWajibMasuk } from "./Akun";
 import { Kamera } from "./Kamera";
-import { Player } from "./Player";
-import { Api, MoodPicker, Shell, Tombol } from "./ui";
+import { hapusProgres, Player } from "./Player";
+import { Api, Memuat, MoodPicker, Shell, Tombol } from "./ui";
 
 type Langkah = "mood-awal" | "foto-awal" | "gerak" | "berat" | "foto-bukti" | "mood-akhir" | "kirim" | "terkirim";
 const URUTAN: Langkah[] = ["mood-awal", "foto-awal", "gerak", "berat", "foto-bukti", "mood-akhir", "kirim"];
@@ -24,9 +27,18 @@ const JUDUL: Record<Langkah, string> = {
 
 const SISI = ["depan", "kiri", "kanan"] as const;
 
-export function Sesi({ program }: { program: Program }) {
+export function Sesi({ programId }: { programId?: string }) {
   const router = useRouter();
+  const akun = useAkun();
+  const boleh = useWajibMasuk("teman");
+  const demo = akun.demo;
+  const uid = akun.profil?.id ?? "";
+
+  const [programAktif, setProgramAktif] = useState(programId);
+  const program = getProgram(programAktif);
+  const [siap, setSiap] = useState(demo);
   const [langkah, setLangkah] = useState<Langkah>("mood-awal");
+  const [sesiId, setSesiId] = useState<string | null>(null);
   const [moodAwal, setMoodAwal] = useState<Mood>();
   const [moodAkhir, setMoodAkhir] = useState<Mood>();
   const [catatan, setCatatan] = useState("");
@@ -37,25 +49,125 @@ export function Sesi({ program }: { program: Program }) {
   const mulai = useRef<number>(0);
   const [durasi, setDurasi] = useState<number | null>(null);
   const [gerakSelesai, setGerakSelesai] = useState(false);
+  const [sibuk, setSibuk] = useState("");
+  const [galat, setGalat] = useState("");
+  const [galatGerak, setGalatGerak] = useState("");
 
-  const selesaiGerak = useCallback(() => {
-    // Durasi terkunci di sini. Versi server akan memakai jam server.
-    setDurasi(Math.round((Date.now() - mulai.current) / 1000));
-    setGerakSelesai(true);
-    setLangkah("berat");
-  }, []);
+  // Mode Supabase: lanjutkan sesi hari ini yang belum selesai.
+  useEffect(() => {
+    if (demo || !boleh || siap) return;
+    (async () => {
+      try {
+        const semua = await repo.riwayat(uid);
+        const s = semua.find((x) => x.status === "berjalan" && sameDay(new Date(x.tanggal), new Date()));
+        const terakhir = semua.find((x) => x.berat !== null);
+        if (terakhir?.berat) setBerat(terakhir.berat);
+        if (s) {
+          setProgramAktif(s.program);
+          setSesiId(s.id);
+          setMoodAwal(s.moodAwal);
+          const paths = Object.values(s.fotoPath ?? {}).filter(Boolean) as string[];
+          const urls = await repo.urlFoto(paths);
+          const f: Foto = {};
+          for (const [k, v] of Object.entries(s.fotoPath ?? {})) f[k as keyof Foto] = urls[v!] ?? "";
+          setFoto(f);
+          if (s.selesaiGerak) {
+            setGerakSelesai(true);
+            setDurasi(s.durasi);
+          }
+          setLangkah(!s.fotoPath?.awal ? "foto-awal" : !s.selesaiGerak ? "gerak" : "berat");
+        }
+      } catch (e) {
+        setGalat(pesanError(e));
+      }
+      setSiap(true);
+    })();
+  }, [demo, boleh, siap, uid]);
+
+  const selesaiGerak = useCallback(async () => {
+    if (demo) {
+      setDurasi(Math.round((Date.now() - mulai.current) / 1000));
+      setGerakSelesai(true);
+      if (sesiId) hapusProgres(sesiId);
+      setLangkah("berat");
+      return;
+    }
+    try {
+      // Durasi dihitung server dari jam mulai sampai sekarang.
+      setDurasi(await repo.selesaiGerak(sesiId!));
+      setGerakSelesai(true);
+      hapusProgres(sesiId!);
+      setGalatGerak("");
+      setLangkah("berat");
+    } catch (e) {
+      setGalatGerak(pesanError(e));
+    }
+  }, [demo, sesiId]);
 
   const keluar = () => {
-    if (confirm("Keluar sekarang? Progres sesi ini belum bisa disimpan di versi demo.")) router.push("/");
+    const pesan = demo
+      ? "Keluar sekarang? Di mode demo, sesi yang belum selesai tidak disimpan."
+      : "Keluar sekarang? Sesi tersimpan sebagai Belum selesai dan bisa dilanjutkan sampai 23.59 hari ini.";
+    if (confirm(pesan)) router.push("/");
   };
 
-  if (langkah === "gerak") {
+  if (!boleh || !siap) return <Memuat />;
+
+  if (galatGerak) {
+    return (
+      <Shell nav={false}>
+        <div className="flex flex-1 flex-col justify-center">
+          <h1 className="angka text-5xl font-extrabold">Durasi belum bisa dikunci</h1>
+          <p className="mt-4 text-bata">{galatGerak}</p>
+          <Tombol className="mt-8" onClick={selesaiGerak}>
+            Coba lagi
+          </Tombol>
+        </div>
+      </Shell>
+    );
+  }
+
+  if (langkah === "gerak" && sesiId) {
     return (
       <div className="mx-auto max-w-[460px] px-5 pt-5">
-        <Player program={program} onSelesai={selesaiGerak} onKeluar={keluar} />
+        <Player program={program} sesiId={sesiId} demo={demo} onSelesai={selesaiGerak} onKeluar={keluar} />
       </div>
     );
   }
+
+  const ambilFotoAwal = async (url: string) => {
+    setFoto((f) => ({ ...f, awal: url }));
+    if (demo) {
+      mulai.current = Date.now();
+      setSesiId(crypto.randomUUID());
+      setLangkah("gerak");
+      return;
+    }
+    setSibuk("Menyiapkan sesi…");
+    setGalat("");
+    try {
+      const s = sesiId ? { id: sesiId } : await repo.mulaiSesi(program.id, moodAwal!);
+      setSesiId(s.id);
+      await repo.simpanFoto(s.id, uid, "awal", url);
+      repo.beriTahu("mulai", s.id);
+      setLangkah("gerak");
+    } catch (e) {
+      setGalat(pesanError(e));
+    }
+    setSibuk("");
+  };
+
+  const ambilFotoBukti = async (url: string) => {
+    const baru = { ...foto, [sisiAktif]: url };
+    setFoto(baru);
+    const berikut = SISI.find((s) => !baru[s]);
+    if (berikut) setSisiAktif(berikut);
+    if (!demo) {
+      setSibuk("Mengunggah foto…");
+      await repo.simpanFoto(sesiId!, uid, sisiAktif, url).catch(() => {});
+      setSibuk("");
+    }
+  };
 
   const syarat = [
     { label: "Mood sebelum latihan", ok: !!moodAwal },
@@ -66,22 +178,37 @@ export function Sesi({ program }: { program: Program }) {
   ];
   const kurang = syarat.filter((s) => !s.ok);
 
-  const kirim = () => {
+  const kirim = async () => {
     if (kurang.length || !moodAwal || !moodAkhir || durasi === null) return;
-    const sesi: TSesi = {
-      id: crypto.randomUUID(),
-      tanggal: new Date(mulai.current).toISOString(),
-      program: program.id,
-      durasi,
-      berat: isiBerat ? berat : null,
-      moodAwal,
-      moodAkhir,
-      catatan: catatan.trim() || undefined,
-      foto,
-      status: "menunggu",
-    };
-    simpanSesi([...sesiTersimpan(), sesi]);
-    setLangkah("terkirim");
+    if (demo) {
+      const sesi: TSesi = {
+        id: sesiId ?? crypto.randomUUID(),
+        tanggal: new Date(mulai.current).toISOString(),
+        program: program.id,
+        durasi,
+        berat: isiBerat ? berat : null,
+        moodAwal,
+        moodAkhir,
+        catatan: catatan.trim() || undefined,
+        foto,
+        status: "menunggu",
+      };
+      simpanSesi([...sesiTersimpan(), sesi]);
+      setLangkah("terkirim");
+      return;
+    }
+    setSibuk("Mengirim…");
+    setGalat("");
+    try {
+      const sisa = await repo.kirimAntrean();
+      if (sisa > 0) throw new Error(`${sisa} foto belum terunggah. Periksa koneksi internet, lalu coba kirim lagi.`);
+      await repo.kirimSesi(sesiId!, moodAkhir, isiBerat ? berat : null, catatan);
+      repo.beriTahu("selesai", sesiId!);
+      setLangkah("terkirim");
+    } catch (e) {
+      setGalat(pesanError(e));
+    }
+    setSibuk("");
   };
 
   if (langkah === "terkirim") {
@@ -100,9 +227,11 @@ export function Sesi({ program }: { program: Program }) {
             <Link href="/" className="rounded-2xl bg-tinta px-5 py-4 text-center text-lg font-bold text-kertas">
               Kembali ke beranda
             </Link>
-            <Link href="/pemantau" className="rounded-2xl bg-kertas px-5 py-4 text-center text-lg font-bold">
-              Lihat dari sisi pemantau
-            </Link>
+            {demo && (
+              <Link href="/pemantau" className="rounded-2xl bg-kertas px-5 py-4 text-center text-lg font-bold">
+                Lihat dari sisi pemantau
+              </Link>
+            )}
           </div>
         </div>
       </Shell>
@@ -130,6 +259,16 @@ export function Sesi({ program }: { program: Program }) {
         <h1 className="angka mt-6 text-5xl font-extrabold text-balance">{JUDUL[langkah]}</h1>
       </header>
 
+      {sibuk && (
+        <p className="mt-4 rounded-2xl bg-tinta px-4 py-3 text-kertas" role="status">
+          {sibuk}
+        </p>
+      )}
+      {galat && langkah !== "kirim" && (
+        <p className="mt-4 rounded-2xl bg-bata/15 px-4 py-3 text-bata" role="alert">
+          {galat}
+        </p>
+      )}
       <main className="mt-6 flex flex-1 flex-col">
         {langkah === "mood-awal" && (
           <>
@@ -144,14 +283,7 @@ export function Sesi({ program }: { program: Program }) {
         )}
 
         {langkah === "foto-awal" && (
-          <Kamera
-            posisi="awal"
-            onPakai={(url) => {
-              setFoto((f) => ({ ...f, awal: url }));
-              mulai.current = Date.now();
-              setLangkah("gerak");
-            }}
-          />
+          <Kamera posisi="awal" onPakai={ambilFotoAwal} />
         )}
 
         {langkah === "berat" && (
@@ -224,12 +356,7 @@ export function Sesi({ program }: { program: Program }) {
               <Kamera
                 key={sisiAktif}
                 posisi={sisiAktif}
-                onPakai={(url) => {
-                  const baru = { ...foto, [sisiAktif]: url };
-                  setFoto(baru);
-                  const berikut = SISI.find((s) => !baru[s]);
-                  if (berikut) setSisiAktif(berikut);
-                }}
+                onPakai={ambilFotoBukti}
               />
             )}
           </>
@@ -283,7 +410,8 @@ export function Sesi({ program }: { program: Program }) {
               {kurang.length > 0 && (
                 <p className="mb-3 text-bata">Masih kurang: {kurang.map((k) => k.label.toLowerCase()).join(", ")}.</p>
               )}
-              <Tombol className="w-full" disabled={kurang.length > 0} onClick={kirim}>
+              {galat && <p className="mb-3 text-bata" role="alert">{galat}</p>}
+              <Tombol className="w-full" disabled={kurang.length > 0 || !!sibuk} onClick={kirim}>
                 Kirim ke pemantau
               </Tombol>
             </div>

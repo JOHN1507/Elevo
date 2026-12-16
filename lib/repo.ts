@@ -1,0 +1,159 @@
+// Akses data mode Supabase. Mode demo memakai lib/data.ts (localStorage).
+
+import imageCompression from "browser-image-compression";
+import { del, entries, set } from "idb-keyval";
+import type { Foto, Mood, Sesi } from "./data";
+import { pesanError, sb } from "./supabase";
+
+type Posisi = keyof Foto;
+
+type BarisSesi = {
+  id: string;
+  program: "A" | "B";
+  mulai_at: string;
+  selesai_gerak_at: string | null;
+  durasi: number | null;
+  berat: number | null;
+  mood_awal: Mood;
+  mood_akhir: Mood | null;
+  catatan: string | null;
+  status: Sesi["status"];
+  foto?: { posisi: Posisi; path: string }[];
+};
+
+function keSesi(r: BarisSesi): Sesi {
+  const fotoPath: Foto = {};
+  for (const f of r.foto ?? []) fotoPath[f.posisi] = f.path;
+  return {
+    id: r.id,
+    tanggal: r.mulai_at,
+    program: r.program,
+    durasi: r.durasi ?? 0,
+    berat: r.berat === null ? null : Number(r.berat),
+    moodAwal: r.mood_awal,
+    moodAkhir: (r.mood_akhir ?? r.mood_awal) as Mood,
+    catatan: r.catatan ?? undefined,
+    foto: {},
+    fotoPath,
+    status: r.status,
+    selesaiGerak: !!r.selesai_gerak_at,
+  };
+}
+
+async function cek<T>(p: PromiseLike<{ data: T; error: unknown }>): Promise<T> {
+  const { data, error } = await p;
+  if (error) throw new Error(pesanError(error));
+  return data;
+}
+
+export async function riwayat(temanId: string): Promise<Sesi[]> {
+  const data = await cek(
+    sb()
+      .from("sesi")
+      .select("*, foto(posisi, path)")
+      .eq("teman_id", temanId)
+      .order("mulai_at", { ascending: false })
+      .limit(200),
+  );
+  return (data as BarisSesi[]).map(keSesi);
+}
+
+export async function mulaiSesi(program: "A" | "B", mood: Mood): Promise<Sesi> {
+  const r = await cek(sb().rpc("mulai_sesi", { p_program: program, p_mood: mood }));
+  return keSesi({ ...(r as BarisSesi), foto: [] });
+}
+
+export async function selesaiGerak(sesiId: string): Promise<number> {
+  return cek(sb().rpc("selesai_gerak", { p_sesi: sesiId })) as Promise<number>;
+}
+
+export async function kirimSesi(sesiId: string, moodAkhir: Mood, berat: number | null, catatan: string) {
+  await cek(sb().rpc("kirim_sesi", { p_sesi: sesiId, p_mood_akhir: moodAkhir, p_berat: berat, p_catatan: catatan }));
+}
+
+export async function cekSesi(sesiId: string, status: "disetujui" | "diulang") {
+  await cek(sb().rpc("cek_sesi", { p_sesi: sesiId, p_status: status }));
+}
+
+// Foto ----------------------------------------------------------------------
+
+type Antre = { sesiId: string; temanId: string; posisi: Posisi; blob: Blob };
+const KUNCI = (a: Pick<Antre, "sesiId" | "posisi">) => `foto:${a.sesiId}:${a.posisi}`;
+
+async function dataUrlKeBlob(url: string) {
+  const blob = await (await fetch(url)).blob();
+  // Target ±200 KB, sisi terpanjang 1080px, WebP.
+  return imageCompression(new File([blob], "foto.webp", { type: blob.type }), {
+    maxSizeMB: 0.2,
+    maxWidthOrHeight: 1080,
+    fileType: "image/webp",
+    useWebWorker: true,
+  });
+}
+
+async function unggah(a: Antre) {
+  const path = `${a.temanId}/${a.sesiId}/${a.posisi}.webp`;
+  const { error } = await sb().storage.from("foto").upload(path, a.blob, { upsert: true, contentType: "image/webp" });
+  if (error) throw error;
+  await cek(sb().from("foto").upsert({ sesi_id: a.sesiId, teman_id: a.temanId, posisi: a.posisi, path }, { onConflict: "sesi_id,posisi" }));
+}
+
+/** Unggah foto. Kalau gagal, disimpan di IndexedDB dan dicoba lagi nanti. */
+export async function simpanFoto(sesiId: string, temanId: string, posisi: Posisi, dataUrl: string) {
+  const a: Antre = { sesiId, temanId, posisi, blob: await dataUrlKeBlob(dataUrl) };
+  try {
+    await unggah(a);
+    return "terunggah" as const;
+  } catch {
+    await set(KUNCI(a), a);
+    return "antre" as const;
+  }
+}
+
+let berjalan: Promise<number> | null = null;
+
+/** Coba unggah ulang semua foto di antrean. Mengembalikan jumlah yang masih tertinggal. */
+export function kirimAntrean(): Promise<number> {
+  berjalan ??= (async () => {
+    let sisa = 0;
+    for (const [k, a] of (await entries<string, Antre>()) ?? []) {
+      try {
+        await unggah(a);
+        await del(k);
+      } catch {
+        sisa++;
+      }
+    }
+    return sisa;
+  })().finally(() => (berjalan = null));
+  return berjalan;
+}
+
+export async function urlFoto(paths: string[]): Promise<Record<string, string>> {
+  if (!paths.length) return {};
+  const { data } = await sb().storage.from("foto").createSignedUrls(paths, 300);
+  return Object.fromEntries((data ?? []).filter((d) => d.signedUrl && d.path).map((d) => [d.path as string, d.signedUrl as string]));
+}
+
+export async function hapusSemuaFoto(temanId: string) {
+  const data = (await cek(sb().from("foto").select("id, path").eq("teman_id", temanId))) as { id: string; path: string }[];
+  if (!data.length) return 0;
+  for (let i = 0; i < data.length; i += 100) {
+    const potong = data.slice(i, i + 100);
+    await sb().storage.from("foto").remove(potong.map((f) => f.path));
+    await cek(sb().from("foto").delete().in("id", potong.map((f) => f.id)));
+  }
+  return data.length;
+}
+
+// Notifikasi ke pasangan, dikirim lewat app/api/notif.
+export async function beriTahu(jenis: "mulai" | "selesai" | "dicek", sesiId: string) {
+  const { data } = await sb().auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) return;
+  fetch("/api/notif", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+    body: JSON.stringify({ jenis, sesiId }),
+  }).catch(() => {});
+}
