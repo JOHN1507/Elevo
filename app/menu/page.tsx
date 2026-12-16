@@ -55,6 +55,7 @@ const IKON = {
       <circle cx="12" cy="13" r="3.5" />
     </>
   ),
+  saran: <path d="M4 5h16v11H9l-5 4z" />,
   info: (
     <>
       <circle cx="12" cy="12" r="9" />
@@ -182,6 +183,7 @@ export default function Menu() {
     ...(peran === "demo"
       ? [{ href: "/atur", judul: "Pengaturan", isi: "Hapus data demo", ikon: IKON.atur, warna: "api" as Warna }]
       : []),
+    { href: "/saran", judul: "Kotak saran", isi: "Kirim ide atau laporan", ikon: IKON.saran, warna: "api" },
     { href: "/tentang", judul: "Tentang Elevo", isi: "Cara kerja dan aturan", ikon: IKON.info, warna: "tinta" },
   ];
 

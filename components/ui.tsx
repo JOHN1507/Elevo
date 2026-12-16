@@ -83,6 +83,7 @@ const IKON: Record<string, React.ReactNode> = {
       <circle cx="8" cy="17" r="2" />
     </>
   ),
+  "/saran": <path d="M4 5h16v11H9l-5 4z" />,
   "/tentang": (
     <>
       <circle cx="12" cy="12" r="9" />
@@ -125,6 +126,7 @@ function Sidebar() {
     { href: "/riwayat", label: "Riwayat" },
     { href: "/menu", label: "Menu" },
     { href: "/atur", label: "Pengaturan" },
+    { href: "/saran", label: "Kotak saran" },
     { href: "/tentang", label: "Tentang Elevo" },
   ];
   return (
@@ -179,7 +181,7 @@ function BottomNav() {
   const path = usePathname();
   const items = [...useTabUtama(), { href: "/menu", label: "Menu" }];
   // Halaman yang dibuka dari Menu tetap menandai tab Menu.
-  const bagianMenu = ["/menu", "/atur", "/riwayat", "/tentang"];
+  const bagianMenu = ["/menu", "/atur", "/riwayat", "/tentang", "/saran"];
   return (
     <nav
       aria-label="Navigasi utama"

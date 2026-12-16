@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { useAkun, useWajibMasuk } from "@/components/Akun";
 import { Api, Memuat, Shell } from "@/components/ui";
 import Landing from "@/components/Landing";
+import { AngkaNaik } from "@/components/AngkaNaik";
+import { GIF } from "@/lib/gif";
 import { hapusProgres } from "@/components/Player";
 import * as repo from "@/lib/repo";
 import { pesanError } from "@/lib/supabase";
@@ -31,6 +33,8 @@ export default function Beranda() {
   const [pilih, setPilih] = useState<"A" | "B">("A");
   const [galat, setGalat] = useState("");
   const [membatalkan, setMembatalkan] = useState(false);
+  const [hariDipilih, setHariDipilih] = useState<Date | null>(null);
+  const [lihatGerakan, setLihatGerakan] = useState(false);
   const uid = akun.profil?.id;
 
   // Untuk sesi yang tidak sengaja dimulai: hapus sesi beserta foto awalnya.
@@ -124,7 +128,7 @@ export default function Beranda() {
           >
             <Api nyala className="pointer-events-none absolute top-4 right-4 h-36 w-auto opacity-95" />
             <p className="angka relative text-[8.5rem] font-extrabold" aria-hidden="true">
-              {streak}
+              <AngkaNaik nilai={streak} />
             </p>
             <h2 id="judul-streak" className="relative mt-2 text-lg font-bold">
               <span className="sr-only">{streak} </span>hari jadwal beruntun
@@ -133,7 +137,7 @@ export default function Beranda() {
             <div className="mt-5">
               <div className="h-2.5 overflow-hidden rounded-full bg-white/10">
                 <div
-                  className="h-full rounded-full bg-api"
+                  className="h-full rounded-full bg-api transition-[width] duration-700"
                   style={{ width: `${Math.min(100, ((streak - dariSebelumnya) / (target - dariSebelumnya)) * 100)}%` }}
                 />
               </div>
@@ -152,12 +156,19 @@ export default function Beranda() {
                 const ini = sameDay(d, hariIni);
                 const lewat = d < hariIni && !ini;
                 const keadaan = !terjadwal ? "rest" : ada ? "sah" : ini ? "hari ini" : lewat ? "bolong" : "nanti";
+                const dipilih = hariDipilih !== null && sameDay(hariDipilih, d);
                 return (
                   <li key={d.toISOString()} className="text-center">
                     <span className={`text-xs ${ini ? "font-bold text-api" : "text-kertas/60"}`}>{NAMA_HARI[d.getDay()]}</span>
-                    <span
-                      title={keadaan}
-                      className={`mt-1 grid aspect-square place-items-center rounded-xl text-sm font-bold ${
+                    <button
+                      type="button"
+                      onClick={() => setHariDipilih(dipilih ? null : d)}
+                      aria-expanded={dipilih}
+                      aria-controls="detail-hari"
+                      aria-label={`${d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}, ${keadaan}`}
+                      className={`mt-1 grid aspect-square w-full place-items-center rounded-xl text-sm font-bold transition-transform active:scale-90 ${
+                        dipilih ? "-translate-y-1 shadow-[0_4px_0_rgb(255_255_255/0.35)]" : ""
+                      } ${
                         keadaan === "sah"
                           ? "bg-api text-tinta"
                           : keadaan === "hari ini"
@@ -170,12 +181,15 @@ export default function Beranda() {
                       }`}
                     >
                       {d.getDate()}
-                    </span>
-                    <span className="sr-only">{keadaan}</span>
+                    </button>
                   </li>
                 );
               })}
             </ol>
+
+            <div className="lipat" data-buka={hariDipilih !== null} id="detail-hari" aria-live="polite">
+              <div>{hariDipilih && <DetailHari d={hariDipilih} sesi={sesi} jadwal={jadwal} hariIni={hariIni} />}</div>
+            </div>
           </section>
 
           <p className="order-2 mt-3 flex items-center gap-2 px-1 text-tinta-2">
@@ -310,6 +324,33 @@ export default function Beranda() {
             })}
           </fieldset>
 
+          <button
+            type="button"
+            onClick={() => setLihatGerakan((v) => !v)}
+            aria-expanded={lihatGerakan}
+            aria-controls="daftar-gerakan"
+            className="mt-3 flex w-full items-center justify-between rounded-2xl px-4 py-3 font-bold text-tinta-2 hover:bg-kertas"
+          >
+            {lihatGerakan ? "Tutup daftar gerakan" : `Lihat gerakan Program ${pilih}`}
+            <svg
+              viewBox="0 0 24 24"
+              className={`h-5 w-5 transition-transform duration-300 ${lihatGerakan ? "rotate-180" : ""}`}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+          <div className="lipat" data-buka={lihatGerakan} id="daftar-gerakan">
+            <div>
+              <DaftarGerakan programId={pilih} />
+            </div>
+          </div>
+
           <Link
             href={`/latihan?program=${pilih}`}
             className="mt-5 block rounded-2xl bg-api px-5 py-5 text-center text-xl font-bold text-tinta shadow-[0_5px_0_var(--color-api-gelap)] transition active:translate-y-1 active:shadow-none"
@@ -322,5 +363,88 @@ export default function Beranda() {
 
       </div>
     </Shell>
+  );
+}
+
+/** Daftar gerakan unik satu program, dengan GIF kecil dan durasinya. */
+function DaftarGerakan({ programId }: { programId: "A" | "B" }) {
+  const p = PROGRAMS[programId];
+  const unik = new Map<string, { durasi: number; kali: number }>();
+  for (const g of p.gerakan) {
+    const ada = unik.get(g.nama);
+    unik.set(g.nama, { durasi: g.durasi, kali: (ada?.kali ?? 0) + 1 });
+  }
+  return (
+    <ol className="mt-1 grid gap-1.5 pb-1">
+      {[...unik].map(([nama, info], i) => {
+        const gif = GIF[nama];
+        return (
+          <li key={nama} className="flex items-center gap-3 rounded-2xl bg-kertas p-2 pr-4">
+            <span className="tetap-terang grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-kertas">
+              {gif ? (
+                <img src={gif.url} alt="" loading="lazy" className="h-full w-full object-contain mix-blend-multiply" />
+              ) : (
+                <span className="angka text-2xl font-extrabold text-anatomi">{i + 1}</span>
+              )}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-bold">{nama}</span>
+              <span className="block text-sm text-tinta-2">
+                {info.durasi} detik{info.kali > 1 ? `, ${info.kali} kali` : ""}
+              </span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+const STATUS_HARI: Record<Sesi["status"], string> = {
+  menunggu: "Menunggu dicek pemantau",
+  disetujui: "Disetujui pemantau",
+  diulang: "Pemantau minta ulang",
+  berjalan: "Sesi belum selesai",
+  tidak_sah: "Tidak sah, tidak dikirim sampai 23.59",
+};
+
+/** Detail satu hari di kalender minggu, muncul saat kotak harinya diketuk. */
+function DetailHari({ d, sesi, jadwal, hariIni }: { d: Date; sesi: Sesi[]; jadwal: number[]; hariIni: Date }) {
+  const hari = sesi.filter((s) => sameDay(new Date(s.tanggal), d));
+  const terjadwal = jadwal.includes(d.getDay());
+  const ini = sameDay(d, hariIni);
+  const nanti = d > hariIni && !ini;
+  return (
+    <div className="mt-4 rounded-2xl bg-white/[0.07] p-4">
+      <p className="font-bold">{d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}</p>
+      {hari.length ? (
+        <ul className="mt-2 space-y-2">
+          {hari.map((s) => (
+            <li key={s.id} className="flex items-center justify-between gap-3">
+              <span className="text-sm text-kertas/75">
+                Program {s.program}
+                {s.status !== "berjalan" && s.status !== "tidak_sah" && `, ${Math.round(s.durasi / 60)} menit`}
+                {s.berat !== null && `, ${s.berat.toFixed(1)} kg`}
+                <span className="block">{STATUS_HARI[s.status]}</span>
+              </span>
+              <span className="shrink-0 text-2xl" aria-label={`Mood ${s.moodAwal} jadi ${s.moodAkhir}`}>
+                {s.moodAwal}
+                {s.status !== "berjalan" && s.status !== "tidak_sah" && s.moodAkhir}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-1 text-sm text-kertas/75">
+          {!terjadwal
+            ? "Rest day. Tidak latihan tidak memutus streak."
+            : ini
+              ? "Jadwal hari ini, belum ada sesi."
+              : nanti
+                ? "Jadwal latihan."
+                : "Tidak ada sesi. Hari ini memakai kartu bolong atau memutus streak."}
+        </p>
+      )}
+    </div>
   );
 }

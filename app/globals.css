@@ -99,7 +99,28 @@ html.gelap .matras-garis {
 }
 .api-nyala { animation: nyala 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
 
+/* Api muncul membesar sekali, dipakai di layar Terkirim. */
+@keyframes muncul {
+  0% { transform: scale(0.4); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.api-muncul { animation: muncul 0.7s cubic-bezier(0.2, 0.8, 0.3, 1.2) both; transform-origin: 50% 90%; }
+
+/* Pesan singkat yang naik dari bawah, misalnya setelah skip. */
+@keyframes toast {
+  0% { transform: translate(-50%, 12px); opacity: 0; }
+  12%, 85% { transform: translate(-50%, 0); opacity: 1; }
+  100% { transform: translate(-50%, 0); opacity: 0; }
+}
+.toast { animation: toast 2.2s ease-out both; }
+
+/* Panel yang membuka dan menutup dengan tinggi mengikuti isi. */
+.lipat { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s ease; }
+.lipat[data-buka="true"] { grid-template-rows: 1fr; }
+.lipat > * { overflow: hidden; min-height: 0; }
+
 @media (prefers-reduced-motion: reduce) {
-  .figur-gerak, .api-nyala { animation: none; }
+  .figur-gerak, .api-nyala, .api-muncul, .toast { animation: none; }
   * { transition-duration: 0ms !important; }
 }

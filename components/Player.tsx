@@ -94,6 +94,21 @@ export function Player({
   const [lowImpact, setLowImpact] = useState(false);
   const [cepat, setCepat] = useState(false);
   const [gifGagal, setGifGagal] = useState<string[]>([]);
+  const [toast, setToast] = useState<{ teks: string; id: number } | null>(null);
+
+  // Getar di HP yang mendukung (Android): pendek saat 3-2-1, panjang saat ganti gerakan atau istirahat.
+  const detikSisa = Math.ceil(s.sisa / 1000);
+  useEffect(() => {
+    if (s.jalan && detikSisa > 0 && detikSisa <= 3) navigator.vibrate?.(60);
+  }, [detikSisa, s.jalan]);
+  useEffect(() => {
+    navigator.vibrate?.(250);
+  }, [s.fase, s.antrean[0]]);
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 2200);
+    return () => clearTimeout(t);
+  }, [toast]);
 
   useEffect(() => {
     let last = performance.now();
@@ -218,7 +233,15 @@ export function Player({
         <Kontrol onClick={() => dispatch({ t: "pause" })} aktif={!s.jalan} istirahat={istirahat}>
           {s.jalan ? "Pause" : "Lanjut"}
         </Kontrol>
-        <Kontrol onClick={() => dispatch({ t: "skip" })} istirahat={istirahat}>Skip</Kontrol>
+        <Kontrol
+          onClick={() => {
+            if (!istirahat) setToast({ teks: `${nama(idx)} dipindah ke akhir`, id: Date.now() });
+            dispatch({ t: "skip" });
+          }}
+          istirahat={istirahat}
+        >
+          Skip
+        </Kontrol>
         <Kontrol onClick={() => dispatch({ t: "ulang" })} istirahat={istirahat}>Ulang</Kontrol>
         <Kontrol onClick={() => setLowImpact((l) => !l)} aktif={lowImpact} istirahat={istirahat}>
           Low impact
@@ -236,6 +259,15 @@ export function Player({
       >
         Selesai terkunci, {s.antrean.length} gerakan lagi
       </button>
+      {toast && (
+        <p
+          key={toast.id}
+          role="status"
+          className="toast fixed top-[max(4.5rem,calc(env(safe-area-inset-top)+3.5rem))] left-1/2 z-30 w-max max-w-[calc(100vw-2.5rem)] rounded-2xl bg-tinta px-5 py-3 text-center font-bold text-kertas shadow-lg"
+        >
+          {toast.teks}
+        </p>
+      )}
     </div>
   );
 }

@@ -176,3 +176,26 @@ export async function beriTahu(jenis: "mulai" | "selesai" | "dicek", sesiId: str
     body: JSON.stringify({ jenis, sesiId }),
   }).catch(() => {});
 }
+
+// Kotak saran ------------------------------------------------------------
+
+export type JenisSaran = "ide" | "masalah" | "lainnya";
+export type Saran = {
+  id: string;
+  jenis: JenisSaran;
+  isi: string;
+  status: "baru" | "dibaca" | "dikerjakan" | "selesai";
+  dibuat_at: string;
+};
+
+export async function saranSaya(): Promise<Saran[]> {
+  return (await cek(
+    sb().from("saran").select("id, jenis, isi, status, dibuat_at").order("dibuat_at", { ascending: false }).limit(20),
+  )) as Saran[];
+}
+
+export async function kirimSaran(jenis: JenisSaran, isi: string): Promise<Saran> {
+  return (await cek(
+    sb().from("saran").insert({ jenis, isi }).select("id, jenis, isi, status, dibuat_at").single(),
+  )) as Saran;
+}

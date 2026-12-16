@@ -215,7 +215,9 @@ export function Sesi({ programId }: { programId?: string }) {
     return (
       <Shell nav={false}>
         <div className="flex flex-1 flex-col justify-center">
-          <Api nyala className="h-28 w-auto self-start" />
+          <div className="api-muncul self-start">
+            <Api nyala className="h-28 w-auto" />
+          </div>
           <h1 className="angka mt-6 text-7xl font-extrabold">Terkirim.</h1>
           <p className="mt-4 max-w-[34ch] text-lg text-tinta-2">
             Sesimu sudah masuk ke dashboard pemantau. Kalau pemantau minta ulang, sesi ini tidak dihitung di streak.

@@ -19,6 +19,7 @@ Web app (PWA) untuk latihan bodyweight di rumah, dengan bukti latihan. Satu oran
   6. Mood sesudah latihan dan catatan singkat
   7. Daftar syarat sesi sah. Server memeriksa ulang semua syarat sebelum menerima sesi.
 - **Menu**: sapaan, satu kartu aksi utama (mulai atau lanjutkan latihan, atau sesi yang perlu dicek), streak dengan titik minggu ini, perubahan berat 30 hari, menit latihan bulan ini, dan pintasan berwarna ke setiap fitur.
+- **Kotak saran**: pengguna mengirim ide fitur, laporan masalah, atau saran lain, lalu melihat statusnya (Terkirim, Sudah dibaca, Sedang dikerjakan, Selesai). Saran dibaca di Supabase, Table Editor > `saran`, dan statusnya diubah di kolom `status`.
 - **Mode terang dan gelap**: pilih Terang, Gelap, atau Ikuti HP di Menu, Pengaturan, atau sidebar laptop. Pilihan tersimpan di perangkat.
 - **Tampilan laptop**: dari lebar 1024 px muncul sidebar, dari 1280 px halaman utama terbagi dua kolom.
 - **Riwayat**: semua sesi beserta statusnya, total sesi sah, dan total menit latihan. Pemantau melihat riwayat temannya.
@@ -54,7 +55,7 @@ Buka http://localhost:3000. Kamera butuh HTTPS atau localhost. Kalau kamera tida
 ### 1. Supabase
 
 1. Buat project di [supabase.com](https://supabase.com).
-2. Buka SQL Editor, lalu jalankan isi `supabase/migrations/0001_init.sql` dan `supabase/migrations/0002_izin.sql` berurutan. File ini membuat tabel, aturan akses (RLS), bucket foto privat, dan cron penanda sesi tidak sah.
+2. Buka SQL Editor, lalu jalankan isi `supabase/migrations/0001_init.sql`, `0002_izin.sql`, dan `0003_saran.sql` berurutan. File ini membuat tabel, aturan akses (RLS), bucket foto privat, dan cron penanda sesi tidak sah.
 3. Authentication > URL Configuration: isi Site URL dengan alamat situs (misalnya `https://elevo-coral.vercel.app`), supaya link konfirmasi dan atur ulang password mengarah ke Elevo.
 4. Project Settings > API: salin Project URL, anon key, dan service_role key.
 
@@ -108,6 +109,7 @@ Project Vercel `elevo` belum tersambung ke repo karena aplikasi Vercel belum pun
 | `app/page.tsx` | Beranda, atau landing page untuk yang belum masuk |
 | `app/menu/` | Menu dan ringkasan |
 | `app/riwayat/` | Riwayat semua sesi |
+| `app/saran/` | Kotak saran |
 | `app/tentang/` | Landing page untuk yang sudah masuk |
 | `components/Landing.tsx` | Isi landing page |
 | `app/latihan/` | Sesi latihan |
