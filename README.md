@@ -49,7 +49,7 @@ Buka http://localhost:3000. Kamera butuh HTTPS atau localhost. Kalau kamera tida
 ### 1. Supabase
 
 1. Buat project di [supabase.com](https://supabase.com).
-2. Buka SQL Editor, tempel isi `supabase/migrations/0001_init.sql`, lalu jalankan. File ini membuat tabel, aturan akses (RLS), bucket foto privat, dan cron penanda sesi tidak sah.
+2. Buka SQL Editor, lalu jalankan isi `supabase/migrations/0001_init.sql` dan `supabase/migrations/0002_izin.sql` berurutan. File ini membuat tabel, aturan akses (RLS), bucket foto privat, dan cron penanda sesi tidak sah.
 3. Authentication > URL Configuration: isi Site URL dengan alamat situs (misalnya `https://elevo-coral.vercel.app`), supaya link konfirmasi dan atur ulang password mengarah ke Elevo.
 4. Project Settings > API: salin Project URL, anon key, dan service_role key.
 
