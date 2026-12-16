@@ -33,6 +33,9 @@ export function pesanError(e: unknown) {
   if (/failed to fetch|networkerror|load failed|fetch failed/i.test(m)) {
     return "Tidak bisa terhubung ke server. Periksa koneksi internet, lalu coba lagi.";
   }
+  if (/email rate limit/i.test(m)) {
+    return "Batas kirim email sudah tercapai. Server hanya bisa mengirim beberapa email per jam, jadi tunggu sekitar satu jam lalu coba lagi.";
+  }
   if (/rate limit|too many/i.test(m)) return "Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.";
   if (/invalid login credentials/i.test(m)) return "Email atau password salah.";
   if (/email not confirmed/i.test(m)) return "Email belum dikonfirmasi. Buka email dari Supabase dan klik link konfirmasinya dulu.";
