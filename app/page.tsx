@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useAkun, useWajibMasuk } from "@/components/Akun";
 import { Api, Memuat, Shell } from "@/components/ui";
 import Landing from "@/components/Landing";
+import { hapusProgres } from "@/components/Player";
 import * as repo from "@/lib/repo";
 import { pesanError } from "@/lib/supabase";
 import {
@@ -17,6 +18,8 @@ import {
   riwayatDemo,
   sameDay,
   semuaSesi,
+  sesiTersimpan,
+  simpanSesi,
   type Sesi,
 } from "@/lib/data";
 import { PROGRAMS } from "@/lib/program";
@@ -27,7 +30,27 @@ export default function Beranda() {
   const [sesi, setSesi] = useState<Sesi[] | null>(() => (akun.demo ? riwayatDemo() : null));
   const [pilih, setPilih] = useState<"A" | "B">("A");
   const [galat, setGalat] = useState("");
+  const [membatalkan, setMembatalkan] = useState(false);
   const uid = akun.profil?.id;
+
+  // Untuk sesi yang tidak sengaja dimulai: hapus sesi beserta foto awalnya.
+  const batalkan = async (id: string) => {
+    if (!confirm("Batalkan sesi ini? Sesi dan foto awalnya akan dihapus, dan pemantau tidak melihatnya lagi.")) return;
+    setMembatalkan(true);
+    try {
+      if (akun.demo) {
+        simpanSesi(sesiTersimpan().filter((s) => s.id !== id));
+        setSesi(semuaSesi());
+      } else {
+        await repo.batalkanSesi(id);
+        setSesi((l) => l!.filter((s) => s.id !== id));
+      }
+      hapusProgres(id);
+    } catch (e) {
+      alert(pesanError(e));
+    }
+    setMembatalkan(false);
+  };
 
   useEffect(() => {
     if (akun.demo) return setSesi(semuaSesi());
@@ -193,7 +216,18 @@ export default function Beranda() {
           >
             Lanjutkan sesi
           </Link>
-        ) : !sudahHariIni || akun.demo ? (
+        ) : null}
+        {berjalan && (
+          <button
+            type="button"
+            disabled={membatalkan}
+            onClick={() => batalkan(berjalan.id)}
+            className="mt-3 w-full rounded-2xl py-3 font-bold text-bata disabled:opacity-50"
+          >
+            {membatalkan ? "Membatalkan…" : "Batalkan sesi ini"}
+          </button>
+        )}
+        {berjalan ? null : !sudahHariIni || akun.demo ? (
         <>
         <fieldset className="mt-5 grid min-w-0 gap-3">
           <legend className="sr-only">Pilih program</legend>

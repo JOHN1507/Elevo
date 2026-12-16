@@ -129,6 +129,25 @@ export function kirimAntrean(): Promise<number> {
   return berjalan;
 }
 
+/**
+ * Batalkan sesi yang belum dikirim, misalnya karena tidak sengaja dimulai.
+ * Foto di storage dihapus dulu, lalu barisnya (foto ikut terhapus lewat cascade).
+ */
+export async function batalkanSesi(sesiId: string) {
+  const foto = (await cek(sb().from("foto").select("path").eq("sesi_id", sesiId))) as { path: string }[];
+  if (foto.length) {
+    const { error } = await sb().storage.from("foto").remove(foto.map((f) => f.path));
+    if (error) throw new Error(pesanError(error));
+  }
+  const { data, error } = await sb().from("sesi").delete().eq("id", sesiId).eq("status", "berjalan").select("id");
+  if (error) throw new Error(pesanError(error));
+  if (!data?.length) throw new Error("Sesi ini sudah tidak bisa dibatalkan.");
+  // Foto sesi ini yang masih menunggu di antrean tidak perlu diunggah lagi.
+  for (const [k] of (await entries<string, Antre>()) ?? []) {
+    if (k.startsWith(`foto:${sesiId}:`)) await del(k);
+  }
+}
+
 export async function urlFoto(paths: string[]): Promise<Record<string, string>> {
   if (!paths.length) return {};
   const { data } = await sb().storage.from("foto").createSignedUrls(paths, 300);
