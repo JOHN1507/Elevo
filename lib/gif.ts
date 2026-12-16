@@ -1,6 +1,6 @@
 // GIF gerakan dari ExerciseDB V1 (https://oss.exercisedb.dev), lisensi non-komersial dengan atribusi.
 // "mirip": gerakan di ExerciseDB tidak persis sama, dipakai sebagai gambaran.
-// Gerakan tanpa entri memakai figur abu-abu sampai GIF-nya dibeli atau direkam (docs/06 Animasi Gerakan.md).
+// Figur abu-abu hanya muncul kalau GIF gagal dimuat, misalnya saat offline.
 
 const G = (id: string, mirip = false) => ({ url: `https://static.exercisedb.dev/media/${id}.gif`, mirip });
 
@@ -23,4 +23,42 @@ export const GIF: Record<string, { url: string; mirip: boolean }> = {
   "Snowboard jump squat": G("LIlE5Tn", true),
   "Squat + side hop": G("LIlE5Tn", true),
   "V-up + straight-leg crunch": G("mbkgB44", true),
+  // Gerakan yang tidak ada di ExerciseDB: gerakan terdekat sebagai gambaran.
+  "High knees": G("ia6kIIl", true),
+  Heisman: G("ia6kIIl", true),
+  "Standing crunch": G("ia6kIIl", true),
+  "Butt kicker": G("oLrKqDH", true),
+  "Reverse lunge": G("J9zIWig", true),
+  "Lunge tap": G("J9zIWig", true),
+  Corkscrew: G("CosupLu", true),
+  "Spider-Man plank": G("P9GFBME", true),
+  "Plank jack": G("RJgzwny", true),
+  "Plank bunny hop": G("RJgzwny", true),
+  "Up-and-down plank": G("I4hDWkc", true),
+  "Walking plank": G("0Yz8WdV", true),
+  "Up and down + 2 jack": G("mr7pkqP", true),
+  "Triceps toe touch": G("7aVz15j", true),
+  "Squat + oblique crunch": G("5BZHW9s", true),
+  "Side plank kick + tabletop kick (sisi 1)": G("KhHJ338", true),
+  "Side plank kick + tabletop kick (sisi 2)": G("KhHJ338", true),
+  "In and out": G("f9lVSSI", true),
+  "Shuffle crunch": G("dTg95eZ", true),
+  "Lateral lunge + jump (sisi 1)": G("gUjqdei", true),
+  "Lateral lunge + jump (sisi 2)": G("gUjqdei", true),
+
+  // Versi tanpa lompat (tombol "Tanpa lompat" di layar latihan).
+  "Burpee tanpa lompat": G("dK9394r", true),
+  "March di tempat": G("ia6kIIl", true),
+  "Step-out squat": G("5BZHW9s", true),
+  "Skater step": G("zfNHMN9", true),
+  "Plank step-jack": G("RJgzwny", true),
+  "Reverse lunge bergantian": G("J9zIWig", true),
+  "Plank step-out": G("RJgzwny", true),
+  "Step jack": G("f9lVSSI", true),
+  "Knee drive ke samping": G("ia6kIIl", true),
+  "Butt kicker jalan": G("oLrKqDH", true),
+  "Squat + putar badan": G("5BZHW9s", true),
+  "Squat + langkah samping": G("5BZHW9s", true),
+  "Lateral lunge (sisi 1)": G("gUjqdei", true),
+  "Lateral lunge (sisi 2)": G("gUjqdei", true),
 };

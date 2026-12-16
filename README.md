@@ -130,8 +130,9 @@ Project Vercel `elevo` belum tersambung ke repo karena aplikasi Vercel belum pun
 
 GIF berasal dari [ExerciseDB V1](https://oss.exercisedb.dev) yang gratis untuk penggunaan non-komersial dengan atribusi. Sumbernya ditulis di bawah setiap gerakan.
 
-- 9 gerakan cocok dengan GIF ExerciseDB, 9 lainnya memakai GIF yang mirip dan diberi label "Gerakan mirip".
-- Gerakan yang tidak ada di ExerciseDB tetap memakai figur abu-abu. Sesuai rencana di `docs/06 Animasi Gerakan.md`, GIF-nya bisa dibeli di Gym Visual atau direkam sendiri: Corkscrew, Plank bunny hop, Plank jack, High knees, Reverse lunge, Heisman, Triceps toe touch, Spider-Man plank, Up-and-down plank, Butt kicker, Lunge tap, Squat + oblique crunch, Up and down + 2 jack, Side plank kick, Walking plank, Shuffle crunch, In and out, Standing crunch, Lateral lunge + jump.
+- Semua gerakan, termasuk versi tanpa lompat, punya GIF. 9 gerakan cocok persis dengan GIF ExerciseDB. Sisanya tidak ada di ExerciseDB, jadi memakai gerakan terdekat dan diberi label "Gerakan mirip".
+- Figur abu-abu hanya muncul kalau GIF gagal dimuat, misalnya saat offline.
+- Untuk GIF yang persis sama, sesuai rencana di `docs/06 Animasi Gerakan.md`, GIF bisa dibeli di Gym Visual atau direkam sendiri.
 - Tambahkan GIF baru di `lib/gif.ts`.
 
 ## Tampilan

@@ -123,7 +123,7 @@ export function Player({
   const detik = Math.ceil(s.sisa / 1000);
   const persen = s.total ? (s.sisa / s.total) * 100 : 0;
   const ulangan = s.dilewati.includes(idx);
-  const gifData = lowImpact && g.lowImpact ? undefined : GIF[g.nama];
+  const gifData = GIF[nama(idx)] ?? GIF[g.nama];
   // Offline atau server GIF tidak bisa dihubungi: pakai figur.
   const gif = gifData && !gifGagal.includes(gifData.url) ? gifData : undefined;
 
