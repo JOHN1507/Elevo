@@ -156,8 +156,8 @@ export default function Menu() {
 
       {/* Ringkasan */}
       {tersambung || peran === "teman" ? (
-        <section aria-label="Ringkasan" className="mt-5 grid grid-cols-2 gap-3">
-          <div className="matras-garis relative col-span-2 flex items-center justify-between overflow-hidden rounded-3xl px-5 py-4 text-kertas">
+        <section aria-label="Ringkasan" className="mt-5 grid grid-cols-2 gap-3 lg:mt-8 lg:grid-cols-4">
+          <div className="matras-garis relative col-span-2 flex items-center lg:py-6 justify-between overflow-hidden rounded-3xl px-5 py-4 text-kertas">
             <div>
               <p className="angka text-6xl font-extrabold">{streak ?? "–"}</p>
               <p className="mt-1 text-kertas/70">
@@ -188,52 +188,56 @@ export default function Menu() {
         </Link>
       )}
 
-      {/* Menu utama */}
-      <nav aria-label="Menu utama" className="mt-8 grid grid-cols-2 gap-3">
-        {utama.map((it, i) => (
-          <Link
-            key={it.href}
-            href={it.href}
-            className={`relative flex rounded-3xl p-4 transition-colors ${
-              i === 0 ? "bg-api text-tinta" : "bg-kertas hover:bg-white"
-            } ${lebar(i) ? "col-span-2 flex-row items-center gap-3" : "min-h-36 flex-col justify-between"}`}
-          >
-            <Ikon className="h-8 w-8">{it.ikon}</Ikon>
-            <span className={lebar(i) ? "flex-1" : "mt-6"}>
-              <span className="block text-lg leading-tight font-bold">{it.judul}</span>
-              <span className={`block text-sm ${i === 0 ? "text-tinta/75" : "text-tinta-2"}`}>{it.isi}</span>
-            </span>
-            {!!it.angka && (
-              <span className="angka absolute top-3 right-3 grid h-9 min-w-9 place-items-center rounded-full bg-tinta px-2 text-xl font-extrabold text-api">
-                {it.angka}
+      <div className="lg:mt-10 lg:grid lg:grid-cols-2 lg:items-start lg:gap-10">
+        {/* Menu utama */}
+        <nav aria-label="Menu utama" className="mt-8 grid grid-cols-2 gap-3 lg:mt-0">
+          {utama.map((it, i) => (
+            <Link
+              key={it.href}
+              href={it.href}
+              className={`relative flex rounded-3xl p-4 transition-colors ${
+                i === 0 ? "bg-api text-tinta" : "bg-kertas hover:bg-white"
+              } ${lebar(i) ? "col-span-2 flex-row items-center gap-3" : "min-h-36 flex-col justify-between"}`}
+            >
+              <Ikon className="h-8 w-8">{it.ikon}</Ikon>
+              <span className={lebar(i) ? "flex-1" : "mt-6"}>
+                <span className="block text-lg leading-tight font-bold">{it.judul}</span>
+                <span className={`block text-sm ${i === 0 ? "text-tinta/75" : "text-tinta-2"}`}>{it.isi}</span>
               </span>
-            )}
-          </Link>
-        ))}
-      </nav>
+              {!!it.angka && (
+                <span className="angka absolute top-3 right-3 grid h-9 min-w-9 place-items-center rounded-full bg-tinta px-2 text-xl font-extrabold text-api">
+                  {it.angka}
+                </span>
+              )}
+            </Link>
+          ))}
+        </nav>
 
-      {/* Pengaturan */}
-      <h2 className="angka mt-10 text-3xl font-extrabold">Pengaturan</h2>
-      <ul className="mt-3 overflow-hidden rounded-3xl bg-kertas">
-        {[...atur, { href: "/tentang", judul: "Tentang Elevo", isi: "Cara kerja dan aturannya", ikon: IKON.info }].map(
-          (it) => (
-            <li key={it.href} className="border-b border-tinta/10 last:border-0">
-              <Link href={it.href} className="flex items-center gap-4 px-4 py-3.5 hover:bg-white">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-matras text-tinta">
-                  <Ikon>{it.ikon}</Ikon>
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-bold">{it.judul}</span>
-                  <span className="block truncate text-sm text-tinta-2">{it.isi}</span>
-                </span>
-                <Ikon className="h-5 w-5 shrink-0 text-anatomi">
-                  <path d="M9 6l6 6-6 6" />
-                </Ikon>
-              </Link>
-            </li>
-          ),
-        )}
-      </ul>
+        <div>
+          {/* Pengaturan */}
+          <h2 className="angka mt-10 text-3xl font-extrabold lg:mt-0">Pengaturan</h2>
+          <ul className="mt-3 overflow-hidden rounded-3xl bg-kertas">
+            {[...atur, { href: "/tentang", judul: "Tentang Elevo", isi: "Cara kerja dan aturannya", ikon: IKON.info }].map(
+              (it) => (
+                <li key={it.href} className="border-b border-tinta/10 last:border-0">
+                  <Link href={it.href} className="flex items-center gap-4 px-4 py-3.5 hover:bg-white">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-matras text-tinta">
+                      <Ikon>{it.ikon}</Ikon>
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-bold">{it.judul}</span>
+                      <span className="block truncate text-sm text-tinta-2">{it.isi}</span>
+                    </span>
+                    <Ikon className="h-5 w-5 shrink-0 text-anatomi">
+                      <path d="M9 6l6 6-6 6" />
+                    </Ikon>
+                  </Link>
+                </li>
+              ),
+            )}
+          </ul>
+        </div>
+      </div>
 
       {!a.demo && (
         <section className="mt-8 text-center">

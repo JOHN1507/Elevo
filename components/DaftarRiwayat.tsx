@@ -21,7 +21,7 @@ export function tgl(iso: string, panjang = false) {
 
 export function DaftarRiwayat({ list }: { list: Sesi[] }) {
   return (
-    <ul className="mt-3 divide-y divide-tinta/10">
+    <ul className="mt-3 divide-y divide-tinta/10 lg:mt-0">
       {list.map((s) => (
         <li key={s.id} className="flex items-center gap-3 py-3">
           <div className="w-14 shrink-0">

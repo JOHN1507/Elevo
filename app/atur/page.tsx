@@ -24,7 +24,7 @@ export default function Atur() {
   if (!a.profil) return <BuatProfil />;
 
   return (
-    <Shell>
+    <Shell sempit>
       <h1 className="angka text-5xl font-extrabold">Pengaturan</h1>
       <p className="mt-1 text-tinta-2">
         {a.profil.nama}, {a.profil.peran === "teman" ? "yang latihan" : "pemantau"}
@@ -326,7 +326,7 @@ function BagianFoto() {
 
 function AturDemo() {
   return (
-    <Shell>
+    <Shell sempit>
       <h1 className="angka text-5xl font-extrabold">Pengaturan</h1>
       <p className="mt-4 rounded-2xl bg-kertas p-4">
         Elevo sedang berjalan dalam mode demo. Data hanya tersimpan di browser ini dan tidak terkirim ke pemantau.

@@ -46,7 +46,8 @@ export default function Riwayat() {
         </p>
       ) : (
         <>
-          <dl className="mt-5 grid grid-cols-2 gap-3">
+          <div className="lg:mt-8 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-10">
+          <dl className="mt-5 grid grid-cols-2 gap-3 lg:sticky lg:top-10 lg:mt-0 lg:grid-cols-1">
             <div className="rounded-3xl bg-kertas p-4">
               <dd className="angka text-5xl font-extrabold">{sah}</dd>
               <dt className="text-sm text-tinta-2">sesi sah</dt>
@@ -56,7 +57,10 @@ export default function Riwayat() {
               <dt className="text-sm text-tinta-2">menit latihan</dt>
             </div>
           </dl>
-          <DaftarRiwayat list={sesi} />
+          <div className="lg:rounded-3xl lg:bg-kertas lg:px-6 lg:py-2">
+            <DaftarRiwayat list={sesi} />
+          </div>
+          </div>
         </>
       )}
     </Shell>

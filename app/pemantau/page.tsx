@@ -101,50 +101,53 @@ export default function Pemantau() {
         </p>
       )}
 
-      <dl className="mt-6 grid grid-cols-2 gap-3">
-        <div className="flex items-center gap-3 matras-garis rounded-3xl p-4 text-kertas">
-          <Api className="h-12 w-auto" />
-          <div>
-            <dd className="angka text-5xl font-extrabold">{streak}</dd>
-            <dt className="text-sm text-kertas/70">hari beruntun</dt>
-          </div>
+      <div className="flex flex-col lg:max-w-2xl xl:mt-8 xl:grid xl:max-w-none xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] xl:items-start xl:gap-x-10">
+          <section aria-labelledby="judul-cek" className="order-2 mt-10 xl:col-start-1 xl:row-start-1 xl:mt-0">
+            <h2 id="judul-cek" className="angka text-3xl font-extrabold">
+              Perlu dicek
+            </h2>
+            {perluCek.length === 0 ? (
+              <p className="mt-3 rounded-3xl bg-kertas p-5 text-tinta-2">
+                Semua sesi sudah dicek. Sesi baru muncul di sini setelah temanmu mengirimnya.
+              </p>
+            ) : (
+              <ul className="mt-4 space-y-4">
+                {perluCek.map((s) => (
+                  <KartuCek key={s.id} s={s} onUbah={ubah} />
+                ))}
+              </ul>
+            )}
+          </section>
+        {/* Kolom kanan di laptop. */}
+        <div className="contents xl:col-start-2 xl:row-start-1 xl:block">
+              <dl className="order-1 mt-6 grid grid-cols-2 gap-3 xl:mt-0">
+                <div className="flex items-center gap-3 matras-garis rounded-3xl p-4 text-kertas">
+                  <Api className="h-12 w-auto" />
+                  <div>
+                    <dd className="angka text-5xl font-extrabold">{streak}</dd>
+                    <dt className="text-sm text-kertas/70">hari beruntun</dt>
+                  </div>
+                </div>
+                <div className="rounded-3xl bg-kertas p-4">
+                  <dd className="angka text-5xl font-extrabold">{perluCek.length}</dd>
+                  <dt className="text-sm text-tinta-2">sesi perlu dicek</dt>
+                </div>
+              </dl>
+              <section aria-labelledby="judul-berat" className="order-3 mt-10">
+                <h2 id="judul-berat" className="angka text-3xl font-extrabold">
+                  Berat, rata-rata per minggu
+                </h2>
+                <GrafikBerat data={berat} />
+              </section>
+
+              <section aria-labelledby="judul-riwayat" className="order-4 mt-10">
+                <h2 id="judul-riwayat" className="angka text-3xl font-extrabold">
+                  Riwayat
+                </h2>
+                <DaftarRiwayat list={riwayat.slice(0, 12)} />
+              </section>
         </div>
-        <div className="rounded-3xl bg-kertas p-4">
-          <dd className="angka text-5xl font-extrabold">{perluCek.length}</dd>
-          <dt className="text-sm text-tinta-2">sesi perlu dicek</dt>
-        </div>
-      </dl>
-
-      <section aria-labelledby="judul-cek" className="mt-10">
-        <h2 id="judul-cek" className="angka text-3xl font-extrabold">
-          Perlu dicek
-        </h2>
-        {perluCek.length === 0 ? (
-          <p className="mt-3 rounded-3xl bg-kertas p-5 text-tinta-2">
-            Semua sesi sudah dicek. Sesi baru muncul di sini setelah temanmu mengirimnya.
-          </p>
-        ) : (
-          <ul className="mt-4 space-y-4">
-            {perluCek.map((s) => (
-              <KartuCek key={s.id} s={s} onUbah={ubah} />
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section aria-labelledby="judul-berat" className="mt-10">
-        <h2 id="judul-berat" className="angka text-3xl font-extrabold">
-          Berat, rata-rata per minggu
-        </h2>
-        <GrafikBerat data={berat} />
-      </section>
-
-      <section aria-labelledby="judul-riwayat" className="mt-10">
-        <h2 id="judul-riwayat" className="angka text-3xl font-extrabold">
-          Riwayat
-        </h2>
-        <DaftarRiwayat list={riwayat.slice(0, 12)} />
-      </section>
+      </div>
     </Shell>
   );
 }

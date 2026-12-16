@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MOODS, type Mood } from "@/lib/data";
+import { sb } from "@/lib/supabase";
 import { useAkun } from "./Akun";
 
 export function Memuat() {
@@ -14,12 +15,41 @@ export function Memuat() {
   );
 }
 
-export function Shell({ children, nav = true }: { children: React.ReactNode; nav?: boolean }) {
+/**
+ * Kerangka halaman. HP: satu kolom selebar layar dengan navigasi bawah.
+ * Laptop (lg ke atas): sidebar di kiri dan area isi yang lebar.
+ * `sempit` membatasi lebar isi di laptop, untuk halaman berisi formulir.
+ */
+export function Shell({
+  children,
+  nav = true,
+  sempit = false,
+}: {
+  children: React.ReactNode;
+  nav?: boolean;
+  sempit?: boolean;
+}) {
+  if (!nav) {
+    return (
+      <div className="mx-auto flex min-h-dvh w-full max-w-[460px] flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-28">
+        {children}
+      </div>
+    );
+  }
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[460px] flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-28">
-      {children}
-      {nav && <BottomNav />}
-    </div>
+    <>
+      <Sidebar />
+      <div className="lg:pl-[17rem]">
+        <div
+          className={`mx-auto flex min-h-dvh w-full max-w-[460px] flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-28 lg:px-10 lg:pt-10 lg:pb-14 ${
+            sempit ? "lg:max-w-2xl" : "lg:max-w-6xl"
+          }`}
+        >
+          {children}
+        </div>
+      </div>
+      <BottomNav />
+    </>
   );
 }
 
@@ -39,22 +69,117 @@ const IKON: Record<string, React.ReactNode> = {
       <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8" />
     </>
   ),
+  "/riwayat": (
+    <>
+      <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" />
+      <path d="M3 4v4h4M12 7.5V12l3 2" />
+    </>
+  ),
+  "/atur": (
+    <>
+      <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+      <circle cx="16" cy="7" r="2" />
+      <circle cx="8" cy="17" r="2" />
+    </>
+  ),
+  "/tentang": (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5.5M12 7.5v.5" />
+    </>
+  ),
 };
 
-function BottomNav() {
+function IkonNav({ href, className = "h-6 w-6" }: { href: string; className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {IKON[href]}
+    </svg>
+  );
+}
+
+/** Tab sesuai peran: yang latihan melihat Latihanku, pemantau melihat Pemantau, demo melihat keduanya. */
+function useTabUtama() {
+  const a = useAkun();
+  return [
+    ...(a.demo || a.profil?.peran === "teman" ? [{ href: "/", label: "Latihanku" }] : []),
+    ...(a.demo || a.profil?.peran === "pemantau" ? [{ href: "/pemantau", label: "Pemantau" }] : []),
+  ];
+}
+
+function Sidebar() {
   const path = usePathname();
   const a = useAkun();
   const items = [
-    ...(a.demo || a.profil?.peran === "teman" ? [{ href: "/", label: "Latihanku" }] : []),
-    ...(a.demo || a.profil?.peran === "pemantau" ? [{ href: "/pemantau", label: "Pemantau" }] : []),
+    ...useTabUtama(),
+    { href: "/riwayat", label: "Riwayat" },
     { href: "/menu", label: "Menu" },
+    { href: "/atur", label: "Pengaturan" },
+    { href: "/tentang", label: "Tentang Elevo" },
   ];
+  return (
+    <aside className="matras-garis fixed inset-y-0 left-0 z-20 hidden w-[17rem] flex-col px-4 py-7 text-kertas lg:flex">
+      <Link href={a.profil?.peran === "pemantau" ? "/pemantau" : "/"} className="flex items-center gap-2 px-3">
+        <Api className="h-9 w-auto" />
+        <span className="angka text-4xl font-extrabold">elevo</span>
+      </Link>
+      <nav aria-label="Navigasi utama" className="mt-10 flex flex-col gap-1">
+        {items.map((it) => {
+          const aktif = path === it.href;
+          return (
+            <Link
+              key={it.href}
+              href={it.href}
+              aria-current={aktif ? "page" : undefined}
+              className={`flex items-center gap-3 rounded-2xl px-3 py-3 font-bold transition-colors ${
+                aktif ? "bg-api text-tinta" : "text-kertas/75 hover:bg-white/10 hover:text-kertas"
+              }`}
+            >
+              <IkonNav href={it.href} />
+              {it.label}
+            </Link>
+          );
+        })}
+      </nav>
+      <div className="mt-auto border-t border-white/10 px-3 pt-5">
+        {a.demo ? (
+          <p className="text-sm text-kertas/60">Mode demo. Data contoh tersimpan di browser ini.</p>
+        ) : (
+          <>
+            <p className="font-bold">{a.profil?.nama ?? "Akun"}</p>
+            <p className="truncate text-sm text-kertas/60">{a.sesi?.user.email}</p>
+            <button
+              type="button"
+              onClick={() => sb().auth.signOut()}
+              className="mt-3 rounded-xl px-0 py-1 text-sm font-bold text-kertas/75 hover:text-kertas"
+            >
+              Keluar dari akun
+            </button>
+          </>
+        )}
+      </div>
+    </aside>
+  );
+}
+
+function BottomNav() {
+  const path = usePathname();
+  const items = [...useTabUtama(), { href: "/menu", label: "Menu" }];
   // Halaman yang dibuka dari Menu tetap menandai tab Menu.
   const bagianMenu = ["/menu", "/atur", "/riwayat", "/tentang"];
   return (
     <nav
       aria-label="Navigasi utama"
-      className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[460px] px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+      className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[460px] px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
     >
       <div className="matras-garis flex gap-1 rounded-[1.75rem] p-1.5 shadow-[0_10px_30px_-12px_rgb(23_42_58/0.6)]">
         {items.map((it) => {
@@ -68,18 +193,7 @@ function BottomNav() {
                 aktif ? "bg-api text-tinta" : "text-kertas/70 hover:text-kertas"
               }`}
             >
-              <svg
-                viewBox="0 0 24 24"
-                className="h-6 w-6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                {IKON[it.href]}
-              </svg>
+              <IkonNav href={it.href} />
               {it.label}
             </Link>
           );

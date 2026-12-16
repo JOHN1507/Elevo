@@ -99,214 +99,228 @@ export default function Beranda() {
   return (
     <Shell>
       <header className="flex items-baseline justify-between">
-        <p className="angka text-3xl font-extrabold">{akun.profil ? `Hai, ${akun.profil.nama}` : "elevo"}</p>
+        <p className="angka text-3xl font-extrabold lg:text-5xl">
+          {akun.profil ? (
+            `Hai, ${akun.profil.nama}`
+          ) : (
+            <>
+              <span className="lg:hidden">elevo</span>
+              <span className="hidden lg:inline">Latihanku</span>
+            </>
+          )}
+        </p>
         <p className="text-tinta-2">
           {hariIni.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}
         </p>
       </header>
 
-      {/* Streak */}
-      <section
-        aria-labelledby="judul-streak"
-        className="matras-garis relative mt-5 overflow-hidden rounded-[2rem] px-5 pt-6 pb-5 text-kertas"
-      >
-        <Api nyala className="pointer-events-none absolute top-4 right-4 h-36 w-auto opacity-95" />
-        <p className="angka relative text-[8.5rem] font-extrabold" aria-hidden="true">
-          {streak}
-        </p>
-        <h2 id="judul-streak" className="relative mt-2 text-lg font-bold">
-          <span className="sr-only">{streak} </span>hari jadwal beruntun
-        </h2>
+      <div className="flex flex-col lg:max-w-2xl xl:grid xl:max-w-none xl:grid-cols-2 xl:items-start xl:gap-x-10">
+        {/* Kolom kiri di laptop. Di HP isinya mengalir biasa lewat urutan order. */}
+        <div className="contents xl:block">
+          {/* Streak */}
+          <section
+            aria-labelledby="judul-streak"
+            className="matras-garis relative order-1 mt-5 overflow-hidden rounded-[2rem] px-5 pt-6 pb-5 text-kertas"
+          >
+            <Api nyala className="pointer-events-none absolute top-4 right-4 h-36 w-auto opacity-95" />
+            <p className="angka relative text-[8.5rem] font-extrabold" aria-hidden="true">
+              {streak}
+            </p>
+            <h2 id="judul-streak" className="relative mt-2 text-lg font-bold">
+              <span className="sr-only">{streak} </span>hari jadwal beruntun
+            </h2>
 
-        <div className="mt-5">
-          <div className="h-2.5 overflow-hidden rounded-full bg-white/10">
-            <div
-              className="h-full rounded-full bg-api"
-              style={{ width: `${Math.min(100, ((streak - dariSebelumnya) / (target - dariSebelumnya)) * 100)}%` }}
-            />
-          </div>
-          <div className="mt-1.5 flex justify-between text-sm text-kertas/60">
-            <span>{dariSebelumnya}</span>
-            <span>
-              {target - streak} lagi menuju {target}
+            <div className="mt-5">
+              <div className="h-2.5 overflow-hidden rounded-full bg-white/10">
+                <div
+                  className="h-full rounded-full bg-api"
+                  style={{ width: `${Math.min(100, ((streak - dariSebelumnya) / (target - dariSebelumnya)) * 100)}%` }}
+                />
+              </div>
+              <div className="mt-1.5 flex justify-between text-sm text-kertas/60">
+                <span>{dariSebelumnya}</span>
+                <span>
+                  {target - streak} lagi menuju {target}
+                </span>
+              </div>
+            </div>
+
+            <ol className="mt-5 grid grid-cols-7 gap-1.5 border-t border-white/10 pt-4" aria-label="Minggu ini">
+              {minggu.map((d) => {
+                const terjadwal = jadwal.includes(d.getDay());
+                const ada = sesi.some((s) => sameDay(new Date(s.tanggal), d) && STATUS_SAH.includes(s.status));
+                const ini = sameDay(d, hariIni);
+                const lewat = d < hariIni && !ini;
+                const keadaan = !terjadwal ? "rest" : ada ? "sah" : ini ? "hari ini" : lewat ? "bolong" : "nanti";
+                return (
+                  <li key={d.toISOString()} className="text-center">
+                    <span className={`text-xs ${ini ? "font-bold text-api" : "text-kertas/60"}`}>{NAMA_HARI[d.getDay()]}</span>
+                    <span
+                      title={keadaan}
+                      className={`mt-1 grid aspect-square place-items-center rounded-xl text-sm font-bold ${
+                        keadaan === "sah"
+                          ? "bg-api text-tinta"
+                          : keadaan === "hari ini"
+                            ? "bg-white/10 ring-3 ring-api"
+                            : keadaan === "bolong"
+                              ? "bg-bata text-kertas"
+                              : keadaan === "rest"
+                                ? "border-2 border-dashed border-white/20 text-kertas/40"
+                                : "bg-white/10 text-kertas/80"
+                      }`}
+                    >
+                      {d.getDate()}
+                    </span>
+                    <span className="sr-only">{keadaan}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+
+          <p className="order-2 mt-3 flex items-center gap-2 px-1 text-tinta-2">
+            <span className="flex gap-1" aria-hidden="true">
+              {[0, 1].map((i) => (
+                <span
+                  key={i}
+                  className={`inline-block h-5 w-3.5 rounded-[3px] ${i < kartuSisa ? "bg-tinta" : "border-2 border-anatomi"}`}
+                />
+              ))}
             </span>
-          </div>
+            {kartuSisa} kartu bolong tersisa bulan ini
+          </p>
+          {/* Mood */}
+          <section aria-labelledby="judul-mood" className="order-4 mt-10">
+            <h2 id="judul-mood" className="text-lg font-bold">
+              Mood sebelum dan sesudah, 5 sesi terakhir
+            </h2>
+            {selesai.length === 0 && <p className="mt-2 text-tinta-2">Mood tercatat setelah sesi pertamamu terkirim.</p>}
+            <ul className="mt-3 grid grid-cols-5 gap-2">
+              {selesai.slice(0, 5).map((s) => (
+                <li key={s.id} className="rounded-2xl bg-kertas py-3 text-center">
+                  <span className="block text-xl opacity-60">{s.moodAwal}</span>
+                  <svg viewBox="0 0 12 12" className="mx-auto my-0.5 h-3 w-3 text-anatomi" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <path d="M6 1v9M2.5 6.5 6 10l3.5-3.5" />
+                  </svg>
+                  <span className="block text-2xl">{s.moodAkhir}</span>
+                  <span className="mt-1 block text-xs text-tinta-2">
+                    {new Date(s.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
 
-        <ol className="mt-5 grid grid-cols-7 gap-1.5 border-t border-white/10 pt-4" aria-label="Minggu ini">
-          {minggu.map((d) => {
-            const terjadwal = jadwal.includes(d.getDay());
-            const ada = sesi.some((s) => sameDay(new Date(s.tanggal), d) && STATUS_SAH.includes(s.status));
-            const ini = sameDay(d, hariIni);
-            const lewat = d < hariIni && !ini;
-            const keadaan = !terjadwal ? "rest" : ada ? "sah" : ini ? "hari ini" : lewat ? "bolong" : "nanti";
-            return (
-              <li key={d.toISOString()} className="text-center">
-                <span className={`text-xs ${ini ? "font-bold text-api" : "text-kertas/60"}`}>{NAMA_HARI[d.getDay()]}</span>
-                <span
-                  title={keadaan}
-                  className={`mt-1 grid aspect-square place-items-center rounded-xl text-sm font-bold ${
-                    keadaan === "sah"
-                      ? "bg-api text-tinta"
-                      : keadaan === "hari ini"
-                        ? "bg-white/10 ring-3 ring-api"
-                        : keadaan === "bolong"
-                          ? "bg-bata text-kertas"
-                          : keadaan === "rest"
-                            ? "border-2 border-dashed border-white/20 text-kertas/40"
-                            : "bg-white/10 text-kertas/80"
+        {/* Latihan hari ini */}
+        <section aria-labelledby="judul-hari-ini" className="order-3 mt-10 xl:mt-5 xl:rounded-[2rem] xl:bg-kertas/60 xl:p-7">
+          <h2 id="judul-hari-ini" className="angka text-4xl font-extrabold">
+            {berjalan
+              ? "Sesi belum selesai"
+              : sudahHariIni
+                ? "Hari ini beres"
+                : jadwalHariIni
+                  ? `Jadwal hari ini, ${jam}`
+                  : "Hari ini rest day"}
+          </h2>
+          <p className="mt-1 text-tinta-2">
+            {berjalan
+              ? "Lanjutkan sebelum 23.59. Lewat dari itu, sesi tidak sah."
+              : sudahHariIni
+              ? sudahHariIni.status === "disetujui"
+                ? "Sesimu sudah disetujui pemantau."
+                : "Sesimu sedang dicek pemantau."
+              : diulangHariIni
+                ? "Pemantau minta ulang sesimu. Kamu bisa latihan lagi hari ini."
+              : jadwalHariIni
+                ? "Pilih program, lalu mulai. Timer jalan setelah foto awal."
+                : "Rest day tidak memutus streak. Mau latihan tetap boleh."}
+          </p>
+
+          {!akun.demo && !akun.rekan && (
+            <p className="mt-4 rounded-2xl bg-kertas p-4">
+              Belum ada pemantau. <Link href="/atur" className="font-bold underline">Bagikan kodemu</Link> supaya sesimu ada yang cek.
+            </p>
+          )}
+
+          {berjalan ? (
+            <Link
+              href="/latihan"
+              className="mt-5 block rounded-2xl bg-api px-5 py-5 text-center text-xl font-bold text-tinta shadow-[0_5px_0_var(--color-api-gelap)] transition active:translate-y-1 active:shadow-none"
+            >
+              Lanjutkan sesi
+            </Link>
+          ) : null}
+          {berjalan && (
+            <button
+              type="button"
+              disabled={membatalkan}
+              onClick={() => batalkan(berjalan.id)}
+              className="mt-3 w-full rounded-2xl py-3 font-bold text-bata disabled:opacity-50"
+            >
+              {membatalkan ? "Membatalkan…" : "Batalkan sesi ini"}
+            </button>
+          )}
+          {berjalan ? null : !sudahHariIni || akun.demo ? (
+          <>
+          <fieldset className="mt-5 grid min-w-0 gap-3">
+            <legend className="sr-only">Pilih program</legend>
+            {(["A", "B"] as const).map((id) => {
+              const p = PROGRAMS[id];
+              const aktif = pilih === id;
+              return (
+                <label
+                  key={id}
+                  className={`relative flex min-w-0 cursor-pointer gap-4 overflow-hidden rounded-3xl p-4 transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-api ${
+                    aktif ? "bg-kertas ring-3 ring-tinta" : "bg-kertas/55"
                   }`}
                 >
-                  {d.getDate()}
-                </span>
-                <span className="sr-only">{keadaan}</span>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
+                  <input
+                    type="radio"
+                    name="program"
+                    value={id}
+                    checked={aktif}
+                    onChange={() => setPilih(id)}
+                    className="sr-only"
+                  />
+                  <span className="angka w-16 shrink-0 text-6xl font-extrabold">{p.menit}&prime;</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-lg font-bold">
+                      Program {id}: {p.judul}
+                    </span>
+                    <span className={`block text-tinta-2`}>{p.ringkas}</span>
+                    <span className={`mt-1 block truncate text-sm ${aktif ? "text-api-gelap" : "text-tinta-2"}`}>
+                      {[...new Set(p.gerakan.map((g) => g.nama))].slice(0, 4).join(", ")}
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={`mt-1 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 ${
+                      aktif ? "border-tinta bg-tinta" : "border-anatomi"
+                    }`}
+                  >
+                    {aktif && (
+                      <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="var(--color-api)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M3.5 8.5l3 3 6-7" />
+                      </svg>
+                    )}
+                  </span>
+                </label>
+              );
+            })}
+          </fieldset>
 
-      <p className="mt-3 flex items-center gap-2 px-1 text-tinta-2">
-        <span className="flex gap-1" aria-hidden="true">
-          {[0, 1].map((i) => (
-            <span
-              key={i}
-              className={`inline-block h-5 w-3.5 rounded-[3px] ${i < kartuSisa ? "bg-tinta" : "border-2 border-anatomi"}`}
-            />
-          ))}
-        </span>
-        {kartuSisa} kartu bolong tersisa bulan ini
-      </p>
-
-      {/* Latihan hari ini */}
-      <section aria-labelledby="judul-hari-ini" className="mt-10">
-        <h2 id="judul-hari-ini" className="angka text-4xl font-extrabold">
-          {berjalan
-            ? "Sesi belum selesai"
-            : sudahHariIni
-              ? "Hari ini beres"
-              : jadwalHariIni
-                ? `Jadwal hari ini, ${jam}`
-                : "Hari ini rest day"}
-        </h2>
-        <p className="mt-1 text-tinta-2">
-          {berjalan
-            ? "Lanjutkan sebelum 23.59. Lewat dari itu, sesi tidak sah."
-            : sudahHariIni
-            ? sudahHariIni.status === "disetujui"
-              ? "Sesimu sudah disetujui pemantau."
-              : "Sesimu sedang dicek pemantau."
-            : diulangHariIni
-              ? "Pemantau minta ulang sesimu. Kamu bisa latihan lagi hari ini."
-            : jadwalHariIni
-              ? "Pilih program, lalu mulai. Timer jalan setelah foto awal."
-              : "Rest day tidak memutus streak. Mau latihan tetap boleh."}
-        </p>
-
-        {!akun.demo && !akun.rekan && (
-          <p className="mt-4 rounded-2xl bg-kertas p-4">
-            Belum ada pemantau. <Link href="/atur" className="font-bold underline">Bagikan kodemu</Link> supaya sesimu ada yang cek.
-          </p>
-        )}
-
-        {berjalan ? (
           <Link
-            href="/latihan"
+            href={`/latihan?program=${pilih}`}
             className="mt-5 block rounded-2xl bg-api px-5 py-5 text-center text-xl font-bold text-tinta shadow-[0_5px_0_var(--color-api-gelap)] transition active:translate-y-1 active:shadow-none"
           >
-            Lanjutkan sesi
+            Mulai Program {pilih}
           </Link>
-        ) : null}
-        {berjalan && (
-          <button
-            type="button"
-            disabled={membatalkan}
-            onClick={() => batalkan(berjalan.id)}
-            className="mt-3 w-full rounded-2xl py-3 font-bold text-bata disabled:opacity-50"
-          >
-            {membatalkan ? "Membatalkan…" : "Batalkan sesi ini"}
-          </button>
-        )}
-        {berjalan ? null : !sudahHariIni || akun.demo ? (
-        <>
-        <fieldset className="mt-5 grid min-w-0 gap-3">
-          <legend className="sr-only">Pilih program</legend>
-          {(["A", "B"] as const).map((id) => {
-            const p = PROGRAMS[id];
-            const aktif = pilih === id;
-            return (
-              <label
-                key={id}
-                className={`relative flex min-w-0 cursor-pointer gap-4 overflow-hidden rounded-3xl p-4 transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-api ${
-                  aktif ? "bg-kertas ring-3 ring-tinta" : "bg-kertas/55"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="program"
-                  value={id}
-                  checked={aktif}
-                  onChange={() => setPilih(id)}
-                  className="sr-only"
-                />
-                <span className="angka w-16 shrink-0 text-6xl font-extrabold">{p.menit}&prime;</span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-lg font-bold">
-                    Program {id}: {p.judul}
-                  </span>
-                  <span className={`block text-tinta-2`}>{p.ringkas}</span>
-                  <span className={`mt-1 block truncate text-sm ${aktif ? "text-api-gelap" : "text-tinta-2"}`}>
-                    {[...new Set(p.gerakan.map((g) => g.nama))].slice(0, 4).join(", ")}
-                  </span>
-                </span>
-                <span
-                  aria-hidden="true"
-                  className={`mt-1 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 ${
-                    aktif ? "border-tinta bg-tinta" : "border-anatomi"
-                  }`}
-                >
-                  {aktif && (
-                    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="var(--color-api)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M3.5 8.5l3 3 6-7" />
-                    </svg>
-                  )}
-                </span>
-              </label>
-            );
-          })}
-        </fieldset>
+          </>
+          ) : null}
+        </section>
 
-        <Link
-          href={`/latihan?program=${pilih}`}
-          className="mt-5 block rounded-2xl bg-api px-5 py-5 text-center text-xl font-bold text-tinta shadow-[0_5px_0_var(--color-api-gelap)] transition active:translate-y-1 active:shadow-none"
-        >
-          Mulai Program {pilih}
-        </Link>
-        </>
-        ) : null}
-      </section>
-
-      {/* Mood */}
-      <section aria-labelledby="judul-mood" className="mt-10">
-        <h2 id="judul-mood" className="text-lg font-bold">
-          Mood sebelum dan sesudah, 5 sesi terakhir
-        </h2>
-        {selesai.length === 0 && <p className="mt-2 text-tinta-2">Mood tercatat setelah sesi pertamamu terkirim.</p>}
-        <ul className="mt-3 grid grid-cols-5 gap-2">
-          {selesai.slice(0, 5).map((s) => (
-            <li key={s.id} className="rounded-2xl bg-kertas py-3 text-center">
-              <span className="block text-xl opacity-60">{s.moodAwal}</span>
-              <svg viewBox="0 0 12 12" className="mx-auto my-0.5 h-3 w-3 text-anatomi" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                <path d="M6 1v9M2.5 6.5 6 10l3.5-3.5" />
-              </svg>
-              <span className="block text-2xl">{s.moodAkhir}</span>
-              <span className="mt-1 block text-xs text-tinta-2">
-                {new Date(s.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      </div>
     </Shell>
   );
 }
