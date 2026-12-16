@@ -116,7 +116,7 @@ export default function Pemantau() {
       )}
 
       <dl className="mt-6 grid grid-cols-2 gap-3">
-        <div className="flex items-center gap-3 rounded-3xl bg-tinta p-4 text-kertas">
+        <div className="flex items-center gap-3 matras-garis rounded-3xl p-4 text-kertas">
           <Api className="h-12 w-auto" />
           <div>
             <dd className="angka text-5xl font-extrabold">{streak}</dd>

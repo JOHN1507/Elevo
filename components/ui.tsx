@@ -23,6 +23,23 @@ export function Shell({ children, nav = true }: { children: React.ReactNode; nav
   );
 }
 
+const IKON: Record<string, React.ReactNode> = {
+  "/": <path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4.5 2.7-6.5.6 2 1.5 3 2.3 3-.8-3 0-5.5 1-7.5z" />,
+  "/pemantau": (
+    <>
+      <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  "/atur": (
+    <>
+      <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+      <circle cx="16" cy="7" r="2" />
+      <circle cx="8" cy="17" r="2" />
+    </>
+  ),
+};
+
 function BottomNav() {
   const path = usePathname();
   const a = useAkun();
@@ -34,23 +51,37 @@ function BottomNav() {
   return (
     <nav
       aria-label="Navigasi utama"
-      className="fixed inset-x-0 bottom-0 z-20 mx-auto flex max-w-[460px] gap-2 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] bg-matras/90 backdrop-blur"
+      className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[460px] px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
-      {items.map((it) => {
-        const aktif = path === it.href;
-        return (
-          <Link
-            key={it.href}
-            href={it.href}
-            aria-current={aktif ? "page" : undefined}
-            className={`flex-1 rounded-full py-3 text-center font-bold transition-colors ${
-              aktif ? "bg-tinta text-kertas" : "text-tinta-2 hover:bg-kertas"
-            }`}
-          >
-            {it.label}
-          </Link>
-        );
-      })}
+      <div className="matras-garis flex gap-1 rounded-[1.75rem] p-1.5 shadow-[0_10px_30px_-12px_rgb(23_42_58/0.6)]">
+        {items.map((it) => {
+          const aktif = path === it.href;
+          return (
+            <Link
+              key={it.href}
+              href={it.href}
+              aria-current={aktif ? "page" : undefined}
+              className={`flex flex-1 flex-col items-center gap-0.5 rounded-[1.4rem] py-2 text-sm font-bold transition-colors ${
+                aktif ? "bg-api text-tinta" : "text-kertas/70 hover:text-kertas"
+              }`}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="h-6 w-6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                {IKON[it.href]}
+              </svg>
+              {it.label}
+            </Link>
+          );
+        })}
+      </div>
     </nav>
   );
 }

@@ -40,6 +40,16 @@ body {
   border-radius: 6px;
 }
 
+/* Panel gelap bergaris halus, seperti permukaan grip matras latihan. */
+.matras-garis {
+  background-color: var(--color-tinta);
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgb(255 255 255 / 0.028) 0 1px,
+    transparent 1px 7px
+  );
+}
+
 /* Figur anatomi: gerakan naik turun sederhana sampai GIF asli dipasang. */
 @keyframes bob {
   0%, 100% { transform: translateY(0) scaleY(1); }

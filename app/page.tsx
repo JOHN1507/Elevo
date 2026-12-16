@@ -79,35 +79,34 @@ export default function Beranda() {
       </header>
 
       {/* Streak */}
-      <section aria-labelledby="judul-streak" className="mt-8">
-        <div className="flex items-end gap-4">
-          <Api nyala className="h-32 w-auto shrink-0" />
-          <div>
-            <p className="angka text-[7.5rem] font-extrabold" aria-hidden="true">
-              {streak}
-            </p>
-            <h2 id="judul-streak" className="mt-1 text-lg font-bold">
-              <span className="sr-only">{streak} </span>hari jadwal beruntun
-            </h2>
-          </div>
-        </div>
+      <section
+        aria-labelledby="judul-streak"
+        className="matras-garis relative mt-5 overflow-hidden rounded-[2rem] px-5 pt-6 pb-5 text-kertas"
+      >
+        <Api nyala className="pointer-events-none absolute top-4 right-4 h-36 w-auto opacity-95" />
+        <p className="angka relative text-[8.5rem] font-extrabold" aria-hidden="true">
+          {streak}
+        </p>
+        <h2 id="judul-streak" className="relative mt-2 text-lg font-bold">
+          <span className="sr-only">{streak} </span>hari jadwal beruntun
+        </h2>
 
         <div className="mt-5">
-          <div className="flex justify-between text-sm text-tinta-2">
-            <span>{dariSebelumnya}</span>
-            <span>
-              {target - streak} lagi menuju {target}
-            </span>
-          </div>
-          <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-kertas">
+          <div className="h-2.5 overflow-hidden rounded-full bg-white/10">
             <div
               className="h-full rounded-full bg-api"
               style={{ width: `${Math.min(100, ((streak - dariSebelumnya) / (target - dariSebelumnya)) * 100)}%` }}
             />
           </div>
+          <div className="mt-1.5 flex justify-between text-sm text-kertas/60">
+            <span>{dariSebelumnya}</span>
+            <span>
+              {target - streak} lagi menuju {target}
+            </span>
+          </div>
         </div>
 
-        <ol className="mt-6 grid grid-cols-7 gap-1.5" aria-label="Minggu ini">
+        <ol className="mt-5 grid grid-cols-7 gap-1.5 border-t border-white/10 pt-4" aria-label="Minggu ini">
           {minggu.map((d) => {
             const terjadwal = jadwal.includes(d.getDay());
             const ada = sesi.some((s) => sameDay(new Date(s.tanggal), d) && STATUS_SAH.includes(s.status));
@@ -116,19 +115,19 @@ export default function Beranda() {
             const keadaan = !terjadwal ? "rest" : ada ? "sah" : ini ? "hari ini" : lewat ? "bolong" : "nanti";
             return (
               <li key={d.toISOString()} className="text-center">
-                <span className="text-xs text-tinta-2">{NAMA_HARI[d.getDay()]}</span>
+                <span className={`text-xs ${ini ? "font-bold text-api" : "text-kertas/60"}`}>{NAMA_HARI[d.getDay()]}</span>
                 <span
                   title={keadaan}
                   className={`mt-1 grid aspect-square place-items-center rounded-xl text-sm font-bold ${
                     keadaan === "sah"
-                      ? "bg-tinta text-api"
+                      ? "bg-api text-tinta"
                       : keadaan === "hari ini"
-                        ? "bg-kertas ring-3 ring-api"
+                        ? "bg-white/10 ring-3 ring-api"
                         : keadaan === "bolong"
-                          ? "bg-bata/15 text-bata"
+                          ? "bg-bata text-kertas"
                           : keadaan === "rest"
-                            ? "border-2 border-dashed border-anatomi text-anatomi"
-                            : "bg-kertas text-tinta-2"
+                            ? "border-2 border-dashed border-white/20 text-kertas/40"
+                            : "bg-white/10 text-kertas/80"
                   }`}
                 >
                   {d.getDate()}
@@ -138,19 +137,19 @@ export default function Beranda() {
             );
           })}
         </ol>
-
-        <p className="mt-4 flex items-center gap-2 text-tinta-2">
-          <span className="flex gap-1" aria-hidden="true">
-            {[0, 1].map((i) => (
-              <span
-                key={i}
-                className={`inline-block h-5 w-3.5 rounded-[3px] ${i < kartuSisa ? "bg-tinta" : "border-2 border-anatomi"}`}
-              />
-            ))}
-          </span>
-          {kartuSisa} kartu bolong tersisa bulan ini
-        </p>
       </section>
+
+      <p className="mt-3 flex items-center gap-2 px-1 text-tinta-2">
+        <span className="flex gap-1" aria-hidden="true">
+          {[0, 1].map((i) => (
+            <span
+              key={i}
+              className={`inline-block h-5 w-3.5 rounded-[3px] ${i < kartuSisa ? "bg-tinta" : "border-2 border-anatomi"}`}
+            />
+          ))}
+        </span>
+        {kartuSisa} kartu bolong tersisa bulan ini
+      </p>
 
       {/* Latihan hari ini */}
       <section aria-labelledby="judul-hari-ini" className="mt-10">
@@ -201,7 +200,7 @@ export default function Beranda() {
               <label
                 key={id}
                 className={`relative flex min-w-0 cursor-pointer gap-4 overflow-hidden rounded-3xl p-4 transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-api ${
-                  aktif ? "bg-tinta text-kertas" : "bg-kertas"
+                  aktif ? "bg-kertas ring-3 ring-tinta" : "bg-kertas/55"
                 }`}
               >
                 <input
@@ -217,10 +216,22 @@ export default function Beranda() {
                   <span className="block text-lg font-bold">
                     Program {id}: {p.judul}
                   </span>
-                  <span className={`block ${aktif ? "text-kertas/70" : "text-tinta-2"}`}>{p.ringkas}</span>
-                  <span className={`mt-1 block truncate text-sm ${aktif ? "text-api" : "text-tinta-2"}`}>
+                  <span className={`block text-tinta-2`}>{p.ringkas}</span>
+                  <span className={`mt-1 block truncate text-sm ${aktif ? "text-api-gelap" : "text-tinta-2"}`}>
                     {[...new Set(p.gerakan.map((g) => g.nama))].slice(0, 4).join(", ")}
                   </span>
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={`mt-1 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 ${
+                    aktif ? "border-tinta bg-tinta" : "border-anatomi"
+                  }`}
+                >
+                  {aktif && (
+                    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="var(--color-api)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M3.5 8.5l3 3 6-7" />
+                    </svg>
+                  )}
                 </span>
               </label>
             );
@@ -231,7 +242,7 @@ export default function Beranda() {
           href={`/latihan?program=${pilih}`}
           className="mt-5 block rounded-2xl bg-api px-5 py-5 text-center text-xl font-bold text-tinta shadow-[0_5px_0_var(--color-api-gelap)] transition active:translate-y-1 active:shadow-none"
         >
-          Mulai latihan
+          Mulai Program {pilih}
         </Link>
         </>
         ) : null}
@@ -247,6 +258,9 @@ export default function Beranda() {
           {selesai.slice(0, 5).map((s) => (
             <li key={s.id} className="rounded-2xl bg-kertas py-3 text-center">
               <span className="block text-xl opacity-60">{s.moodAwal}</span>
+              <svg viewBox="0 0 12 12" className="mx-auto my-0.5 h-3 w-3 text-anatomi" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M6 1v9M2.5 6.5 6 10l3.5-3.5" />
+              </svg>
               <span className="block text-2xl">{s.moodAkhir}</span>
               <span className="mt-1 block text-xs text-tinta-2">
                 {new Date(s.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
