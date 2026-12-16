@@ -1,0 +1,142 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { MOODS, type Mood } from "@/lib/data";
+
+export function Shell({ children, nav = true }: { children: React.ReactNode; nav?: boolean }) {
+  return (
+    <div className="mx-auto flex min-h-dvh w-full max-w-[460px] flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-28">
+      {children}
+      {nav && <BottomNav />}
+    </div>
+  );
+}
+
+function BottomNav() {
+  const path = usePathname();
+  const items = [
+    { href: "/", label: "Latihanku" },
+    { href: "/pemantau", label: "Pemantau" },
+  ];
+  return (
+    <nav
+      aria-label="Navigasi utama"
+      className="fixed inset-x-0 bottom-0 z-20 mx-auto flex max-w-[460px] gap-2 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] bg-matras/90 backdrop-blur"
+    >
+      {items.map((it) => {
+        const aktif = path === it.href;
+        return (
+          <Link
+            key={it.href}
+            href={it.href}
+            aria-current={aktif ? "page" : undefined}
+            className={`flex-1 rounded-full py-3 text-center font-bold transition-colors ${
+              aktif ? "bg-tinta text-kertas" : "text-tinta-2 hover:bg-kertas"
+            }`}
+          >
+            {it.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** Figur anatomi abu-abu. Pengganti sementara GIF ExerciseDB (docs/06 Animasi Gerakan.md). */
+export function Figur({ gerak = false, className = "" }: { gerak?: boolean; className?: string }) {
+  return (
+    <svg viewBox="0 0 120 160" className={className} aria-hidden="true">
+      <ellipse cx="60" cy="152" rx="34" ry="4" fill="#172a3a" opacity="0.08" />
+      <g className={gerak ? "figur-gerak" : ""} fill="none" stroke="var(--color-anatomi)" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="60" cy="22" r="11" fill="var(--color-anatomi)" stroke="none" />
+        <path d="M60 36 L60 82" strokeWidth="16" />
+        <path d="M54 42 L36 66 L28 46" strokeWidth="8" />
+        <path d="M66 42 L84 66 L92 46" strokeWidth="8" />
+        <path d="M55 84 L42 112 L46 146" strokeWidth="10" />
+        <path d="M65 84 L78 112 L74 146" strokeWidth="10" />
+        <path d="M54 52 L66 52 M54 62 L66 62 M54 72 L66 72" stroke="#ffffff" strokeOpacity="0.35" strokeWidth="1.5" />
+      </g>
+    </svg>
+  );
+}
+
+export function MoodPicker({
+  value,
+  onChange,
+  label,
+}: {
+  value?: Mood;
+  onChange: (m: Mood) => void;
+  label: string;
+}) {
+  const arti = ["Capek banget", "Kurang semangat", "Biasa saja", "Lumayan", "Mantap"];
+  return (
+    <fieldset>
+      <legend className="sr-only">{label}</legend>
+      <div className="grid grid-cols-5 gap-2">
+        {MOODS.map((m, i) => {
+          const dipilih = value === m;
+          return (
+            <button
+              key={m}
+              type="button"
+              onClick={() => onChange(m)}
+              aria-pressed={dipilih}
+              aria-label={arti[i]}
+              className={`aspect-square rounded-2xl text-3xl transition-transform ${
+                dipilih ? "scale-110 bg-tinta shadow-[0_6px_0_var(--color-api)]" : "bg-kertas hover:scale-105"
+              }`}
+            >
+              {m}
+            </button>
+          );
+        })}
+      </div>
+      <p className="mt-3 h-6 text-center text-tinta-2">{value ? arti[MOODS.indexOf(value)] : " "}</p>
+    </fieldset>
+  );
+}
+
+export function Tombol({
+  children,
+  onClick,
+  disabled,
+  varian = "utama",
+  className = "",
+  type = "button",
+}: {
+  children: React.ReactNode;
+  onClick?: () => void;
+  disabled?: boolean;
+  varian?: "utama" | "kedua" | "api";
+  className?: string;
+  type?: "button" | "submit";
+}) {
+  const gaya = {
+    utama: "bg-tinta text-kertas",
+    kedua: "bg-kertas text-tinta",
+    api: "bg-api text-tinta",
+  }[varian];
+  return (
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      className={`rounded-2xl px-5 py-4 text-lg font-bold transition active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40 ${gaya} ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function Api({ className = "", nyala = false }: { className?: string; nyala?: boolean }) {
+  return (
+    <svg viewBox="0 0 64 80" className={className} aria-hidden="true">
+      <g className={nyala ? "api-nyala" : ""}>
+        <path d="M32 2c4 13 20 21 20 41a20 20 0 0 1-40 0c0-11 6-16 9-23 2 8 5 11 8 11-3-11 0-20 3-29z" fill="var(--color-api)" />
+        <path d="M32 40c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-10 1 3 2 4 3 4-1-4 0-8 2-11z" fill="#ffd67a" />
+      </g>
+    </svg>
+  );
+}

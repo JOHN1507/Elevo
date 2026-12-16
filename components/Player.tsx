@@ -1,0 +1,231 @@
+"use client";
+
+import { useEffect, useReducer, useState } from "react";
+import type { Program } from "@/lib/program";
+import { formatDurasi } from "@/lib/data";
+import { Figur } from "./ui";
+
+// Satu gerakan per layar (docs/02 Gerakan dan Referensi.md).
+// Gerakan yang di-skip masuk antrean lagi di akhir (docs/09 Aturan Sesi Sah.md).
+
+type State = {
+  antrean: number[];
+  fase: "gerak" | "istirahat";
+  sisa: number; // ms
+  total: number; // ms, panjang fase sekarang
+  jalan: boolean;
+  selesai: number[];
+  dilewati: number[];
+};
+
+type Aksi = { t: "tick"; dt: number } | { t: "pause" } | { t: "skip" } | { t: "ulang" };
+
+function mulaiGerak(s: State, p: Program, antrean: number[]): State {
+  const ms = p.gerakan[antrean[0]].durasi * 1000;
+  return { ...s, antrean, fase: "gerak", sisa: ms, total: ms };
+}
+
+function reducer(p: Program) {
+  return (s: State, a: Aksi): State => {
+    if (!s.antrean.length) return s;
+    switch (a.t) {
+      case "pause":
+        return { ...s, jalan: !s.jalan };
+      case "ulang":
+        return mulaiGerak({ ...s, jalan: true }, p, s.antrean);
+      case "skip": {
+        if (s.fase === "istirahat") return mulaiGerak(s, p, s.antrean);
+        const [kepala, ...sisa] = s.antrean;
+        const dilewati = s.dilewati.includes(kepala) ? s.dilewati : [...s.dilewati, kepala];
+        return mulaiGerak({ ...s, dilewati }, p, [...sisa, kepala]);
+      }
+      case "tick": {
+        if (!s.jalan) return s;
+        const left = s.sisa - a.dt;
+        if (left > 0) return { ...s, sisa: left };
+        if (s.fase === "istirahat") return mulaiGerak(s, p, s.antrean);
+        const [kepala, ...sisa] = s.antrean;
+        const selesai = [...s.selesai, kepala];
+        const dilewati = s.dilewati.filter((i) => i !== kepala);
+        if (!sisa.length) return { ...s, antrean: [], selesai, dilewati, sisa: 0 };
+        const rest = p.gerakan[kepala].istirahat * 1000;
+        if (rest > 0) return { ...s, antrean: sisa, selesai, dilewati, fase: "istirahat", sisa: rest, total: rest };
+        return mulaiGerak({ ...s, selesai, dilewati }, p, sisa);
+      }
+    }
+  };
+}
+
+export function Player({
+  program,
+  onSelesai,
+  onKeluar,
+}: {
+  program: Program;
+  onSelesai: () => void;
+  onKeluar: () => void;
+}) {
+  const [s, dispatch] = useReducer(reducer(program), undefined, () =>
+    mulaiGerak(
+      { antrean: [], fase: "gerak", sisa: 0, total: 0, jalan: true, selesai: [], dilewati: [] },
+      program,
+      program.gerakan.map((_, i) => i),
+    ),
+  );
+  const [lowImpact, setLowImpact] = useState(false);
+  const [cepat, setCepat] = useState(false);
+
+  useEffect(() => {
+    let last = performance.now();
+    const id = setInterval(() => {
+      const now = performance.now();
+      dispatch({ t: "tick", dt: (now - last) * (cepat ? 10 : 1) });
+      last = now;
+    }, 200);
+    return () => clearInterval(id);
+  }, [cepat]);
+
+  const habis = s.antrean.length === 0;
+  useEffect(() => {
+    if (habis) onSelesai();
+  }, [habis, onSelesai]);
+  if (habis) return null;
+
+  const n = program.gerakan.length;
+  const idx = s.antrean[0];
+  const g = program.gerakan[idx];
+  const nama = (i: number) => {
+    const x = program.gerakan[i];
+    return lowImpact && x.lowImpact ? x.lowImpact : x.nama;
+  };
+  const istirahat = s.fase === "istirahat";
+  const berikut = istirahat ? idx : s.antrean[1];
+  const detik = Math.ceil(s.sisa / 1000);
+  const persen = s.total ? (s.sisa / s.total) * 100 : 0;
+  const ulangan = s.dilewati.includes(idx);
+
+  return (
+    <div className={`-mx-5 -mt-5 flex min-h-dvh flex-col px-5 pt-5 pb-6 ${istirahat ? "bg-tinta text-kertas" : ""}`}>
+      <header className="flex items-center justify-between gap-3">
+        <button type="button" onClick={onKeluar} className="rounded-full px-3 py-2 font-bold opacity-70 hover:opacity-100">
+          Keluar
+        </button>
+        <p className="font-bold">
+          {g.set ? `Set ${g.set}` : `Program ${program.id}`}
+          <span className="ml-3 opacity-60">
+            {s.selesai.length + 1} / {n}
+          </span>
+        </p>
+        <button
+          type="button"
+          onClick={() => setCepat((c) => !c)}
+          aria-pressed={cepat}
+          title="Mode demo: waktu berjalan 10 kali lebih cepat"
+          className={`rounded-full px-3 py-2 text-sm font-bold ${cepat ? "bg-api text-tinta" : "opacity-60 hover:opacity-100"}`}
+        >
+          ×10
+        </button>
+      </header>
+
+      {/* Peta sesi: tiap gerakan satu ruas. */}
+      <ol className="mt-3 flex gap-[3px]" aria-label="Kemajuan sesi">
+        {program.gerakan.map((_, i) => {
+          const done = s.selesai.includes(i);
+          const now = i === idx;
+          const skip = s.dilewati.includes(i);
+          return (
+            <li
+              key={i}
+              className={`h-1.5 flex-1 rounded-full ${
+                done ? (istirahat ? "bg-kertas" : "bg-tinta") : now ? "bg-api" : skip ? "bg-bata" : istirahat ? "bg-kertas/20" : "bg-kertas"
+              }`}
+            />
+          );
+        })}
+      </ol>
+
+      {istirahat ? (
+        <section className="flex flex-1 flex-col justify-center" aria-live="polite">
+          <p className="text-xl opacity-70">Istirahat, tarik napas</p>
+          <p className="angka mt-2 text-[9rem] font-extrabold text-api">{detik}</p>
+          <p className="mt-8 opacity-70">Berikutnya</p>
+          <p className="angka text-5xl font-bold">{nama(berikut)}</p>
+          <Figur className="mt-6 h-40 w-auto self-start opacity-80" />
+        </section>
+      ) : (
+        <section className="flex flex-1 flex-col">
+          <div className="relative mt-4 grid place-items-center rounded-[28px] bg-kertas py-4">
+            <Figur gerak={s.jalan} className="h-52 w-auto" />
+            {ulangan && (
+              <span className="absolute top-3 left-3 rounded-full bg-bata px-3 py-1 text-sm font-bold text-kertas">
+                Ulangan dari skip
+              </span>
+            )}
+          </div>
+          <h1 className="angka mt-5 text-[3.25rem] font-extrabold text-balance">{nama(idx)}</h1>
+          <p className="mt-2 text-tinta-2">
+            {lowImpact && g.lowImpact ? "Versi tanpa lompat. " : ""}
+            {g.tip}
+          </p>
+
+          <div className="mt-auto pt-6" aria-live="off">
+            <p className="angka text-[8.5rem] font-extrabold" aria-label={`${detik} detik tersisa`}>
+              {formatDurasi(detik)}
+            </p>
+            <div className="mt-3 h-3 overflow-hidden rounded-full bg-kertas">
+              <div className="h-full rounded-full bg-api" style={{ width: `${persen}%` }} />
+            </div>
+          </div>
+        </section>
+      )}
+
+      <div className="mt-6 grid grid-cols-4 gap-2">
+        <Kontrol onClick={() => dispatch({ t: "pause" })} aktif={!s.jalan} istirahat={istirahat}>
+          {s.jalan ? "Pause" : "Lanjut"}
+        </Kontrol>
+        <Kontrol onClick={() => dispatch({ t: "skip" })} istirahat={istirahat}>Skip</Kontrol>
+        <Kontrol onClick={() => dispatch({ t: "ulang" })} istirahat={istirahat}>Ulang</Kontrol>
+        <Kontrol onClick={() => setLowImpact((l) => !l)} aktif={lowImpact} istirahat={istirahat}>
+          Low impact
+        </Kontrol>
+      </div>
+      {!istirahat && s.antrean[1] !== undefined && (
+        <p className="mt-4 text-tinta-2">
+          Berikutnya: <strong className="text-tinta">{nama(s.antrean[1])}</strong>
+        </p>
+      )}
+      <button
+        type="button"
+        disabled
+        className="mt-4 rounded-2xl border-2 border-dashed border-current py-3 font-bold opacity-50"
+      >
+        Selesai terkunci, {s.antrean.length} gerakan lagi
+      </button>
+    </div>
+  );
+}
+
+function Kontrol({
+  children,
+  onClick,
+  aktif,
+  istirahat,
+}: {
+  children: React.ReactNode;
+  onClick: () => void;
+  aktif?: boolean;
+  istirahat?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={aktif}
+      className={`rounded-2xl px-1 py-3 text-sm leading-tight font-bold transition ${
+        aktif ? "bg-api text-tinta" : istirahat ? "bg-kertas/10 text-kertas" : "bg-kertas text-tinta"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}

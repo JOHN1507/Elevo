@@ -1,0 +1,11 @@
+# To Do
+- [x] Isi daftar gerakan dari 2 video referensi
+- [ ] Desain UI
+- [ ] Setup Next.js + Supabase
+- [ ] Login dan pairing pemantau-teman
+- [ ] Player gerakan + timer
+- [ ] Berat + foto bukti
+- [ ] Dashboard + approve
+- [ ] PWA + reminder
+- [ ] Tes di Android dan iPhone
+- [ ] Deploy ke Vercel
