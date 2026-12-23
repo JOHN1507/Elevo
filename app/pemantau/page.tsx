@@ -188,7 +188,7 @@ export default function Pemantau() {
         )}
 
         {/* Profil teman */}
-        <section aria-label={`Profil ${nama}`} className="tetap-terang relative overflow-hidden rounded-3xl bg-api-lembut p-6 lg:col-span-6">
+        <section aria-label={`Profil ${nama}`} className="relative overflow-hidden rounded-3xl bg-api-lembut p-6 lg:col-span-6">
           <div className="flex flex-wrap items-center gap-2">
             <Pil warna="tinta">{streak}-day streak</Pil>
             <Pil warna="abu">{kartuSisa} skip {kartuSisa === 1 ? "pass" : "passes"} left</Pil>

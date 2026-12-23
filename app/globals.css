@@ -22,20 +22,42 @@
 
 /* Mode gelap: kelas "gelap" di <html>, dipasang oleh lib/tema.ts sebelum halaman tampil. */
 html.gelap {
-  --color-matras: #0d1821;
-  --color-kertas: #172633;
-  --color-tinta: #e8eef2;
-  --color-tinta-2: #a2b2be;
-  --color-anatomi: #5f707c;
-  --color-api-gelap: #8f5600;
-  --color-api-teks: #f5b53d;
-  --color-sah: #2fb5a1;
-  --color-bata: #e8705b;
-  --color-api-lembut: #3b2d12;
-  --color-sah-lembut: #123a34;
-  --color-bata-lembut: #42221c;
-  --color-garis: #24384a;
+  /* Arang netral, seperti ruang gym di malam hari: oranye api jadi satu-satunya warna yang menyala. */
+  --color-matras: #0f1113;
+  --color-kertas: #1a1d20;
+  --color-tinta: #eef1f3;
+  --color-tinta-2: #a4abb2;
+  --color-anatomi: #646c74;
+  --color-api-gelap: #9a5c00;
+  --color-api-teks: #ffb938;
+  --color-sah: #3cc4ab;
+  --color-bata: #f17e69;
+  --color-api-lembut: #221d15;
+  --color-sah-lembut: #15201e;
+  --color-bata-lembut: #261a18;
+  --color-garis: #2a2f34;
   color-scheme: dark;
+}
+
+/* Kartu di mode gelap diberi tepi tipis supaya terpisah dari latar tanpa bayangan. */
+/* Di lapisan base, jadi ring dan shadow dari kelas utilitas tetap menang. */
+@layer base {
+  html.gelap .bg-kertas {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  }
+  /* Warna lembut tampil sebagai pendaran dari sudut, bukan cat cokelat atau hijau kusam. */
+  html.gelap .bg-api-lembut {
+    background-image: radial-gradient(120% 140% at 0% 0%, rgb(242 162 12 / 0.24), transparent 65%);
+    box-shadow: inset 0 0 0 1px rgb(242 162 12 / 0.28);
+  }
+  html.gelap .bg-sah-lembut {
+    background-image: radial-gradient(120% 140% at 0% 0%, rgb(60 196 171 / 0.2), transparent 65%);
+    box-shadow: inset 0 0 0 1px rgb(60 196 171 / 0.22);
+  }
+  html.gelap .bg-bata-lembut {
+    background-image: radial-gradient(120% 140% at 0% 0%, rgb(241 126 105 / 0.2), transparent 65%);
+    box-shadow: inset 0 0 0 1px rgb(241 126 105 / 0.24);
+  }
 }
 
 /*
@@ -98,8 +120,8 @@ body {
   );
 }
 html.gelap .matras-garis {
-  background-color: #07111a;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  background-color: #08090a;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
 }
 
 /* Figur anatomi: gerakan naik turun sederhana sampai GIF asli dipasang. */

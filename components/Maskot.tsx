@@ -176,7 +176,7 @@ export function MaskotBicara({
       {kalimat[i]}
       <span
         aria-hidden="true"
-        className={`absolute top-1/2 h-3 w-3 -translate-y-1/2 rotate-45 bg-kertas ${arah === "kanan" ? "-right-1.5" : "-left-1.5"}`}
+        className={`absolute top-1/2 h-3 w-3 -translate-y-1/2 rotate-45 bg-kertas shadow-none ${arah === "kanan" ? "-right-1.5" : "-left-1.5"}`}
       />
     </p>
   );
