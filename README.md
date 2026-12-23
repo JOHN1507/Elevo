@@ -6,10 +6,10 @@ Web app (PWA) untuk latihan bodyweight di rumah, dengan bukti latihan. Satu oran
 
 ## Fitur
 
-- **Landing page**: pengunjung yang belum masuk melihat penjelasan Elevo, cara kerja, ketiga program, dan aturannya di halaman depan. Halaman yang sama ada di `/tentang` untuk yang sudah masuk.
+- **Landing page**: pengunjung yang belum masuk melihat penjelasan Elevo, cara kerja, keempat program, dan aturannya di halaman depan. Halaman yang sama ada di `/tentang` untuk yang sudah masuk.
 - **Login dengan email dan password**: daftar sekali, konfirmasi lewat link di email, lalu masuk. Ada juga Lupa password.
 - **Pairing**: yang latihan membagikan kode 6 huruf, pemantau memasukkannya.
-- **Beranda**: streak api, minggu berjalan (sah, rest day, bolong), sisa kartu bolong, pilihan Program A (Full Body), B (Fat Burn), atau C (Kaki dan Bokong), riwayat mood. Jadwal hari dan jam bisa diatur.
+- **Beranda**: streak api, minggu berjalan (sah, rest day, bolong), sisa kartu bolong, pilihan Program A (Full Body), B (Fat Burn), C (Kaki dan Bokong), atau D (Lengan), riwayat mood. Jadwal hari dan jam bisa diatur.
 - **Sesi latihan**, 7 langkah:
   1. Mood sebelum latihan
   2. Foto awal dari kamera, lalu timer mulai dengan jam server
@@ -122,7 +122,7 @@ Project Vercel `elevo` belum tersambung ke repo karena aplikasi Vercel belum pun
 | `components/Sesi.tsx` | Alur 7 langkah |
 | `components/Akun.tsx` | Status login, profil, dan pasangan |
 | `lib/repo.ts` | Akses Supabase, kompres dan unggah foto, antrean offline |
-| `lib/program.ts` | Daftar gerakan Program A, B, dan C |
+| `lib/program.ts` | Daftar gerakan Program A, B, C, dan D |
 | `lib/gif.ts` | Pemetaan gerakan ke GIF ExerciseDB |
 | `lib/data.ts` | Tipe data, streak, data demo |
 | `public/sw.js` | Service worker: cache offline dan push |

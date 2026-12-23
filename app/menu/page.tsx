@@ -155,7 +155,7 @@ export default function Menu() {
         : sudahHariIni
           ? { href: "/riwayat", kecil: "Hari ini", judul: "Latihan beres", isi: "Sesimu sudah terkirim ke pemantau.", terang: false }
           : jadwalHariIni
-            ? { href: "/", kecil: `Jadwal hari ini, ${jam}`, judul: "Mulai latihan", isi: "Full Body, Fat Burn, atau Kaki dan Bokong.", terang: true }
+            ? { href: "/", kecil: `Jadwal hari ini, ${jam}`, judul: "Mulai latihan", isi: "Full Body, Fat Burn, Kaki dan Bokong, atau Lengan.", terang: true }
             : { href: "/", kecil: "Hari ini rest day", judul: "Mau latihan?", isi: "Rest day tidak memutus streak. Latihan tetap boleh.", terang: false };
 
   const pintasan: Pintasan[] = [

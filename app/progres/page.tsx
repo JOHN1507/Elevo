@@ -9,6 +9,7 @@ import { Kartu, Memuat, Pil, Shell } from "@/components/ui";
 import { useRiwayat } from "@/components/useRiwayat";
 import { HARI_JADWAL, MOODS, STATUS_SAH, beratMingguan, hitungStreak, type Sesi } from "@/lib/data";
 import * as repo from "@/lib/repo";
+import { ID_PROGRAM } from "@/lib/program";
 
 const MAKS_GALERI = 12;
 
@@ -96,7 +97,7 @@ export default function Progres() {
           <dt className="text-sm text-tinta-2">Sesi sah</dt>
           <dd className="angka mt-3 text-5xl font-extrabold">{sah.length}</dd>
           <dd className="mt-1 text-sm text-tinta-2">
-            {(["A", "B", "C"] as const)
+            {ID_PROGRAM
               .map((id) => [id, sah.filter((s) => s.program === id).length] as const)
               .filter(([, n]) => n > 0)
               .map(([id, n]) => `${n} Program ${id}`)

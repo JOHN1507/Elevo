@@ -79,4 +79,17 @@ export const GIF: Record<string, { url: string; mirip: boolean }> = {
   "Curtsy lunge": G("gUjqdei"),
   "Side-lying leg raise (sisi 1)": G("7WaDzyL"),
   "Side-lying leg raise (sisi 2)": G("7WaDzyL"),
+  // Program D: lengan
+  "Arm circles": G("2zNKRUB", true),
+  "Push-up": G("I4hDWkc"),
+  "Push-up lutut": G("arvaszz"),
+  "Triceps dip di lantai": G("7aVz15j"),
+  "Wide push-up": G("JmMVpR3"),
+  "Close-grip push-up": G("1YB40kg", true),
+  "Bear crawl": G("0Yz8WdV"),
+  "Chest tap push-up": G("7E06s6d"),
+  "Kneeling shoulder tap": G("h1ezqSu"),
+  "Side-lying biceps curl (sisi 1)": G("gscGLOU"),
+  "Side-lying biceps curl (sisi 2)": G("gscGLOU"),
+  "Push-up plus": G("pvBMLHA"),
 };

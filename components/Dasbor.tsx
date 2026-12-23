@@ -93,6 +93,7 @@ const WARNA_PROGRAM: Record<ProgramId, string> = {
   A: "bg-api-lembut text-api-teks",
   B: "bg-sah-lembut text-sah",
   C: "bg-bata-lembut text-bata",
+  D: "bg-tinta text-kertas",
 };
 
 export function TabelSesi({ list }: { list: Sesi[] }) {
