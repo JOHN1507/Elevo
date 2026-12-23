@@ -40,10 +40,10 @@ export function Shell({
   return (
     <>
       <Sidebar />
-      <div className="lg:pl-[17rem]">
+      <div className="lg:pl-[18.5rem]">
         <div
-          className={`mx-auto flex min-h-dvh w-full max-w-[460px] flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-28 lg:px-10 lg:pt-10 lg:pb-14 ${
-            sempit ? "lg:max-w-2xl" : "lg:max-w-6xl"
+          className={`mx-auto flex min-h-dvh w-full max-w-[460px] flex-col px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-28 lg:px-8 lg:pt-8 lg:pb-12 ${
+            sempit ? "lg:max-w-2xl" : "lg:max-w-[76rem]"
           }`}
         >
           {children}
@@ -121,58 +121,78 @@ function useTabUtama() {
 function Sidebar() {
   const path = usePathname();
   const a = useAkun();
-  const items = [
-    ...useTabUtama(),
+  const nama = a.demo ? "Tamu demo" : (a.profil?.nama ?? "Akun");
+  const peran = a.demo ? "Mode demo" : a.profil?.peran === "pemantau" ? "Pemantau" : "Yang latihan";
+  const utama = useTabUtama();
+  const lain = [
     { href: "/riwayat", label: "Riwayat" },
     { href: "/menu", label: "Menu" },
     { href: "/atur", label: "Pengaturan" },
     { href: "/saran", label: "Kotak saran" },
     { href: "/tentang", label: "Tentang Elevo" },
   ];
-  return (
-    <aside className="matras-garis fixed inset-y-0 left-0 z-20 hidden w-[17rem] flex-col px-4 py-7 text-kertas lg:flex">
-      <Link href={a.profil?.peran === "pemantau" ? "/pemantau" : "/"} className="flex items-center gap-2 px-3">
-        <Api className="h-9 w-auto" />
-        <span className="angka text-4xl font-extrabold">Elevo</span>
+  const item = ({ href, label }: { href: string; label: string }) => {
+    const aktif = path === href;
+    return (
+      <Link
+        key={href}
+        href={href}
+        aria-current={aktif ? "page" : undefined}
+        className={`flex items-center gap-3 rounded-xl px-3 py-2.5 font-bold transition-colors ${
+          aktif ? "bg-api-lembut text-tinta" : "text-tinta-2 hover:bg-matras hover:text-tinta"
+        }`}
+      >
+        <IkonNav href={href} className="h-5 w-5" />
+        {label}
       </Link>
-      <nav aria-label="Navigasi utama" className="mt-10 flex flex-col gap-1">
-        {items.map((it) => {
-          const aktif = path === it.href;
-          return (
-            <Link
-              key={it.href}
-              href={it.href}
-              aria-current={aktif ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-2xl px-3 py-3 font-bold transition-colors ${
-                aktif ? "bg-api text-tinta" : "text-kertas/75 hover:bg-white/10 hover:text-kertas"
-              }`}
-            >
-              <IkonNav href={it.href} />
-              {it.label}
-            </Link>
-          );
-        })}
+    );
+  };
+  return (
+    <aside className="fixed inset-y-3 left-3 z-20 hidden w-[17rem] flex-col rounded-[1.75rem] bg-kertas p-4 lg:flex">
+      <Link href={a.profil?.peran === "pemantau" ? "/pemantau" : "/"} className="flex items-center gap-2 px-2 pt-1">
+        <Api className="h-8 w-auto" />
+        <span className="angka text-3xl font-extrabold">Elevo</span>
+      </Link>
+
+      <div className="mt-5 flex items-center gap-3 rounded-2xl border border-garis p-2.5">
+        <Inisial nama={nama} className="h-10 w-10 text-xl" />
+        <div className="min-w-0">
+          <p className="truncate font-bold leading-tight">{nama}</p>
+          <p className="truncate text-sm text-tinta-2">{a.rekan ? `${peran}, dengan ${a.rekan.nama}` : peran}</p>
+        </div>
+      </div>
+
+      <nav aria-label="Navigasi utama" className="mt-5 flex flex-col gap-0.5">
+        {utama.map(item)}
+        <span className="my-2 border-t border-garis" aria-hidden="true" />
+        {lain.map(item)}
       </nav>
-      <div className="mt-auto px-1">
-        <PilihTema diPanel ringkas />
+
+      <div className="mt-auto rounded-2xl bg-sah-lembut p-3">
+        <p className="text-sm font-bold">Tampilan</p>
+        <div className="mt-2">
+          <PilihTema ringkas />
+        </div>
       </div>
-      <div className="mt-5 border-t border-white/10 px-3 pt-5">
-        {a.demo ? (
-          <p className="text-sm text-kertas/60">Mode demo. Data contoh tersimpan di browser ini.</p>
-        ) : (
-          <>
-            <p className="font-bold">{a.profil?.nama ?? "Akun"}</p>
-            <p className="truncate text-sm text-kertas/60">{a.sesi?.user.email}</p>
-            <button
-              type="button"
-              onClick={() => sb().auth.signOut()}
-              className="mt-3 rounded-xl px-0 py-1 text-sm font-bold text-kertas/75 hover:text-kertas"
-            >
-              Keluar dari akun
-            </button>
-          </>
-        )}
-      </div>
+
+      {a.demo ? (
+        <p className="mt-3 px-2 text-sm text-tinta-2">Data contoh tersimpan di browser ini.</p>
+      ) : (
+        <div className="mt-3 flex items-center gap-3 px-1">
+          <p className="min-w-0 flex-1 truncate text-sm text-tinta-2">{a.sesi?.user.email}</p>
+          <button
+            type="button"
+            onClick={() => sb().auth.signOut()}
+            aria-label="Keluar dari akun"
+            title="Keluar dari akun"
+            className="grid h-9 w-9 place-items-center rounded-xl text-tinta-2 hover:bg-matras hover:text-tinta"
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10" />
+            </svg>
+          </button>
+        </div>
+      )}
     </aside>
   );
 }
@@ -187,7 +207,7 @@ function BottomNav() {
       aria-label="Navigasi utama"
       className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[460px] px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
     >
-      <div className="matras-garis flex gap-1 rounded-[1.75rem] p-1.5 shadow-[0_10px_30px_-12px_rgb(23_42_58/0.6)]">
+      <div className="flex gap-1 rounded-[1.75rem] bg-kertas p-1.5 shadow-[0_12px_32px_-14px_rgb(23_42_58/0.45)] ring-1 ring-garis">
         {items.map((it) => {
           const aktif = path === it.href || (it.href === "/menu" && bagianMenu.includes(path));
           return (
@@ -196,7 +216,7 @@ function BottomNav() {
               href={it.href}
               aria-current={aktif ? "page" : undefined}
               className={`flex flex-1 flex-col items-center gap-0.5 rounded-[1.4rem] py-2 text-sm font-bold transition-colors ${
-                aktif ? "bg-api text-tinta" : "text-kertas/70 hover:text-kertas"
+                aktif ? "bg-api-lembut text-tinta" : "text-tinta-2 hover:text-tinta"
               }`}
             >
               <IkonNav href={it.href} />
@@ -207,6 +227,61 @@ function BottomNav() {
       </div>
     </nav>
   );
+}
+
+/** Lingkaran berisi huruf pertama nama, pengganti foto profil. */
+export function Inisial({ nama, className = "h-12 w-12 text-2xl" }: { nama: string; className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`angka grid shrink-0 place-items-center rounded-full bg-api font-extrabold text-[#172a3a] ${className}`}
+    >
+      {nama.trim().charAt(0).toUpperCase() || "?"}
+    </span>
+  );
+}
+
+/** Kartu putih dengan judul kecil dan aksi opsional di kanan. */
+export function Kartu({
+  judul,
+  aksi,
+  children,
+  className = "",
+  id,
+}: {
+  judul?: React.ReactNode;
+  aksi?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+  id?: string;
+}) {
+  return (
+    <section aria-labelledby={judul && id ? id : undefined} className={`rounded-3xl bg-kertas p-5 ${className}`}>
+      {(judul || aksi) && (
+        <div className="mb-4 flex items-center justify-between gap-3">
+          {judul && (
+            <h2 id={id} className="font-bold">
+              {judul}
+            </h2>
+          )}
+          {aksi}
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}
+
+/** Label status kecil berwarna lembut. */
+export function Pil({ warna = "abu", children }: { warna?: "api" | "sah" | "bata" | "abu" | "tinta"; children: React.ReactNode }) {
+  const gaya = {
+    api: "bg-api-lembut text-api-teks",
+    sah: "bg-sah-lembut text-sah",
+    bata: "bg-bata-lembut text-bata",
+    abu: "bg-matras text-tinta-2",
+    tinta: "bg-tinta text-kertas",
+  }[warna];
+  return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap ${gaya}`}>{children}</span>;
 }
 
 const PILIHAN_TEMA: { t: Tema; label: string; ikon: React.ReactNode }[] = [

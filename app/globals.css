@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --color-matras: #e3e9ed;      /* latar, abu biru seperti matras */
-  --color-kertas: #f6f8f9;      /* permukaan kartu */
+  --color-matras: #e8ecef;      /* latar, abu biru seperti matras */
+  --color-kertas: #ffffff;      /* permukaan kartu */
   --color-tinta: #172a3a;       /* teks dan tombol utama */
   --color-tinta-2: #4b5d6b;     /* teks pendukung */
   --color-anatomi: #9aa5ae;     /* figur gerakan */
@@ -11,6 +11,10 @@
   --color-api-teks: #a35f00;    /* teks oranye yang tetap terbaca di latar terang */
   --color-sah: #0f7b6c;         /* disetujui / syarat terpenuhi */
   --color-bata: #b9432f;        /* tidak sah / minta ulang */
+  --color-api-lembut: #fde8bd;  /* ubin dan label lembut */
+  --color-sah-lembut: #d2efe8;
+  --color-bata-lembut: #f8ddd7;
+  --color-garis: #e3e8ec;       /* garis tipis di dalam kartu */
 
   --font-display: var(--font-barlow), "Arial Narrow", sans-serif;
   --font-sans: var(--font-atkinson), system-ui, sans-serif;
@@ -27,6 +31,10 @@ html.gelap {
   --color-api-teks: #f5b53d;
   --color-sah: #2fb5a1;
   --color-bata: #e8705b;
+  --color-api-lembut: #3b2d12;
+  --color-sah-lembut: #123a34;
+  --color-bata-lembut: #42221c;
+  --color-garis: #24384a;
   color-scheme: dark;
 }
 
@@ -36,8 +44,12 @@ html.gelap {
  */
 html.gelap .matras-garis,
 html.gelap .tetap-terang {
-  --color-matras: #e3e9ed;
-  --color-kertas: #f6f8f9;
+  --color-matras: #e8ecef;
+  --color-kertas: #ffffff;
+  --color-api-lembut: #fde8bd;
+  --color-sah-lembut: #d2efe8;
+  --color-bata-lembut: #f8ddd7;
+  --color-garis: #e3e8ec;
   --color-tinta: #172a3a;
   --color-tinta-2: #4b5d6b;
   --color-anatomi: #9aa5ae;

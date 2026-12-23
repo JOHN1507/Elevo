@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useAkun, useWajibMasuk } from "@/components/Akun";
-import { DaftarRiwayat } from "@/components/DaftarRiwayat";
-import { Memuat, Shell } from "@/components/ui";
+import { TabelSesi } from "@/components/Dasbor";
+import { Kartu, Memuat, Shell } from "@/components/ui";
 import { useRiwayat } from "@/components/useRiwayat";
 import { STATUS_SAH } from "@/lib/data";
 
@@ -34,33 +34,35 @@ export default function Riwayat() {
       </h1>
 
       {pemantau && !a.rekan ? (
-        <p className="mt-4 text-tinta-2">
+        <p className="mt-4 rounded-3xl bg-kertas p-5 text-tinta-2">
           Riwayat muncul setelah kamu tersambung ke temanmu.{" "}
           <Link href="/atur#sambung" className="font-bold text-tinta underline">
             Masukkan kodenya
           </Link>
         </p>
       ) : sesi.length === 0 ? (
-        <p className="mt-4 text-tinta-2">
+        <p className="mt-4 rounded-3xl bg-kertas p-5 text-tinta-2">
           Belum ada sesi. Sesi muncul di sini setelah latihan pertama dimulai.
         </p>
       ) : (
         <>
-          <div className="lg:mt-8 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-10">
-          <dl className="mt-5 grid grid-cols-2 divide-x divide-tinta/15 border-y border-tinta/15 lg:sticky lg:top-10 lg:mt-0 lg:grid-cols-1 lg:divide-x-0 lg:divide-y">
-            <div className="py-4 pr-4">
-              <dd className="angka text-5xl font-extrabold">{sah}</dd>
-              <dt className="text-sm text-tinta-2">sesi sah</dt>
+          <dl className="mt-6 grid grid-cols-3 gap-4">
+            <div className="rounded-3xl bg-kertas p-5">
+              <dt className="text-sm text-tinta-2">Sesi sah</dt>
+              <dd className="angka mt-3 text-4xl font-extrabold">{sah}</dd>
             </div>
-            <div className="py-4 pl-5 lg:pl-0">
-              <dd className="angka text-5xl font-extrabold">{menit}</dd>
-              <dt className="text-sm text-tinta-2">menit latihan</dt>
+            <div className="rounded-3xl bg-api-lembut p-5">
+              <dt className="text-sm text-tinta-2">Menit latihan</dt>
+              <dd className="angka mt-3 text-4xl font-extrabold">{menit}</dd>
+            </div>
+            <div className="rounded-3xl bg-sah-lembut p-5">
+              <dt className="text-sm text-tinta-2">Disetujui</dt>
+              <dd className="angka mt-3 text-4xl font-extrabold">{sesi.filter((s) => s.status === "disetujui").length}</dd>
             </div>
           </dl>
-          <div>
-            <DaftarRiwayat list={sesi} />
-          </div>
-          </div>
+          <Kartu judul={`Semua sesi (${sesi.length})`} id="judul-semua" className="mt-4">
+            <TabelSesi list={sesi} />
+          </Kartu>
         </>
       )}
     </Shell>

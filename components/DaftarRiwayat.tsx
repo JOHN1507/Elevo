@@ -1,11 +1,11 @@
 import type { Sesi } from "@/lib/data";
 
 export const STATUS: Record<Sesi["status"], { teks: string; gaya: string }> = {
-  menunggu: { teks: "Perlu dicek", gaya: "bg-api text-tinta" },
-  disetujui: { teks: "Disetujui", gaya: "bg-sah/15 text-sah" },
-  diulang: { teks: "Diminta ulang", gaya: "bg-bata/15 text-bata" },
-  berjalan: { teks: "Belum selesai", gaya: "bg-kertas text-tinta-2" },
-  tidak_sah: { teks: "Tidak sah", gaya: "bg-bata/15 text-bata" },
+  menunggu: { teks: "Perlu dicek", gaya: "bg-api-lembut text-api-teks" },
+  disetujui: { teks: "Disetujui", gaya: "bg-sah-lembut text-sah" },
+  diulang: { teks: "Diminta ulang", gaya: "bg-bata-lembut text-bata" },
+  berjalan: { teks: "Belum selesai", gaya: "bg-matras text-tinta-2" },
+  tidak_sah: { teks: "Tidak sah", gaya: "bg-bata-lembut text-bata" },
 };
 
 export function jam(iso: string) {

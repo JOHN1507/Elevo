@@ -84,10 +84,10 @@ export default function KotakSaran() {
         muncul di bawah.
       </p>
 
-      <form onSubmit={kirim} className="mt-6">
+      <form onSubmit={kirim} className="mt-6 rounded-3xl bg-kertas p-5">
         <fieldset>
           <legend className="font-bold">Jenis saran</legend>
-          <div className="mt-2 grid grid-cols-3 gap-1 rounded-2xl bg-kertas p-1">
+          <div className="mt-2 grid grid-cols-3 gap-1 rounded-2xl bg-matras p-1">
             {JENIS.map((j) => {
               const aktif = jenis === j.id;
               return (
@@ -124,7 +124,7 @@ export default function KotakSaran() {
           }}
           rows={5}
           placeholder={pilihan.contoh}
-          className="mt-2 w-full resize-y rounded-2xl bg-kertas px-4 py-3 text-lg outline-none placeholder:text-anatomi focus:ring-3 focus:ring-api"
+          className="mt-2 w-full resize-y rounded-2xl bg-matras px-4 py-3 text-lg outline-none placeholder:text-anatomi focus:ring-3 focus:ring-api"
         />
         <div className="mt-1 flex justify-between text-sm text-tinta-2">
           <span>{bersih.length > 0 && bersih.length < 3 ? "Tulis minimal 3 huruf." : " "}</span>
@@ -161,8 +161,8 @@ export default function KotakSaran() {
         </div>
       </form>
 
-      <section aria-labelledby="judul-saranku" className="mt-12">
-        <h2 id="judul-saranku" className="angka text-3xl font-extrabold">
+      <section aria-labelledby="judul-saranku" className="mt-4 rounded-3xl bg-kertas p-5">
+        <h2 id="judul-saranku" className="font-bold">
           Saranmu
         </h2>
         {daftar.length === 0 ? (
@@ -170,7 +170,7 @@ export default function KotakSaran() {
             Belum ada saran. Saran yang kamu kirim muncul di sini beserta statusnya.
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-tinta/10 border-y border-tinta/10">
+          <ul className="mt-2 divide-y divide-garis">
             {daftar.map((s) => {
               const j = JENIS.find((x) => x.id === s.jenis)!;
               return (

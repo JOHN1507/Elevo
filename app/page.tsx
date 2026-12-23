@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAkun, useWajibMasuk } from "@/components/Akun";
-import { Api, Memuat, Shell } from "@/components/ui";
+import { Api, Kartu, Memuat, Pil, Shell } from "@/components/ui";
+import { LangkahSesi, SebelumSesudah, TabelSesi } from "@/components/Dasbor";
 import Landing from "@/components/Landing";
 import { AngkaNaik } from "@/components/AngkaNaik";
 import { GIF } from "@/lib/gif";
@@ -61,7 +62,18 @@ export default function Beranda() {
     if (!boleh || !uid) return;
     repo
       .riwayat(uid)
-      .then(setSesi)
+      .then(async (list) => {
+        // Foto depan sesi pertama dan terakhir untuk perbandingan sebelum dan sesudah.
+        const berfoto = list.filter((s) => s.fotoPath?.depan);
+        const ujung = [...new Set([berfoto[berfoto.length - 1], berfoto[0]])].filter((s): s is Sesi => !!s);
+        try {
+          const urls = await repo.urlFoto(ujung.map((s) => s.fotoPath!.depan!));
+          for (const s of ujung) s.foto.depan = urls[s.fotoPath!.depan!];
+        } catch {
+          /* Perbandingan foto tidak wajib; halaman tetap jalan tanpanya. */
+        }
+        setSesi(list);
+      })
       .catch((e) => setGalat(pesanError(e)));
   }, [akun.demo, boleh, uid]);
 
@@ -102,29 +114,26 @@ export default function Beranda() {
 
   return (
     <Shell>
-      <header className="flex items-baseline justify-between">
-        <p className="angka text-3xl font-extrabold lg:text-5xl">
-          {akun.profil ? (
-            `Hai, ${akun.profil.nama}`
-          ) : (
-            <>
-              <span className="lg:hidden">Elevo</span>
-              <span className="hidden lg:inline">Latihanku</span>
-            </>
-          )}
-        </p>
-        <p className="text-tinta-2">
-          {hariIni.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-sm text-tinta-2">
+            {hariIni.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}
+          </p>
+          <h1 className="angka mt-1 text-5xl font-extrabold">{akun.profil ? `Hai, ${akun.profil.nama}` : "Latihanku"}</h1>
+        </div>
+        <Link
+          href="/riwayat"
+          className="hidden rounded-full bg-tinta px-5 py-2.5 font-bold text-kertas transition-transform active:scale-95 sm:inline-block"
+        >
+          Riwayat lengkap
+        </Link>
       </header>
 
-      <div className="flex flex-col lg:max-w-2xl xl:grid xl:max-w-none xl:grid-cols-2 xl:items-start xl:gap-x-10">
-        {/* Kolom kiri di laptop. Di HP isinya mengalir biasa lewat urutan order. */}
-        <div className="contents xl:block">
+      <div className="mt-6 grid gap-4 lg:grid-cols-12 lg:items-start">
           {/* Streak */}
           <section
             aria-labelledby="judul-streak"
-            className="matras-garis relative order-1 mt-5 overflow-hidden rounded-[2rem] px-5 pt-6 pb-5 text-kertas"
+            className="matras-garis relative overflow-hidden rounded-3xl px-5 pt-6 pb-5 text-kertas lg:col-span-5 lg:col-start-1 lg:row-start-1"
           >
             <Api nyala className="pointer-events-none absolute top-4 right-4 h-36 w-auto opacity-95" />
             <p className="angka relative text-[8.5rem] font-extrabold" aria-hidden="true">
@@ -190,44 +199,25 @@ export default function Beranda() {
             <div className="lipat" data-buka={hariDipilih !== null} id="detail-hari" aria-live="polite">
               <div>{hariDipilih && <DetailHari d={hariDipilih} sesi={sesi} jadwal={jadwal} hariIni={hariIni} />}</div>
             </div>
-          </section>
 
-          <p className="order-2 mt-3 flex items-center gap-2 px-1 text-tinta-2">
-            <span className="flex gap-1" aria-hidden="true">
-              {[0, 1].map((i) => (
-                <span
-                  key={i}
-                  className={`inline-block h-5 w-3.5 rounded-[3px] ${i < kartuSisa ? "bg-tinta" : "border-2 border-anatomi"}`}
-                />
-              ))}
-            </span>
-            {kartuSisa} kartu bolong tersisa bulan ini
-          </p>
-          {/* Mood */}
-          <section aria-labelledby="judul-mood" className="order-4 mt-10">
-            <h2 id="judul-mood" className="text-lg font-bold">
-              Mood sebelum dan sesudah, 5 sesi terakhir
-            </h2>
-            {selesai.length === 0 && <p className="mt-2 text-tinta-2">Mood tercatat setelah sesi pertamamu terkirim.</p>}
-            <ul className="mt-3 grid grid-cols-5 divide-x divide-tinta/10 border-y border-tinta/10">
-              {selesai.slice(0, 5).map((s) => (
-                <li key={s.id} className="py-3 text-center">
-                  <span className="block text-xl opacity-60">{s.moodAwal}</span>
-                  <svg viewBox="0 0 12 12" className="mx-auto my-0.5 h-3 w-3 text-anatomi" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                    <path d="M6 1v9M2.5 6.5 6 10l3.5-3.5" />
-                  </svg>
-                  <span className="block text-2xl">{s.moodAkhir}</span>
-                  <span className="mt-1 block text-xs text-tinta-2">
-                    {new Date(s.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <p className="mt-4 flex items-center gap-2 border-t border-white/10 pt-4 text-sm text-kertas/70">
+              <span className="flex gap-1" aria-hidden="true">
+                {[0, 1].map((i) => (
+                  <span
+                    key={i}
+                    className={`inline-block h-5 w-3.5 rounded-[3px] ${i < kartuSisa ? "bg-api" : "border-2 border-white/25"}`}
+                  />
+                ))}
+              </span>
+              {kartuSisa} kartu bolong tersisa bulan ini
+            </p>
           </section>
-        </div>
 
         {/* Latihan hari ini */}
-        <section aria-labelledby="judul-hari-ini" className="order-3 mt-10 xl:mt-5 xl:rounded-[2rem] xl:bg-kertas/60 xl:p-7">
+        <section
+          aria-labelledby="judul-hari-ini"
+          className="rounded-3xl bg-kertas p-5 lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 lg:p-6"
+        >
           <h2 id="judul-hari-ini" className="angka text-4xl font-extrabold">
             {berjalan
               ? "Sesi belum selesai"
@@ -286,7 +276,7 @@ export default function Beranda() {
                 <label
                   key={id}
                   className={`relative flex min-w-0 cursor-pointer gap-4 overflow-hidden rounded-3xl p-4 transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-api ${
-                    aktif ? "bg-kertas ring-3 ring-tinta" : "bg-kertas/55"
+                    aktif ? "bg-api-lembut ring-2 ring-tinta" : "border border-garis hover:bg-matras"
                   }`}
                 >
                   <input
@@ -329,7 +319,7 @@ export default function Beranda() {
             onClick={() => setLihatGerakan((v) => !v)}
             aria-expanded={lihatGerakan}
             aria-controls="daftar-gerakan"
-            className="mt-3 flex w-full items-center justify-between rounded-2xl px-4 py-3 font-bold text-tinta-2 hover:bg-kertas"
+            className="mt-3 flex w-full items-center justify-between rounded-2xl px-4 py-3 font-bold text-tinta-2 hover:bg-matras"
           >
             {lihatGerakan ? "Tutup daftar gerakan" : `Lihat gerakan Program ${pilih}`}
             <svg
@@ -361,6 +351,66 @@ export default function Beranda() {
           ) : null}
         </section>
 
+        {/* Mood */}
+        <Kartu judul="Mood sebelum dan sesudah" id="judul-mood" aksi={<Pil warna="abu">5 sesi terakhir</Pil>} className="lg:col-span-5 lg:col-start-1 lg:row-start-2">
+          {selesai.length === 0 && <p className="text-tinta-2">Mood tercatat setelah sesi pertamamu terkirim.</p>}
+          <ul className="grid grid-cols-5 gap-2">
+            {selesai.slice(0, 5).map((s) => (
+              <li key={s.id} className="rounded-2xl bg-matras py-3 text-center">
+                <span className="block text-xl opacity-60">{s.moodAwal}</span>
+                <svg viewBox="0 0 12 12" className="mx-auto my-0.5 h-3 w-3 text-anatomi" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M6 1v9M2.5 6.5 6 10l3.5-3.5" />
+                </svg>
+                <span className="block text-2xl">{s.moodAkhir}</span>
+                <span className="mt-1 block text-xs text-tinta-2">
+                  {new Date(s.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Kartu>
+
+        {/* Alur sesi hari ini */}
+        <Kartu
+          judul="Alur sesi hari ini"
+          id="judul-alur"
+          aksi={
+            <Pil warna={hariIniSemua.length ? "api" : "abu"}>
+              {hariIniSemua.length ? `Program ${hariIniSemua[0].program}` : "Belum mulai"}
+            </Pil>
+          }
+          className="lg:col-span-12"
+        >
+          <LangkahSesi sesi={berjalan ?? sudahHariIni ?? hariIniSemua[0]} terjadwal={jadwalHariIni} />
+        </Kartu>
+
+        {/* Riwayat */}
+        <Kartu
+          judul="Riwayat sesi"
+          id="judul-riwayat"
+          aksi={
+            <Link href="/riwayat" className="text-sm font-bold text-tinta-2 hover:text-tinta">
+              Lihat semua
+            </Link>
+          }
+          className="lg:col-span-8"
+        >
+          <TabelSesi list={sesi.filter((s) => s.status !== "berjalan").slice(0, 6)} />
+        </Kartu>
+
+        {/* Sebelum dan sesudah */}
+        <Kartu judul="Sebelum dan sesudah" id="judul-banding" className="lg:col-span-4">
+          {(() => {
+            const berfoto = sesi.filter((s) => s.foto.depan);
+            const ada = berfoto.length > 1;
+            return (
+              <SebelumSesudah
+                awal={ada ? { src: berfoto[berfoto.length - 1].foto.depan, tanggal: berfoto[berfoto.length - 1].tanggal } : undefined}
+                akhir={ada ? { src: berfoto[0].foto.depan, tanggal: berfoto[0].tanggal } : undefined}
+              />
+            );
+          })()}
+        </Kartu>
       </div>
     </Shell>
   );

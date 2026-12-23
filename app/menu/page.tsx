@@ -190,12 +190,12 @@ export default function Menu() {
         </p>
       </header>
 
-      <div className="mt-6 grid gap-3 lg:grid-cols-3">
+      <div className="mt-6 grid gap-4 lg:grid-cols-3">
         {/* Aksi utama: satu hal terpenting sekarang */}
         <Link
           href={aksi.href}
-          className={`group flex items-center gap-4 rounded-[2rem] p-6 lg:col-span-2 ${
-            aksi.terang ? "tetap-terang bg-api text-tinta" : "border-2 border-tinta/15"
+          className={`group flex items-center gap-4 rounded-3xl p-6 lg:col-span-2 ${
+            aksi.terang ? "tetap-terang bg-api text-tinta" : "bg-kertas"
           }`}
         >
           <div className="min-w-0 flex-1">
@@ -214,7 +214,7 @@ export default function Menu() {
         </Link>
 
         {/* Streak dan minggu ini */}
-        <section aria-label="Streak" className="matras-garis relative overflow-hidden rounded-[2rem] p-6 text-kertas">
+        <section aria-label="Streak" className="matras-garis relative overflow-hidden rounded-3xl p-6 text-kertas">
           <Api className="pointer-events-none absolute top-5 right-5 h-16 w-auto" />
           <p className="angka text-7xl font-extrabold">{streak ?? "–"}</p>
           <p className="mt-1 text-kertas/70">hari jadwal beruntun</p>
@@ -248,8 +248,8 @@ export default function Menu() {
       </div>
 
       {/* Angka: langsung di halaman, dipisah garis */}
-      <dl className="mt-8 grid grid-cols-2 divide-x divide-tinta/15 border-y border-tinta/15 py-5">
-        <div className="pr-4">
+      <dl className="mt-4 grid grid-cols-2 gap-4">
+        <div className="rounded-3xl bg-sah-lembut p-5">
           <dt className="text-sm text-tinta-2">Berat terakhir</dt>
           <dd className="angka mt-1 text-5xl font-extrabold">
             {beratBaru !== null ? beratBaru.toFixed(1) : "–"}
@@ -261,7 +261,7 @@ export default function Menu() {
             </dd>
           )}
         </div>
-        <div className="pl-5">
+        <div className="rounded-3xl bg-kertas p-5">
           <dt className="text-sm text-tinta-2">Latihan bulan ini</dt>
           <dd className="angka mt-1 text-5xl font-extrabold">
             {sesi ? menitBulanIni : "–"}
@@ -270,14 +270,14 @@ export default function Menu() {
         </div>
       </dl>
 
-      <div className="border-b border-tinta/15 py-4">
-        <p className="mb-2 font-bold">Tampilan</p>
+      <div className="mt-4 rounded-3xl bg-kertas p-5">
+        <p className="mb-3 font-bold">Tampilan</p>
         <PilihTema />
       </div>
 
       {/* Halaman lain: daftar biasa, bukan kotak-kotak */}
-      <nav aria-label="Halaman lain" className="mt-8">
-        <ul className="divide-y divide-tinta/10">
+      <nav aria-label="Halaman lain" className="mt-4 rounded-3xl bg-kertas px-5 py-1">
+        <ul className="divide-y divide-garis">
           {pintasan.map((it) => (
             <li key={it.href}>
               <Link href={it.href} className="group flex items-center gap-4 py-4">
@@ -305,7 +305,7 @@ export default function Menu() {
 
       {/* Akun (di laptop sudah ada di sidebar) */}
       {!a.demo && (
-        <section aria-label="Akun" className="mt-6 flex items-center gap-4 border-t border-tinta/15 pt-6 lg:hidden">
+        <section aria-label="Akun" className="mt-4 flex items-center gap-4 rounded-3xl bg-kertas p-5 lg:hidden">
           <div className="min-w-0 flex-1">
             <p className="font-bold">{nama}</p>
             <p className="truncate text-sm text-tinta-2">

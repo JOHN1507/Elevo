@@ -1,0 +1,262 @@
+"use client";
+
+import { useState } from "react";
+import { STATUS, jam, tgl } from "./DaftarRiwayat";
+import { Figur, Pil } from "./ui";
+import { formatDurasi, type Sesi } from "@/lib/data";
+
+/* ---------- Langkah sesi hari ini ---------- */
+
+const LANGKAH = ["Mood awal", "Foto awal", "Latihan", "Foto bukti", "Terkirim", "Dicek pemantau"];
+
+/**
+ * Posisi sesi hari ini dalam alurnya. `sesi` adalah sesi hari ini (kalau ada).
+ * Hasil: indeks langkah yang sedang berjalan; LANGKAH.length berarti semua beres.
+ */
+function posisi(sesi?: Sesi) {
+  if (!sesi) return 0;
+  if (sesi.status === "berjalan") return sesi.selesaiGerak ? 3 : 2;
+  if (sesi.status === "menunggu") return 5;
+  return LANGKAH.length;
+}
+
+export function LangkahSesi({ sesi, terjadwal }: { sesi?: Sesi; terjadwal: boolean }) {
+  const kini = posisi(sesi);
+  const diulang = sesi?.status === "diulang" || sesi?.status === "tidak_sah";
+  const keterangan = (i: number) => {
+    if (!sesi) return i === 0 ? (terjadwal ? "Hari ini" : "Rest day") : "";
+    if (i === 1) return `Jam ${jam(sesi.tanggal)}`;
+    if (i === 2 && kini > 2) return formatDurasi(sesi.durasi);
+    if (i === 4 && kini > 4) return "Sudah masuk";
+    if (i === 5) return diulang ? STATUS[sesi.status].teks : kini === 5 ? "Menunggu" : kini > 5 ? "Disetujui" : "";
+    if (i === kini) return "Sedang jalan";
+    return "";
+  };
+  return (
+    <ol className="grid grid-cols-3 gap-y-5 sm:grid-cols-6">
+      {LANGKAH.map((l, i) => {
+        const beres = i < kini && !(diulang && i === 5);
+        const aktif = i === kini && !!sesi;
+        const gagal = diulang && i === 5;
+        return (
+          <li key={l} className="relative flex flex-col items-center text-center">
+            {i > 0 && (
+              <span
+                aria-hidden="true"
+                className={`absolute top-4 hidden h-0.5 sm:block ${i <= kini ? "bg-sah" : "bg-garis"}`}
+                style={{ left: "calc(-50% + 1.5rem)", right: "calc(50% + 1.5rem)" }}
+              />
+            )}
+            <span
+              className={`relative grid h-8 w-8 place-items-center rounded-full ${
+                gagal
+                  ? "bg-bata-lembut text-bata"
+                  : beres
+                    ? "bg-sah-lembut text-sah"
+                    : aktif
+                      ? "bg-tinta text-kertas ring-4 ring-api-lembut"
+                      : "border-2 border-dashed border-garis text-tinta-2"
+              }`}
+            >
+              {beres ? (
+                <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M3.5 8.5l3 3 6-7" />
+                </svg>
+              ) : gagal ? (
+                <span className="font-bold">!</span>
+              ) : (
+                <span className="text-xs font-bold">{i + 1}</span>
+              )}
+            </span>
+            <span className={`mt-2 text-sm font-bold ${beres || aktif || gagal ? "" : "text-tinta-2"}`}>{l}</span>
+            <span className="text-xs text-tinta-2">{keterangan(i) || " "}</span>
+            <span className="sr-only">{beres ? "selesai" : aktif ? "sedang berjalan" : gagal ? "bermasalah" : "belum"}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/* ---------- Tabel sesi ---------- */
+
+const WARNA_STATUS: Record<Sesi["status"], "api" | "sah" | "bata" | "abu"> = {
+  menunggu: "api",
+  disetujui: "sah",
+  diulang: "bata",
+  tidak_sah: "bata",
+  berjalan: "abu",
+};
+
+export function TabelSesi({ list }: { list: Sesi[] }) {
+  if (!list.length) return <p className="text-tinta-2">Belum ada sesi.</p>;
+  return (
+    <div className="-mx-5 overflow-x-auto px-5">
+      <table className="w-full text-left text-sm">
+        <thead className="text-xs text-tinta-2">
+          <tr className="border-b border-garis">
+            <th scope="col" className="py-2 pr-3 font-bold">Tanggal</th>
+            <th scope="col" className="py-2 pr-3 font-bold">Program</th>
+            <th scope="col" className="hidden py-2 pr-3 font-bold sm:table-cell">Durasi</th>
+            <th scope="col" className="hidden py-2 pr-3 font-bold sm:table-cell">Berat</th>
+            <th scope="col" className="hidden py-2 pr-3 font-bold md:table-cell">Mood</th>
+            <th scope="col" className="py-2 font-bold">Status</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-garis">
+          {list.map((s) => {
+            const jalan = s.status === "berjalan" || s.status === "tidak_sah";
+            return (
+              <tr key={s.id}>
+                <td className="py-3 pr-3">
+                  <span className="block font-bold">{tgl(s.tanggal)}</span>
+                  <span className="text-xs text-tinta-2">{jam(s.tanggal)}</span>
+                </td>
+                <td className="py-3 pr-3">
+                  <span className="inline-flex items-center gap-2">
+                    <span
+                      aria-hidden="true"
+                      className={`angka grid h-7 w-7 place-items-center rounded-lg text-base font-extrabold ${
+                        s.program === "A" ? "bg-api-lembut text-api-teks" : "bg-sah-lembut text-sah"
+                      }`}
+                    >
+                      {s.program}
+                    </span>
+                    <span className="hidden sm:inline">{s.program === "A" ? "Full Body" : "Fat Burn"}</span>
+                    <span className="sm:hidden">{jalan ? "" : `${Math.round(s.durasi / 60)} mnt`}</span>
+                  </span>
+                </td>
+                <td className="hidden py-3 pr-3 tabular-nums sm:table-cell">{jalan ? "–" : formatDurasi(s.durasi)}</td>
+                <td className="hidden py-3 pr-3 tabular-nums sm:table-cell">{s.berat !== null ? `${s.berat.toFixed(1)} kg` : "–"}</td>
+                <td className="hidden py-3 pr-3 text-base md:table-cell" aria-label={`Mood ${s.moodAwal} jadi ${s.moodAkhir}`}>
+                  {s.moodAwal} {jalan ? "" : `→ ${s.moodAkhir}`}
+                </td>
+                <td className="py-3">
+                  <Pil warna={WARNA_STATUS[s.status]}>{STATUS[s.status].teks}</Pil>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/* ---------- Foto sebelum dan sesudah ---------- */
+
+export function SebelumSesudah({
+  awal,
+  akhir,
+}: {
+  awal?: { src?: string; tanggal: string };
+  akhir?: { src?: string; tanggal: string };
+}) {
+  const [geser, setGeser] = useState(50);
+  const ada = awal?.src && akhir?.src;
+  return (
+    <div>
+      <div className={`relative overflow-hidden rounded-2xl bg-matras select-none ${ada ? "aspect-[4/5]" : "aspect-[16/10] lg:aspect-[4/5]"}`}>
+        {ada ? (
+          <>
+            <img src={akhir!.src} alt={`Foto depan ${tgl(akhir!.tanggal)}`} className="absolute inset-0 h-full w-full object-cover" />
+            <img
+              src={awal!.src}
+              alt={`Foto depan ${tgl(awal!.tanggal)}`}
+              className="absolute inset-0 h-full w-full object-cover"
+              style={{ clipPath: `inset(0 ${100 - geser}% 0 0)` }}
+            />
+          </>
+        ) : (
+          <div className="absolute inset-0 grid grid-cols-2">
+            <Figur className="h-full w-full p-6 opacity-70" />
+            <Figur className="h-full w-full border-l-2 border-kertas p-6 opacity-70" />
+          </div>
+        )}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 w-0.5 bg-kertas"
+          style={{ left: `${ada ? geser : 50}%` }}
+        >
+          <span className="absolute top-1/2 left-1/2 grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-kertas text-tinta shadow-md">
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m9 7-5 5 5 5M15 7l5 5-5 5" />
+            </svg>
+          </span>
+        </span>
+        {awal && (
+          <span className="absolute top-3 left-3 rounded-full bg-tinta/80 px-2.5 py-1 text-xs font-bold text-white">
+            Sebelum, {tgl(awal.tanggal)}
+          </span>
+        )}
+        {akhir && (
+          <span className="absolute top-3 right-3 rounded-full bg-api px-2.5 py-1 text-xs font-bold text-[#172a3a]">
+            Sesudah, {tgl(akhir.tanggal)}
+          </span>
+        )}
+        {ada && (
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={geser}
+            onChange={(e) => setGeser(Number(e.target.value))}
+            aria-label="Geser untuk membandingkan foto sebelum dan sesudah"
+            className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
+          />
+        )}
+      </div>
+      {!ada && (
+        <p className="mt-3 text-sm text-tinta-2">
+          Foto depan dari sesi pertama dan terakhir muncul di sini, lalu bisa digeser untuk dibandingkan.
+        </p>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Jadwal berikutnya ---------- */
+
+/** Tanggal latihan terjadwal berikutnya. Hari ini dihitung kalau belum ada sesi dan jamnya belum lewat lama. */
+export function jadwalBerikutnya(jadwal: number[], sudahHariIni: boolean) {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  for (let i = 0; i < 8; i++) {
+    if (jadwal.includes(d.getDay()) && !(i === 0 && sudahHariIni)) return d;
+    d.setDate(d.getDate() + 1);
+  }
+  return null;
+}
+
+/* ---------- Grafik batang kecil: menit per minggu ---------- */
+
+export function menitMingguan(list: Sesi[], jumlah = 6) {
+  const senin = new Date();
+  senin.setHours(0, 0, 0, 0);
+  senin.setDate(senin.getDate() - ((senin.getDay() + 6) % 7));
+  return Array.from({ length: jumlah }, (_, i) => {
+    const mulai = new Date(senin);
+    mulai.setDate(mulai.getDate() - (jumlah - 1 - i) * 7);
+    const akhir = new Date(mulai);
+    akhir.setDate(akhir.getDate() + 7);
+    const menit = list
+      .filter((s) => (s.status === "disetujui" || s.status === "menunggu") && new Date(s.tanggal) >= mulai && new Date(s.tanggal) < akhir)
+      .reduce((t, s) => t + s.durasi / 60, 0);
+    return { mulai, menit: Math.round(menit) };
+  });
+}
+
+export function BatangKecil({ data }: { data: { mulai: Date; menit: number }[] }) {
+  const maks = Math.max(1, ...data.map((d) => d.menit));
+  return (
+    <div className="flex h-10 items-end gap-1" role="img" aria-label={`Menit per minggu: ${data.map((d) => d.menit).join(", ")}`}>
+      {data.map((d, i) => (
+        <span
+          key={d.mulai.toISOString()}
+          className={`w-2.5 rounded-sm ${i === data.length - 1 ? "bg-api" : "bg-api-lembut"}`}
+          style={{ height: `${Math.max(8, (d.menit / maks) * 100)}%` }}
+        />
+      ))}
+    </div>
+  );
+}
