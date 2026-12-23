@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getProgram } from "@/lib/program";
-import { buka } from "@/lib/suara";
+import { bicara, buka } from "@/lib/suara";
 import { hapusLiveDemo, laporLive, type Tahap } from "@/lib/live";
-import { Maskot, WajahMood } from "@/components/Maskot";
+import { MaskotBicara, WajahMood } from "@/components/Maskot";
+import { pesanSelesai, type Saran } from "@/lib/saran";
 import { formatDurasi, sameDay, sesiTersimpan, simpanSesi, type Foto, type Mood, type Sesi as TSesi } from "@/lib/data";
 import * as repo from "@/lib/repo";
 import { pesanError } from "@/lib/supabase";
@@ -128,6 +129,20 @@ export function Sesi({ programId }: { programId?: string }) {
     const id = setInterval(lapor, 10_000);
     return () => clearInterval(id);
   }, [langkah, sesiId, demo, program.id]);
+
+  // Kata penyemangat dan saran setelah sesi terkirim; kata-katanya juga dibacakan instruktur.
+  const pesan = pesanSelesai({
+    id: sesiId ?? "demo",
+    program: program.id,
+    moodAwal,
+    moodAkhir,
+    beratKira: sumberBerat === "kira",
+    jam: new Date().getHours(),
+  });
+  const kataSelesai = pesan.kata;
+  useEffect(() => {
+    if (langkah === "terkirim") bicara(`Terkirim! ${kataSelesai}`);
+  }, [langkah, kataSelesai]);
 
   const keluar = () => {
     const pesan = demo
@@ -258,22 +273,45 @@ export function Sesi({ programId }: { programId?: string }) {
   if (langkah === "terkirim") {
     return (
       <Shell nav={false}>
-        <div className="flex flex-1 flex-col justify-center">
-          <div className="api-muncul self-start">
-            <Maskot ekspresi="semangat" className="h-36 w-auto" />
-          </div>
+        <div className="flex flex-1 flex-col pt-4">
+          <MaskotBicara
+            arah="kiri"
+            ekspresi="semangat"
+            ukuran="h-28"
+            className="api-muncul"
+            kalimat={[pesan.kata, "Istirahat yang cukup, ya. Sampai sesi berikutnya!", "Aku bangga sama kamu."]}
+          />
           <h1 className="angka mt-6 text-7xl font-extrabold">Terkirim.</h1>
-          <p className="mt-4 max-w-[34ch] text-lg text-tinta-2">
-            Sesimu sudah masuk ke dashboard pemantau. Kalau pemantau minta ulang, sesi ini tidak dihitung di streak.
+          <p className="mt-3 max-w-[38ch] text-tinta-2">
+            Sesimu sudah masuk ke pemantau. Kalau pemantau minta ulang, sesi ini tidak dihitung di streak.
           </p>
-          <p className="mt-6 text-2xl">
-            <span className="flex items-center gap-3">
-              <WajahMood mood={moodAwal} className="h-12 w-12" label />
-              <span className="text-lg text-tinta-2">jadi</span>
-              <WajahMood mood={moodAkhir} className="h-12 w-12" label />
+          <div className="mt-5 flex items-center gap-3">
+            <WajahMood mood={moodAwal} className="h-11 w-11" label />
+            <span className="text-tinta-2">jadi</span>
+            <WajahMood mood={moodAkhir} className="h-11 w-11" label />
+            <span className="ml-2 text-sm text-tinta-2">
+              {formatDurasi(durasi ?? 0)} latihan{berat !== null && `, ${sumberBerat === "kira" ? "≈" : ""}${berat.toFixed(1)} kg`}
             </span>
-          </p>
-          <div className="mt-10 grid gap-3">
+          </div>
+
+          <section aria-labelledby="judul-saran" className="mt-7 rounded-3xl bg-kertas p-5">
+            <h2 id="judul-saran" className="font-bold">
+              Saran setelah latihan
+            </h2>
+            <ul className="mt-2 divide-y divide-garis">
+              {pesan.saran.map((x) => (
+                <li key={x.judul} className="flex gap-3 py-3">
+                  <IkonSaran ikon={x.ikon} />
+                  <div>
+                    <p className="font-bold">{x.judul}</p>
+                    <p className="text-sm text-tinta-2">{x.isi}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <div className="mt-auto grid gap-3 pt-6">
             <Link href="/" className="rounded-2xl bg-tinta px-5 py-4 text-center text-lg font-bold text-kertas">
               Kembali ke beranda
             </Link>
@@ -562,5 +600,44 @@ function Ringkas({ label, nilai }: { label: string; nilai: React.ReactNode }) {
       <dt className="text-sm text-tinta-2">{label}</dt>
       <dd className="angka mt-1 text-3xl font-bold">{nilai}</dd>
     </div>
+  );
+}
+
+function IkonSaran({ ikon }: { ikon: Saran["ikon"] }) {
+  const d: Record<Saran["ikon"], React.ReactNode> = {
+    regang: (
+      <>
+        <circle cx="12" cy="4.5" r="2" />
+        <path d="M5 9.5h14M12 9.5v5l-3.5 6M12 14.5l3.5 6" />
+      </>
+    ),
+    air: <path d="M12 3.5s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" />,
+    makan: (
+      <>
+        <path d="M4 11h16a8 8 0 0 1-16 0z" />
+        <path d="M9 7.5c0-1.5 1.5-1.5 1.5-3M14 7.5c0-1.5 1.5-1.5 1.5-3" />
+      </>
+    ),
+    tidur: <path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" />,
+    timbang: (
+      <>
+        <rect x="3.5" y="4" width="17" height="16" rx="4" />
+        <path d="M8.5 9.5a4.5 4.5 0 0 1 7 0M12 9.5l1.5-2" />
+      </>
+    ),
+    santai: <path d="M3 17h18M5 17v-5a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v5M7 9V6.5h10V9" />,
+    jalan: (
+      <>
+        <circle cx="13" cy="4.5" r="2" />
+        <path d="m10 21 2.5-6.5 3 3V21M12.5 14.5l1-5.5-4 2-1.5 3.5M13.5 9l2.5 3.5h3" />
+      </>
+    ),
+  };
+  return (
+    <span className="tetap-terang grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-api-lembut text-tinta" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        {d[ikon]}
+      </svg>
+    </span>
   );
 }

@@ -1,0 +1,105 @@
+// Kata penyemangat dan saran pemulihan setelah sesi terkirim.
+// Disesuaikan dengan program, mood, jam latihan, dan sumber berat. Pilihan acak memakai id sesi,
+// jadi isinya tetap sama kalau layar dibuka ulang.
+
+import { MOODS, artiMood, type Mood } from "./data";
+import type { ProgramId } from "./program";
+
+export type Saran = { judul: string; isi: string; ikon: "regang" | "air" | "makan" | "tidur" | "timbang" | "santai" | "jalan" };
+
+const KATA = [
+  "Satu sesi lagi masuk. Konsisten itu yang bikin beda, bukan sempurna.",
+  "Kamu sudah menepati janji ke dirimu sendiri hari ini.",
+  "Capeknya sebentar, hasilnya awet.",
+  "Bagian tersulit itu mulai, dan kamu menyelesaikannya.",
+  "Hari ini kamu sedikit lebih kuat dari kemarin.",
+  "Badan yang kamu latih hari ini akan berterima kasih besok.",
+];
+
+const KATA_CAPEK = [
+  "Tetap selesai walau capek. Itu namanya disiplin.",
+  "Hari berat pun kamu tetap datang. Itu yang paling susah.",
+];
+
+const PROGRAM: Record<ProgramId, Saran> = {
+  A: {
+    judul: "Pendinginan seluruh badan",
+    isi: "Regangkan bahu, paha depan, dan paha belakang. Tahan tiap gerakan 20 sampai 30 detik.",
+    ikon: "regang",
+  },
+  B: {
+    judul: "Turunkan detak jantung pelan-pelan",
+    isi: "Jalan santai 2 sampai 3 menit sambil tarik napas panjang, jangan langsung duduk atau rebahan.",
+    ikon: "jalan",
+  },
+  C: {
+    judul: "Regangkan kaki",
+    isi: "Paha depan, paha belakang, dan betis, 30 detik per sisi. Besok kaki terasa pegal itu wajar.",
+    ikon: "regang",
+  },
+  D: {
+    judul: "Regangkan lengan dan dada",
+    isi: "Tarik siku ke belakang kepala untuk trisep, lalu buka dada di kusen pintu. 20 detik per sisi.",
+    ikon: "regang",
+  },
+};
+
+const UMUM: Saran[] = [
+  { judul: "Minum air", isi: "Satu sampai dua gelas sekarang untuk mengganti keringat.", ikon: "air" },
+  {
+    judul: "Makan yang ada proteinnya",
+    isi: "Dalam 1 sampai 2 jam: telur, tahu, tempe, ayam, ikan, atau susu. Otot butuh bahan untuk pulih.",
+    ikon: "makan",
+  },
+  { judul: "Tidur cukup malam ini", isi: "Tujuh sampai delapan jam. Otot memperbaiki diri saat kamu tidur.", ikon: "tidur" },
+];
+
+function acak(seed: string) {
+  let h = 2166136261;
+  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return Math.abs(h);
+}
+
+export function pesanSelesai({
+  id,
+  program,
+  moodAwal,
+  moodAkhir,
+  beratKira,
+  jam,
+}: {
+  id: string;
+  program: ProgramId;
+  moodAwal?: Mood;
+  moodAkhir?: Mood;
+  beratKira: boolean;
+  jam: number;
+}): { kata: string; saran: Saran[] } {
+  const r = acak(id);
+  const a = moodAwal ? MOODS.indexOf(moodAwal) : -1;
+  const b = moodAkhir ? MOODS.indexOf(moodAkhir) : -1;
+  const capek = b >= 0 && b <= 1;
+
+  const kata =
+    a >= 0 && b > a
+      ? `Mood naik dari "${artiMood(moodAwal).toLowerCase()}" jadi "${artiMood(moodAkhir).toLowerCase()}". Itu hasil kerjamu sendiri.`
+      : capek
+        ? KATA_CAPEK[r % KATA_CAPEK.length]
+        : KATA[r % KATA.length];
+
+  // Satu saran khusus kalau ada yang perlu diperhatikan hari ini.
+  const khusus: Saran | null = capek
+    ? { judul: "Istirahat penuh hari ini", isi: "Kamu kelihatan capek. Jangan tambah latihan lain, biarkan badan pulih.", ikon: "santai" }
+    : beratKira
+      ? { judul: "Timbang besok pagi", isi: "Berat hari ini masih perkiraan. Timbang sebelum sarapan supaya grafiknya akurat.", ikon: "timbang" }
+      : jam >= 20
+        ? { judul: "Makan malam yang ringan", isi: "Sudah malam. Pilih makanan ringan dan beri jeda sebelum tidur.", ikon: "makan" }
+        : jam < 9
+          ? { judul: "Sarapan yang cukup", isi: "Latihan pagi beres. Sarapan supaya tidak lemas seharian.", ikon: "makan" }
+          : null;
+
+  const umum = [...UMUM.slice(r % UMUM.length), ...UMUM.slice(0, r % UMUM.length)].filter(
+    (s) => !(khusus?.ikon === "makan" && s.ikon === "makan"),
+  );
+  return { kata, saran: [PROGRAM[program], ...(khusus ? [khusus] : []), ...umum].slice(0, 3) };
+}
