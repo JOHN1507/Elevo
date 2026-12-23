@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import { GIF } from "@/lib/gif";
 import type { Program } from "@/lib/program";
 import { formatDurasi } from "@/lib/data";
 import { Figur } from "./ui";
+import { aturSuara, bicara, bip, buka, diam, kataSemangat, suaraNyala } from "@/lib/suara";
 
 // Satu gerakan per layar (docs/02 Gerakan dan Referensi.md).
 // Gerakan yang di-skip masuk antrean lagi di akhir (docs/09 Aturan Sesi Sah.md).
@@ -92,6 +93,8 @@ export function Player({
     localStorage.setItem(kunciProgres(sesiId), JSON.stringify(s));
   }, [s, sesiId]);
   const [lowImpact, setLowImpact] = useState(false);
+  const lowImpactRef = useRef(lowImpact);
+  lowImpactRef.current = lowImpact;
   const [cepat, setCepat] = useState(false);
   const [gifGagal, setGifGagal] = useState<string[]>([]);
   const [toast, setToast] = useState<{ teks: string; id: number } | null>(null);
@@ -104,6 +107,63 @@ export function Player({
   useEffect(() => {
     navigator.vibrate?.(250);
   }, [s.fase, s.antrean[0]]);
+  // Suara instruktur. Mengikuti perubahan fase, gerakan, jeda, dan sisa detik.
+  const [suara, setSuara] = useState(false);
+  useEffect(() => setSuara(suaraNyala()), []);
+  const lalu = useRef<{ fase: State["fase"]; idx?: number; jalan: boolean; awal: boolean }>({
+    fase: s.fase,
+    idx: undefined,
+    jalan: s.jalan,
+    awal: true,
+  });
+  const nSemangat = useRef(0);
+  useEffect(() => {
+    const L = lalu.current;
+    const idxNow = s.antrean[0];
+    if (idxNow === undefined) return;
+    const x = program.gerakan[idxNow];
+    const sebut = lowImpactRef.current && x.lowImpact ? x.lowImpact : x.nama;
+    const terakhir = s.antrean.length === 1;
+
+    if (L.awal) {
+      if (s.jalan) {
+        bicara(
+          s.selesai.length === 0
+            ? `Ayo mulai! ${program.judul}. Gerakan pertama, ${sebut}. Mulai!`
+            : `Lanjut! ${sebut}. Mulai!`,
+        );
+        bip(true);
+      }
+    } else if (L.jalan !== s.jalan) {
+      if (!s.jalan) bicara("Jeda. Tekan lanjut kalau sudah siap.");
+      else bicara(s.fase === "istirahat" ? "Lanjut istirahat." : `Lanjut! ${sebut}.`);
+    } else if (s.fase === "istirahat" && L.fase !== "istirahat") {
+      const sebelum = program.gerakan[s.selesai[s.selesai.length - 1]];
+      const gantiSet = sebelum?.set && x.set && x.set !== sebelum.set;
+      bicara(
+        gantiSet
+          ? `Set ${sebelum.set} selesai, kerja bagus! Istirahat. Set ${x.set}, dimulai dengan ${sebut}.`
+          : `Istirahat. Berikutnya, ${sebut}.`,
+      );
+    } else if (s.fase === "gerak" && (L.fase === "istirahat" || L.idx !== idxNow)) {
+      bip(true);
+      if (L.fase === "istirahat" && L.idx === idxNow) bicara(terakhir ? "Gerakan terakhir! Habiskan!" : "Mulai!");
+      else bicara(terakhir ? `Gerakan terakhir, ${sebut}! Habiskan!` : `${sebut}. Mulai!`);
+    }
+    lalu.current = { fase: s.fase, idx: idxNow, jalan: s.jalan, awal: false };
+    // s.sisa sengaja tidak ikut: efek ini hanya untuk peristiwa, bukan tiap detik.
+  }, [s.fase, s.antrean[0], s.jalan, s.antrean.length]);
+
+  // Hitung mundur dan semangat di tengah gerakan.
+  useEffect(() => {
+    if (!s.jalan || cepat) return;
+    const totalDetik = Math.round(s.total / 1000);
+    if (detikSisa > 0 && detikSisa <= 3) bip();
+    if (s.fase !== "gerak") return;
+    if (totalDetik >= 30 && detikSisa === 10) bicara("Sepuluh detik lagi!");
+    else if (totalDetik >= 20 && detikSisa === Math.round(totalDetik / 2)) bicara(kataSemangat(nSemangat.current++));
+  }, [detikSisa]);
+
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), 2200);
@@ -122,7 +182,10 @@ export function Player({
 
   const habis = s.antrean.length === 0;
   useEffect(() => {
-    if (habis) onSelesai();
+    if (!habis) return;
+    bip(true);
+    bicara("Selesai! Kerja bagus hari ini. Sekarang ambil foto bukti.");
+    onSelesai();
   }, [habis, onSelesai]);
   if (habis) return null;
 
@@ -145,7 +208,13 @@ export function Player({
   return (
     <div className={`-mx-5 -mt-5 flex min-h-dvh flex-col px-5 pt-5 pb-6 ${istirahat ? "matras-garis text-kertas" : ""}`}>
       <header className="flex items-center justify-between gap-3">
-        <button type="button" onClick={onKeluar} className="rounded-full px-3 py-2 font-bold opacity-70 hover:opacity-100">
+        <button
+          type="button"
+          onClick={() => {
+            diam();
+            onKeluar();
+          }}
+          className="rounded-full px-3 py-2 font-bold opacity-70 hover:opacity-100">
           Keluar
         </button>
         <p className="font-bold">
@@ -154,7 +223,29 @@ export function Player({
             {s.selesai.length + 1} / {n}
           </span>
         </p>
-        {demo ? <button
+        <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => {
+            const baru = !suara;
+            aturSuara(baru);
+            setSuara(baru);
+            if (baru) {
+              buka();
+              bicara("Suara instruktur nyala.");
+            }
+          }}
+          aria-pressed={suara}
+          aria-label={suara ? "Matikan suara instruktur" : "Nyalakan suara instruktur"}
+          title="Suara instruktur"
+          className={`grid h-10 w-10 place-items-center rounded-full ${suara ? "bg-api text-tinta" : "opacity-60 hover:opacity-100"}`}
+        >
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" />
+            {suara ? <path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" /> : <path d="m16 9.5 5 5M21 9.5l-5 5" />}
+          </svg>
+        </button>
+        {demo && <button
           type="button"
           onClick={() => setCepat((c) => !c)}
           aria-pressed={cepat}
@@ -162,7 +253,8 @@ export function Player({
           className={`rounded-full px-3 py-2 text-sm font-bold ${cepat ? "bg-api text-tinta" : "opacity-60 hover:opacity-100"}`}
         >
           ×10
-        </button> : <span className="w-12" />}
+        </button>}
+        </div>
       </header>
 
       {/* Peta sesi: tiap gerakan satu ruas. */}
@@ -230,7 +322,11 @@ export function Player({
       )}
 
       <div className="mt-6 grid grid-cols-4 gap-2">
-        <Kontrol onClick={() => dispatch({ t: "pause" })} aktif={!s.jalan} istirahat={istirahat}>
+        <Kontrol
+          onClick={() => {
+            buka();
+            dispatch({ t: "pause" });
+          }} aktif={!s.jalan} istirahat={istirahat}>
           {s.jalan ? "Pause" : "Lanjut"}
         </Kontrol>
         <Kontrol
@@ -242,7 +338,16 @@ export function Player({
         >
           Skip
         </Kontrol>
-        <Kontrol onClick={() => dispatch({ t: "ulang" })} istirahat={istirahat}>Ulang</Kontrol>
+        <Kontrol
+          onClick={() => {
+            bip(true);
+            bicara(`Ulang, ${nama(idx)}. Mulai!`);
+            dispatch({ t: "ulang" });
+          }}
+          istirahat={istirahat}
+        >
+          Ulang
+        </Kontrol>
         <Kontrol onClick={() => setLowImpact((l) => !l)} aktif={lowImpact} istirahat={istirahat}>
           Low impact
         </Kontrol>

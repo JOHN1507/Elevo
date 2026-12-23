@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getProgram } from "@/lib/program";
+import { buka } from "@/lib/suara";
 import { Maskot, WajahMood } from "@/components/Maskot";
 import { formatDurasi, sameDay, sesiTersimpan, simpanSesi, type Foto, type Mood, type Sesi as TSesi } from "@/lib/data";
 import * as repo from "@/lib/repo";
@@ -137,6 +138,8 @@ export function Sesi({ programId }: { programId?: string }) {
   }
 
   const ambilFotoAwal = async (url: string) => {
+    // Masih di dalam sentuhan "Pakai foto": saat yang tepat membuka izin suara instruktur.
+    buka();
     setFoto((f) => ({ ...f, awal: url }));
     if (demo) {
       mulai.current = Date.now();

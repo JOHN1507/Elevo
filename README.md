@@ -13,7 +13,7 @@ Web app (PWA) untuk latihan bodyweight di rumah, dengan bukti latihan. Satu oran
 - **Sesi latihan**, 7 langkah:
   1. Mood sebelum latihan
   2. Foto awal dari kamera, lalu timer mulai dengan jam server
-  3. Player gerakan dengan GIF anatomi, timer, istirahat, pause, skip, ulang, dan low impact
+  3. Player gerakan dengan GIF anatomi, timer, istirahat, pause, skip, ulang, low impact, dan suara instruktur (suara bawaan HP berbahasa Indonesia, bip hitung mundur; bisa dimatikan dengan tombol speaker)
   4. Berat hari ini (boleh dilewati, tidak menentukan sah)
   5. Foto bukti depan, kiri, kanan dengan garis panduan posisi dan timer 5 detik
   6. Mood sesudah latihan dan catatan singkat
