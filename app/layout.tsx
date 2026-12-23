@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Saira } from "next/font/google";
 import { AkunProvider } from "@/components/Akun";
-import { SKRIP_TEMA } from "@/lib/tema-skrip";
+import { Sambutan } from "@/components/Sambutan";
+import { SKRIP_SAMBUT, SKRIP_TEMA } from "@/lib/tema-skrip";
 import "./globals.css";
 
 // Saira: huruf balap untuk judul dan angka, dipakai ringkas (75%) dan miring.
@@ -39,10 +40,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="id" className={`${saira.variable} ${archivo.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: SKRIP_TEMA }} />
+        <script dangerouslySetInnerHTML={{ __html: SKRIP_TEMA + SKRIP_SAMBUT }} />
       </head>
       <body className="antialiased">
         <AkunProvider>{children}</AkunProvider>
+        <Sambutan />
       </body>
     </html>
   );

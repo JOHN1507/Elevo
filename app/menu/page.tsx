@@ -90,6 +90,7 @@ function Ikon({ children, className = "h-6 w-6" }: { children: React.ReactNode; 
 }
 
 function sapaan(jam: number) {
+  if (jam < 4) return "Good evening";
   if (jam < 11) return "Good morning";
   if (jam < 18) return "Good afternoon";
   return "Good evening";

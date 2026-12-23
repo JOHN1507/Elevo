@@ -38,12 +38,13 @@ const KULIT = "#c47a00";
 const TEAL = "#0f9b88";
 const TEAL_TUA = "#0a7366";
 
-type Pose = "turun" | "lambai" | "tinju" | "angkat" | "piala";
+type Pose = "turun" | "lambai" | "tinju" | "angkat" | "piala" | "sapa";
 
 // Lengan: [jalur kiri, tangan kiri, jalur kanan, tangan kanan]
 const LENGAN: Record<Pose, [string, [number, number], string, [number, number]]> = {
   turun: ["M16 48Q9 52 8 59", [8, 59], "M48 48Q55 52 56 59", [56, 59]],
   lambai: ["M16 48Q9 52 8 59", [8, 59], "M48 47Q56 42 58 33", [58, 32]],
+  sapa: ["M16 48Q9 52 8 59", [8, 59], "M48 47Q59 40 59 26", [59, 25]],
   tinju: ["M16 48Q9 52 8 59", [8, 59], "M48 47Q57 41 56 30", [56, 29]],
   angkat: ["M16 47Q4 42 3 24", [3, 23], "M48 47Q60 42 61 24", [61, 23]],
   piala: ["M16 46Q1 26 24 1", [24, 1], "M48 46Q63 26 40 1", [40, 1]],
@@ -147,12 +148,13 @@ export function ApiStreak({
   streak: number;
   className?: string;
   kecil?: boolean;
-  /** "juara": mengangkat piala untuk layar kemenangan. */
-  pose?: "juara";
+  /** "juara": mengangkat piala untuk layar kemenangan. "sapa": melambai tinggi untuk layar sambutan. */
+  pose?: "juara" | "sapa";
 }) {
   const juara = pose === "juara";
+  const sapa = pose === "sapa";
   const tingkatAsli = tingkatApi(streak);
-  const tingkat = juara ? Math.max(tingkatAsli, 4) : tingkatAsli;
+  const tingkat = juara ? Math.max(tingkatAsli, 4) : sapa ? Math.max(tingkatAsli, 3) : tingkatAsli;
   const [gebu, setGebu] = useState(false);
   const id = useId().replace(/:/g, "");
   const waktu = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -165,7 +167,7 @@ export function ApiStreak({
 
   // Menggebu sendiri sesekali, makin sering kalau streak makin panjang.
   useEffect(() => {
-    if (tingkat === 0 || juara) return;
+    if (tingkat === 0 || juara || sapa) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const [min, rentang] = JEDA[tingkat];
     let t: ReturnType<typeof setTimeout>;
@@ -178,7 +180,7 @@ export function ApiStreak({
     };
     jadwal(true);
     return () => clearTimeout(t);
-  }, [tingkat, juara, semburkan]);
+  }, [tingkat, juara, sapa, semburkan]);
 
   useEffect(
     () => () => {
@@ -188,7 +190,7 @@ export function ApiStreak({
   );
 
   const percik = tingkat >= 4 ? 6 : tingkat >= 2 ? 3 : 0;
-  const pose_: Pose = juara ? "piala" : gebu || tingkat >= 4 ? "angkat" : tingkat === 3 ? "tinju" : tingkat === 2 ? "lambai" : "turun";
+  const pose_: Pose = juara ? "piala" : sapa && !gebu ? "sapa" : gebu || tingkat >= 4 ? "angkat" : tingkat === 3 ? "tinju" : tingkat === 2 ? "lambai" : "turun";
   const [jalurL, tanganL, jalurR, tanganR] = LENGAN[pose_];
   const kostum = tingkat >= 1;
   const jubah = tingkat >= 5 || juara;
