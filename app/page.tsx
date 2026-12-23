@@ -7,6 +7,7 @@ import { Api, Kartu, Memuat, Pil, Shell } from "@/components/ui";
 import { LangkahSesi, SebelumSesudah, TabelSesi } from "@/components/Dasbor";
 import Landing from "@/components/Landing";
 import { AngkaNaik } from "@/components/AngkaNaik";
+import { Langit } from "@/components/Langit";
 import { GIF } from "@/lib/gif";
 import { hapusProgres } from "@/components/Player";
 import * as repo from "@/lib/repo";
@@ -153,8 +154,9 @@ export default function Beranda() {
           {/* Streak */}
           <section
             aria-labelledby="judul-streak"
-            className="matras-garis relative overflow-hidden rounded-3xl px-5 pt-6 pb-5 text-kertas lg:col-span-5 lg:col-start-1 lg:row-start-1"
+            className="matras-garis langit-kartu relative isolate overflow-hidden rounded-3xl px-5 pt-6 pb-5 text-kertas lg:col-span-5 lg:col-start-1 lg:row-start-1"
           >
+            <Langit cakrawala={8.2} bukit={4.4} />
             <Api nyala className="pointer-events-none absolute top-4 right-4 h-36 w-auto opacity-95" />
             <p className="angka relative text-[8.5rem] font-extrabold" aria-hidden="true">
               <AngkaNaik nilai={streak} />
@@ -164,7 +166,7 @@ export default function Beranda() {
             </h2>
 
             <div className="mt-5">
-              <div className="h-2.5 overflow-hidden rounded-full bg-white/10">
+              <div className="h-2.5 overflow-hidden rounded-full bg-white/20">
                 <div
                   className="h-full rounded-full bg-api transition-[width] duration-700"
                   style={{ width: `${Math.min(100, ((streak - dariSebelumnya) / (target - dariSebelumnya)) * 100)}%` }}

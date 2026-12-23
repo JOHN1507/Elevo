@@ -1,5 +1,6 @@
 "use client";
 
+import { Langit } from "@/components/Langit";
 import Link from "next/link";
 import { useAkun, useWajibMasuk } from "@/components/Akun";
 import { MaskotBicara, type Ekspresi } from "@/components/Maskot";
@@ -209,9 +210,9 @@ export default function Menu() {
     <Shell>
       <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
-          <p className="text-tinta-2">{sapaan(hariIni.getHours())},</p>
+          <p className="text-tinta-2" suppressHydrationWarning>{sapaan(hariIni.getHours())},</p>
           <h1 className="angka mt-1 truncate text-5xl font-extrabold lg:text-6xl">{nama}</h1>
-          <p className="mt-2 text-sm text-tinta-2">
+          <p className="mt-2 text-sm text-tinta-2" suppressHydrationWarning>
             {hariIni.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
             {peran === "pemantau" && a.rekan && `. Monitoring ${a.rekan.nama}`}
           </p>
@@ -243,7 +244,8 @@ export default function Menu() {
         </Link>
 
         {/* Streak dan minggu ini */}
-        <section aria-label="Streak" className="matras-garis relative overflow-hidden rounded-3xl p-6 text-kertas">
+        <section aria-label="Streak" className="matras-garis langit-kartu relative isolate overflow-hidden rounded-3xl p-6 text-kertas">
+          <Langit cakrawala={4.2} bukit={3.4} kecil />
           <Api className="pointer-events-none absolute top-5 right-5 h-16 w-auto" />
           <p className="angka text-7xl font-extrabold">{streak ?? "–"}</p>
           <p className="mt-1 text-kertas/70">day streak</p>

@@ -197,3 +197,18 @@ html.gelap .matras-garis {
 @media (prefers-reduced-motion: reduce) {
   .maskot-lari .lari-kaki-a, .maskot-lari .lari-kaki-b, .maskot-lari .lari-badan, .maskot-lari .lari-garis { animation: none; }
 }
+
+/* Latar pemandangan kartu streak (pagi, siang, sore, malam). */
+.langit-kartu { text-shadow: 0 1px 8px rgb(0 0 0 / 0.28); }
+@keyframes langit-kelip { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.25; } }
+@keyframes langit-geser { from { transform: translateX(0); } to { transform: translateX(14%); } }
+@keyframes langit-asap { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-6px); opacity: 0; } }
+@keyframes langit-denyut { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+.langit-kelip { animation: langit-kelip 3s ease-in-out infinite; }
+.langit-awan { animation: langit-geser 40s ease-in-out infinite alternate; }
+.langit-awan-2 { animation-duration: 55s; animation-direction: alternate-reverse; }
+.langit-asap { animation: langit-asap 3s ease-out infinite; transform-box: fill-box; }
+.langit-matahari { animation: langit-denyut 6s ease-in-out infinite; transform-origin: center; }
+@media (prefers-reduced-motion: reduce) {
+  .langit-kelip, .langit-awan, .langit-asap, .langit-matahari { animation: none; }
+}
