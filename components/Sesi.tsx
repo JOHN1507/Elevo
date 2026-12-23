@@ -7,7 +7,7 @@ import { getProgram } from "@/lib/program";
 import { bicara, buka, fanfare } from "@/lib/suara";
 import { hapusLiveDemo, laporLive, type Tahap } from "@/lib/live";
 import { MaskotBicara, WajahMood } from "@/components/Maskot";
-import { pesanSelesai, type Saran } from "@/lib/saran";
+import { pesanDeveloper, pesanSelesai, type Saran } from "@/lib/saran";
 import { HARI_JADWAL, formatDurasi, hitungStreak, sameDay, sesiTersimpan, simpanSesi, type Foto, type Mood, type Sesi as TSesi } from "@/lib/data";
 import * as repo from "@/lib/repo";
 import { pesanError } from "@/lib/supabase";
@@ -341,6 +341,24 @@ export function Sesi({ programId }: { programId?: string }) {
               ))}
             </ul>
           </section>
+
+          {/* Pesan dari developer, berganti tiap hari */}
+          <figure className="relative mt-4 overflow-hidden rounded-3xl bg-api-lembut p-5">
+            <svg viewBox="0 0 24 24" className="absolute top-4 right-4 h-8 w-8 text-api" fill="currentColor" aria-hidden="true">
+              <path d="M10 7H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v1.5A2.5 2.5 0 0 1 5.5 19H5v2h.5A4.5 4.5 0 0 0 10 16.5V9a2 2 0 0 0-2-2zm10 0h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v1.5a2.5 2.5 0 0 1-2.5 2.5H15v2h.5a4.5 4.5 0 0 0 4.5-4.5V9a2 2 0 0 0-2-2z" opacity="0.35" />
+            </svg>
+            <p className="font-bold">Pesan dari developer</p>
+            <blockquote className="mt-2 pr-8 text-lg leading-relaxed text-balance">
+              {akun.profil?.nama && <span className="block text-tinta-2">Untuk {akun.profil.nama},</span>}
+              {pesanDeveloper()}
+            </blockquote>
+            <figcaption className="mt-3 flex items-center gap-2 text-sm text-tinta-2">
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-tinta text-xs font-bold text-kertas" aria-hidden="true">
+                E
+              </span>
+              Developer Elevo
+            </figcaption>
+          </figure>
 
           <div className="mt-auto grid gap-3 pt-6">
             <Link href="/" className="rounded-2xl bg-tinta px-5 py-4 text-center text-lg font-bold text-kertas">

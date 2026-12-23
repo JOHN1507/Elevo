@@ -103,3 +103,22 @@ export function pesanSelesai({
   );
   return { kata, saran: [PROGRAM[program], ...(khusus ? [khusus] : []), ...umum].slice(0, 3) };
 }
+
+/** Pesan singkat dari developer di akhir layar Terkirim. Berganti tiap hari, sama sepanjang hari itu. */
+const PESAN_DEVELOPER = [
+  "Elevo aku bikin supaya latihan di rumah terasa ada yang menemani. Hari ini kamu membuktikan itu jalan. Makasih sudah datang lagi.",
+  "Tadi tidak ada yang melihat kamu berkeringat, kecuali kamu sendiri. Justru itu bagian paling susah, dan kamu tetap melakukannya.",
+  "Progres jarang terasa dari hari ke hari. Coba lihat grafikmu sebulan lagi: sesi hari ini salah satu titik yang membuat garisnya bergerak.",
+  "Kalau besok rasanya berat, ingat sesi hari ini. Kamu bisa menyelesaikannya, jadi besok juga bisa.",
+  "Setiap kali kabar \"sesi terkirim\" masuk, aku ikut senang. Serius. Terima kasih sudah konsisten.",
+  "Badan yang kuat dibangun dari hari-hari biasa seperti ini, bukan dari satu hari yang luar biasa. Kamu sedang membangunnya.",
+  "Istirahat juga bagian dari latihan. Kamu sudah kerja keras, sekarang giliran badanmu memulihkan diri. Sampai sesi berikutnya.",
+  "Tidak perlu sempurna, cukup datang lagi. Hari ini kamu datang, dan itu yang paling penting.",
+  "Aku sempat ragu ada yang mau pakai aplikasi kecil ini setiap hari. Kamu menjawab keraguan itu. Terus jalan, ya.",
+];
+
+export function pesanDeveloper(hari = new Date()) {
+  const awalTahun = new Date(hari.getFullYear(), 0, 0);
+  const urutan = Math.floor((hari.getTime() - awalTahun.getTime()) / 86_400_000);
+  return PESAN_DEVELOPER[urutan % PESAN_DEVELOPER.length];
+}
