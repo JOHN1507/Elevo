@@ -5,6 +5,7 @@ import { GIF } from "@/lib/gif";
 import type { Program } from "@/lib/program";
 import { formatDurasi } from "@/lib/data";
 import { Figur } from "./ui";
+import { Lintasan } from "./Lintasan";
 import { DETAK, type Live } from "@/lib/live";
 import { aturSuara, bicara, bip, buka, diam, kataSemangat, suaraNyala } from "@/lib/suara";
 
@@ -305,22 +306,13 @@ export function Player({
         </div>
       </header>
 
-      {/* Peta sesi: tiap gerakan satu ruas. */}
-      <ol className="mt-3 flex gap-[3px]" aria-label="Kemajuan sesi">
-        {program.gerakan.map((_, i) => {
-          const done = s.selesai.includes(i);
-          const now = i === idx;
-          const skip = s.dilewati.includes(i);
-          return (
-            <li
-              key={i}
-              className={`h-1.5 flex-1 rounded-full ${
-                done ? (istirahat ? "bg-kertas" : "bg-tinta") : now ? "bg-api" : skip ? "bg-bata" : istirahat ? "bg-kertas/20" : "bg-kertas"
-              }`}
-            />
-          );
-        })}
-      </ol>
+      {/* Lintasan lari: Nyala berlari sampai finish, checkpoint di akhir tiap set. */}
+      <Lintasan
+        className="mt-1"
+        program={program}
+        progres={(s.selesai.length + (istirahat || !s.total ? 0 : 1 - s.sisa / s.total)) / n}
+        gaya={!s.jalan ? "diam" : istirahat ? "jalan" : "lari"}
+      />
 
       {istirahat ? (
         <section className="flex flex-1 flex-col justify-center" aria-live="polite">
@@ -332,7 +324,7 @@ export function Player({
         </section>
       ) : (
         <section className="flex flex-1 flex-col">
-          <div className="tetap-terang relative mt-4 grid h-60 place-items-center overflow-hidden rounded-[28px] bg-kertas">
+          <div className="tetap-terang relative mt-1 grid h-44 place-items-center overflow-hidden rounded-[28px] bg-kertas">
             {gif ? (
               // GIF anatomi dari ExerciseDB; figur dipakai kalau belum ada.
               <img
@@ -359,7 +351,7 @@ export function Player({
           {gif && <p className="mt-1 text-xs text-tinta-2">GIF: ExerciseDB</p>}
 
           <div className="mt-auto pt-6" aria-live="off">
-            <p className="angka text-[8.5rem] font-extrabold" aria-label={`${detik} detik tersisa`}>
+            <p className="angka text-[7.5rem] leading-none font-extrabold" aria-label={`${detik} detik tersisa`}>
               {formatDurasi(detik)}
             </p>
             <div className="mt-3 h-3 overflow-hidden rounded-full bg-kertas">

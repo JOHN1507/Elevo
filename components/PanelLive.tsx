@@ -6,6 +6,7 @@ import { BATAS_SEPI, sisaSekarang, type LiveDiterima } from "@/lib/live";
 import { getProgram, type ProgramId } from "@/lib/program";
 import { formatDurasi } from "@/lib/data";
 import { Figur } from "./ui";
+import { Lintasan } from "./Lintasan";
 
 const TAHAP_LAIN: Record<string, { judul: string; isi: string }> = {
   "foto-bukti": { judul: "Latihan selesai", isi: "Sedang mengambil foto bukti depan, kiri, dan kanan." },
@@ -126,25 +127,9 @@ export function PanelLive({
             {!!l.dilewati && (
               <p className="mt-2 text-sm text-kertas/70">{l.dilewati} gerakan di-skip, wajib diulang di akhir.</p>
             )}
-            <ol className="mt-4 hidden gap-[3px] sm:flex" aria-label={`${l.ke} dari ${l.n} gerakan selesai`}>
-              {Array.from({ length: l.n ?? 0 }, (_, i) => (
-                <li
-                  key={i}
-                  className={`h-1.5 flex-1 rounded-full ${i < (l.ke ?? 0) ? "bg-api" : i === l.ke ? "bg-kertas" : "bg-kertas/15"}`}
-                />
-              ))}
-            </ol>
           </div>
 
           <div className="col-span-2 lg:col-span-1 lg:w-56">
-            <ol className="mb-3 flex gap-[3px] sm:hidden" aria-hidden="true">
-              {Array.from({ length: l.n ?? 0 }, (_, i) => (
-                <li
-                  key={i}
-                  className={`h-1.5 flex-1 rounded-full ${i < (l.ke ?? 0) ? "bg-api" : i === l.ke ? "bg-kertas" : "bg-kertas/15"}`}
-                />
-              ))}
-            </ol>
             <p className={`angka text-7xl font-extrabold lg:text-8xl ${istirahat ? "text-sah-lembut" : "text-api"}`} aria-label={`${sisa} detik tersisa`}>
               {formatDurasi(sisa)}
             </p>
@@ -153,6 +138,19 @@ export function PanelLive({
             </div>
           </div>
         </div>
+      )}
+
+      {l && l.tahap !== "keluar" && (
+        <Lintasan
+          className="mt-2"
+          program={p}
+          progres={
+            latihan
+              ? ((l.ke ?? 0) + (istirahat || !l.total ? 0 : 1 - sisa / l.total)) / (l.n || p.gerakan.length)
+              : 1
+          }
+          gaya={!latihan || sepi || dijeda ? "diam" : istirahat ? "jalan" : "lari"}
+        />
       )}
     </section>
   );

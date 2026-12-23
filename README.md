@@ -18,6 +18,7 @@ Web app (PWA) untuk latihan bodyweight di rumah, dengan bukti latihan. Satu oran
   5. Foto bukti depan, kiri, kanan dengan garis panduan posisi dan timer 5 detik
   6. Mood sesudah latihan dan catatan singkat
   7. Daftar syarat sesi sah. Server memeriksa ulang semua syarat sebelum menerima sesi.
+  Selama latihan: lintasan lari, maskot Nyala berlari dari Start ke Finish sesuai kemajuan, dengan checkpoint di akhir tiap set (Program B: tiga checkpoint sama rata). Lintasan yang sama tampil di panel Live pemantau.
   Setelah terkirim: kata penyemangat dari maskot (dibacakan instruktur) dan 3 saran pemulihan yang disesuaikan dengan program, mood, jam latihan, dan berat perkiraan.
 - **Menu**: sapaan, satu kartu aksi utama (mulai atau lanjutkan latihan, atau sesi yang perlu dicek), streak dengan titik minggu ini, perubahan berat 30 hari, menit latihan bulan ini, dan pintasan berwarna ke setiap fitur.
 - **Kotak saran**: pengguna mengirim ide fitur, laporan masalah, atau saran lain, lalu melihat statusnya (Terkirim, Sudah dibaca, Sedang dikerjakan, Selesai). Saran dibaca di Supabase, Table Editor > `saran`, dan statusnya diubah di kolom `status`.

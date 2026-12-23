@@ -164,3 +164,32 @@ html.gelap .matras-garis {
 @media (prefers-reduced-motion: reduce) {
   .maskot-napas, .maskot-kedip, .maskot-lambai, .maskot-lompat { animation: none; }
 }
+
+/* Nyala berlari di lintasan kemajuan. */
+@keyframes lari-ayun {
+  from { transform: rotate(34deg); }
+  to { transform: rotate(-34deg); }
+}
+@keyframes lari-lompat {
+  from { transform: translateY(0); }
+  to { transform: translateY(-5px); }
+}
+@keyframes lari-kedip {
+  0%, 100% { opacity: 0.1; }
+  50% { opacity: 0.45; }
+}
+.maskot-lari .lari-kaki-a,
+.maskot-lari .lari-kaki-b { transform-box: fill-box; transform-origin: 50% 0%; }
+.maskot-lari .lari-kaki-a { animation: lari-ayun 0.28s ease-in-out infinite alternate; }
+.maskot-lari .lari-kaki-b { animation: lari-ayun 0.28s ease-in-out infinite alternate-reverse; }
+.maskot-lari .lari-badan { animation: lari-lompat 0.14s ease-in-out infinite alternate; }
+.maskot-lari .lari-garis { animation: lari-kedip 0.3s linear infinite; }
+.maskot-jalan .lari-kaki-a,
+.maskot-jalan .lari-kaki-b { animation-duration: 0.8s; }
+.maskot-jalan .lari-badan { animation-duration: 0.4s; }
+.maskot-diam .lari-kaki-a,
+.maskot-diam .lari-kaki-b,
+.maskot-diam .lari-badan { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .maskot-lari .lari-kaki-a, .maskot-lari .lari-kaki-b, .maskot-lari .lari-badan, .maskot-lari .lari-garis { animation: none; }
+}

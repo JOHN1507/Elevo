@@ -262,3 +262,64 @@ export function WajahMood({ mood, className = "h-8 w-8", label }: { mood?: strin
     </svg>
   );
 }
+
+/**
+ * Nyala berlari, untuk lintasan kemajuan latihan.
+ * gaya: "lari" saat bergerak, "jalan" saat istirahat, "diam" saat dijeda.
+ */
+export function MaskotLari({ gaya = "lari", className = "h-12 w-auto" }: { gaya?: "lari" | "jalan" | "diam"; className?: string }) {
+  const id = useId().replace(/:/g, "");
+  const kaki = { fill: "none", stroke: API_TUA, strokeWidth: 9, strokeLinecap: "round" as const };
+  return (
+    <svg viewBox="-24 -4 176 160" className={`maskot-lari maskot-${gaya} ${className}`} aria-hidden="true" overflow="visible">
+      {gaya === "lari" && (
+        <g className="lari-garis" stroke={TINTA} strokeWidth="5" strokeLinecap="round" opacity="0.35">
+          <path d="M-20 70h22M-14 88h18M-20 106h14" />
+        </g>
+      )}
+      <ellipse cx="64" cy="150" rx="30" ry="4" fill={TINTA} opacity="0.12" />
+      <g className="lari-kaki-a">
+        <path d="M56 116v22" {...kaki} />
+        <ellipse cx="60" cy="140" rx="10" ry="5.5" fill={API_TUA} />
+      </g>
+      <g className="lari-kaki-b">
+        <path d="M74 116v22" {...kaki} />
+        <ellipse cx="78" cy="140" rx="10" ry="5.5" fill={API_TUA} />
+      </g>
+      <g className="lari-badan">
+        {/* Lengan berayun berlawanan dengan kaki */}
+        <g className="lari-kaki-b">
+          <path d="M28 96v20" {...kaki} strokeWidth={7} />
+        </g>
+        <g transform="rotate(8 64 90)">
+          <path d={TUBUH} fill={API} />
+          <clipPath id={`lari-${id}`}>
+            <path d={TUBUH} />
+          </clipPath>
+          <g clipPath={`url(#lari-${id})`}>
+            <ellipse cx="64" cy="112" rx="28" ry="22" fill={PERUT} />
+            <rect x="0" y="62" width="128" height="10" fill={BANDANA} />
+          </g>
+          <path className="lari-pita" d="M24 66l-14-5 3 8-9 3 18 2z" fill={BANDANA} />
+          {/* Mata fokus ke depan, alis tegas */}
+          <circle cx="56" cy="88" r="5.5" fill={TINTA} />
+          <circle cx="82" cy="88" r="5.5" fill={TINTA} />
+          <circle cx="58" cy="86" r="1.8" fill="#fff" />
+          <circle cx="84" cy="86" r="1.8" fill="#fff" />
+          <path d="M48 77l12 3M90 77l-12 3" stroke={TINTA} strokeWidth="3" strokeLinecap="round" />
+          <ellipse cx="46" cy="99" rx="5.5" ry="3.2" fill={PIPI} opacity="0.55" />
+          <ellipse cx="92" cy="99" rx="5.5" ry="3.2" fill={PIPI} opacity="0.55" />
+          {gaya === "jalan" ? (
+            <ellipse cx="70" cy="104" rx="4" ry="3.5" fill={TINTA} />
+          ) : (
+            <path d="M61 100q8 9 17 0" fill="none" stroke={TINTA} strokeWidth="3.5" strokeLinecap="round" />
+          )}
+          {gaya === "jalan" && <path d="M104 64q4 6 0 9q-4-3 0-9z" fill="#7cc7f2" />}
+        </g>
+        <g className="lari-kaki-a">
+          <path d="M100 96v20" {...kaki} strokeWidth={7} />
+        </g>
+      </g>
+    </svg>
+  );
+}
