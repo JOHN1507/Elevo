@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import * as webpush from "web-push";
+import { artiMood } from "@/lib/data";
 
 // Notifikasi antar pasangan (docs/03 Reminder.md):
 // teman mulai -> pemantau, teman kirim -> pemantau, pemantau cek -> teman.
@@ -36,8 +37,8 @@ export async function POST(req: Request) {
     tujuan = pas?.pemantau_id ?? null;
     pesan =
       jenis === "mulai"
-        ? { judul: `${teman?.nama} baru mulai WO`, isi: `Mood awal ${sesi.mood_awal}`, url: "/pemantau" }
-        : { judul: `${teman?.nama} selesai WO`, isi: `Cek fotonya. Mood ${sesi.mood_awal} jadi ${sesi.mood_akhir}`, url: "/pemantau" };
+        ? { judul: `${teman?.nama} baru mulai WO`, isi: `Mood awal: ${artiMood(sesi.mood_awal)}`, url: "/pemantau" }
+        : { judul: `${teman?.nama} selesai WO`, isi: `Cek fotonya. Mood: ${artiMood(sesi.mood_awal)} jadi ${artiMood(sesi.mood_akhir)}`, url: "/pemantau" };
   } else {
     if (u.user.id !== pas?.pemantau_id) return Response.json({ ok: false }, { status: 403 });
     tujuan = sesi.teman_id;

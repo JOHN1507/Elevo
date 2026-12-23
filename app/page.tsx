@@ -24,8 +24,9 @@ import {
   sesiTersimpan,
   simpanSesi,
   type Sesi,
+  artiMood,
 } from "@/lib/data";
-import { MaskotBicara } from "@/components/Maskot";
+import { MaskotBicara, WajahMood } from "@/components/Maskot";
 import { ID_PROGRAM, PROGRAMS, type ProgramId } from "@/lib/program";
 
 export default function Beranda() {
@@ -376,11 +377,11 @@ export default function Beranda() {
           <ul className="grid grid-cols-5 gap-2">
             {selesai.slice(0, 5).map((s) => (
               <li key={s.id} className="rounded-2xl bg-matras py-3 text-center">
-                <span className="block text-xl opacity-60">{s.moodAwal}</span>
+                <WajahMood mood={s.moodAwal} className="mx-auto block h-7 w-7 opacity-70" />
                 <svg viewBox="0 0 12 12" className="mx-auto my-0.5 h-3 w-3 text-anatomi" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                   <path d="M6 1v9M2.5 6.5 6 10l3.5-3.5" />
                 </svg>
-                <span className="block text-2xl">{s.moodAkhir}</span>
+                <WajahMood mood={s.moodAkhir} className="mx-auto block h-9 w-9" />
                 <span className="mt-1 block text-xs text-tinta-2">
                   {new Date(s.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
                 </span>
@@ -496,9 +497,9 @@ function DetailHari({ d, sesi, jadwal, hariIni }: { d: Date; sesi: Sesi[]; jadwa
                 {s.berat !== null && `, ${s.berat.toFixed(1)} kg`}
                 <span className="block">{STATUS_HARI[s.status]}</span>
               </span>
-              <span className="shrink-0 text-2xl" aria-label={`Mood ${s.moodAwal} jadi ${s.moodAkhir}`}>
-                {s.moodAwal}
-                {s.status !== "berjalan" && s.status !== "tidak_sah" && s.moodAkhir}
+              <span className="flex shrink-0 gap-0.5" aria-label={`Mood ${artiMood(s.moodAwal)} jadi ${artiMood(s.moodAkhir)}`}>
+                <WajahMood mood={s.moodAwal} className="h-7 w-7" />
+                {s.status !== "berjalan" && s.status !== "tidak_sah" && <WajahMood mood={s.moodAkhir} className="h-7 w-7" />}
               </span>
             </li>
           ))}

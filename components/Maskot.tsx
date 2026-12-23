@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { ARTI_MOOD, MOODS, type Mood } from "@/lib/data";
 
 /**
  * Nyala, maskot Elevo: api kecil berbandana olahraga.
@@ -194,5 +195,70 @@ export function MaskotBicara({
       </button>
       {arah === "kiri" && gelembung}
     </div>
+  );
+}
+
+/**
+ * Wajah mood: api kecil yang makin menyala seiring mood membaik.
+ * Nilai yang disimpan tetap emoji di MOODS; ini hanya tampilannya.
+ */
+const API_MOOD = ["#a9b7c2", "#f3cf86", "#f5bb45", "#f2a20c", "#f28a0c"];
+const WAJAH_MOOD = [
+  // 0 capek banget: mata terpejam turun, mulut bergelombang
+  <g key="0">
+    <path d="M17 26q3 2.5 6 0M29 26q3 2.5 6 0" />
+    <path d="M19 36q2.3-2 4.4 0t4.4 0 4.4 0" />
+  </g>,
+  // 1 kurang semangat: mata titik, mulut turun
+  <g key="1">
+    <circle cx="20" cy="26" r="2" fill="currentColor" stroke="none" />
+    <circle cx="32" cy="26" r="2" fill="currentColor" stroke="none" />
+    <path d="M21 36q5-4 10 0" />
+  </g>,
+  // 2 biasa saja: mata titik, mulut datar
+  <g key="2">
+    <circle cx="20" cy="26" r="2" fill="currentColor" stroke="none" />
+    <circle cx="32" cy="26" r="2" fill="currentColor" stroke="none" />
+    <path d="M21 34.5h10" />
+  </g>,
+  // 3 lumayan: senyum
+  <g key="3">
+    <circle cx="20" cy="26" r="2" fill="currentColor" stroke="none" />
+    <circle cx="32" cy="26" r="2" fill="currentColor" stroke="none" />
+    <path d="M20 32q6 6 12 0" />
+  </g>,
+  // 4 mantap: mata ^^ dan mulut terbuka lebar
+  <g key="4">
+    <path d="M16.5 27q3.5-4 7 0M28.5 27q3.5-4 7 0" />
+    <path d="M19 31.5h14q0 8-7 8t-7-8z" fill="currentColor" />
+  </g>,
+];
+
+export function WajahMood({ mood, className = "h-8 w-8", label }: { mood?: string | null; className?: string; label?: boolean }) {
+  const i = MOODS.indexOf(mood as Mood);
+  if (i < 0) return null;
+  return (
+    <svg
+      viewBox="0 0 52 52"
+      className={`inline-block shrink-0 align-middle ${className}`}
+      role={label ? "img" : undefined}
+      aria-label={label ? ARTI_MOOD[i] : undefined}
+      aria-hidden={label ? undefined : true}
+    >
+      {/* Lidah api: makin tinggi seiring mood */}
+      <path
+        d={
+          i === 0
+            ? "M26 12c5 3 16 8 16 18a16 16 0 0 1-32 0c0-8 6-12 9-15 1 4 3 5 5 5-1-4 0-6 2-8z"
+            : `M26 ${8 - i * 1.6}c3 9 16 14 16 26a16 16 0 0 1-32 0c0-8 5-12 7-17 1.6 5.5 4 7 6.4 7-2.4-7 0-12 2.6-16z`
+        }
+        fill={API_MOOD[i]}
+      />
+      <ellipse cx="26" cy="40" rx="11" ry="7" fill="#fff" opacity="0.28" />
+      <g fill="none" stroke="#172a3a" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" color="#172a3a">
+        {WAJAH_MOOD[i]}
+      </g>
+      {i === 4 && <path d="M6 14l3 3M46 14l-3 3" stroke="#f2a20c" strokeWidth="2.4" strokeLinecap="round" />}
+    </svg>
   );
 }

@@ -4,6 +4,9 @@ import type { ProgramId } from "./program";
 
 export const MOODS = ["😩", "😕", "😐", "🙂", "😎"] as const;
 export type Mood = (typeof MOODS)[number];
+/** Arti tiap mood, urut sama dengan MOODS. Emoji tetap jadi nilai yang disimpan di database. */
+export const ARTI_MOOD = ["Capek banget", "Kurang semangat", "Biasa saja", "Lumayan", "Mantap"] as const;
+export const artiMood = (m?: string | null) => (m ? (ARTI_MOOD[MOODS.indexOf(m as Mood)] ?? m) : "");
 
 export type Foto = { awal?: string; depan?: string; kiri?: string; kanan?: string };
 

@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { STATUS, jam, tgl } from "./DaftarRiwayat";
 import { Figur, Pil } from "./ui";
-import { formatDurasi, type Sesi } from "@/lib/data";
+import { artiMood, formatDurasi, type Sesi } from "@/lib/data";
+import { WajahMood } from "@/components/Maskot";
 import { PROGRAMS, type ProgramId } from "@/lib/program";
 
 /* ---------- Langkah sesi hari ini ---------- */
@@ -134,8 +135,16 @@ export function TabelSesi({ list }: { list: Sesi[] }) {
                 </td>
                 <td className="hidden py-3 pr-3 tabular-nums sm:table-cell">{jalan ? "–" : formatDurasi(s.durasi)}</td>
                 <td className="hidden py-3 pr-3 tabular-nums sm:table-cell">{s.berat !== null ? `${s.berat.toFixed(1)} kg` : "–"}</td>
-                <td className="hidden py-3 pr-3 text-base md:table-cell" aria-label={`Mood ${s.moodAwal} jadi ${s.moodAkhir}`}>
-                  {s.moodAwal} {jalan ? "" : `→ ${s.moodAkhir}`}
+                <td className="hidden py-3 pr-3 text-base md:table-cell" aria-label={`Mood ${artiMood(s.moodAwal)} jadi ${artiMood(s.moodAkhir)}`}>
+                  <span className="flex items-center gap-1">
+                    <WajahMood mood={s.moodAwal} className="h-7 w-7" />
+                    {!jalan && (
+                      <>
+                        <span className="text-tinta-2" aria-hidden="true">→</span>
+                        <WajahMood mood={s.moodAkhir} className="h-7 w-7" />
+                      </>
+                    )}
+                  </span>
                 </td>
                 <td className="py-3">
                   <Pil warna={WARNA_STATUS[s.status]}>{STATUS[s.status].teks}</Pil>

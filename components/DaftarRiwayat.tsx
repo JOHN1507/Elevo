@@ -1,4 +1,5 @@
-import type { Sesi } from "@/lib/data";
+import { WajahMood } from "@/components/Maskot";
+import { artiMood, type Sesi } from "@/lib/data";
 
 export const STATUS: Record<Sesi["status"], { teks: string; gaya: string }> = {
   menunggu: { teks: "Perlu dicek", gaya: "bg-api-lembut text-api-teks" },
@@ -33,9 +34,9 @@ export function DaftarRiwayat({ list }: { list: Sesi[] }) {
             {s.status !== "berjalan" && s.status !== "tidak_sah" && `, ${Math.round(s.durasi / 60)} menit`}
             {s.berat !== null && `, ${s.berat.toFixed(1)} kg`}
           </p>
-          <p className="text-lg" aria-label={`Mood ${s.moodAwal} jadi ${s.moodAkhir}`}>
-            {s.moodAwal}
-            {s.status === "tidak_sah" || s.status === "berjalan" ? "" : s.moodAkhir}
+          <p className="flex gap-0.5" aria-label={`Mood ${artiMood(s.moodAwal)} jadi ${artiMood(s.moodAkhir)}`}>
+            <WajahMood mood={s.moodAwal} className="h-7 w-7" />
+            {s.status === "tidak_sah" || s.status === "berjalan" ? null : <WajahMood mood={s.moodAkhir} className="h-7 w-7" />}
           </p>
           <span className={`rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap ${STATUS[s.status].gaya}`}>
             {STATUS[s.status].teks}

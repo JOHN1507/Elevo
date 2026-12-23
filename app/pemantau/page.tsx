@@ -1,4 +1,5 @@
 "use client";
+import { WajahMood } from "@/components/Maskot";
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -17,6 +18,7 @@ import {
   semuaSesi,
   ubahStatus,
   type Sesi,
+  artiMood,
 } from "@/lib/data";
 import * as repo from "@/lib/repo";
 import { jam, tgl } from "@/components/DaftarRiwayat";
@@ -304,10 +306,10 @@ function KartuCek({ s, onUbah }: { s: Sesi; onUbah: (id: string, st: "disetujui"
             Mulai {jam(s.tanggal)}, Program {s.program}
           </p>
         </div>
-        <p className="text-3xl" aria-label={`Mood ${s.moodAwal} jadi ${s.moodAkhir}`}>
-          {s.moodAwal}
-          <span className="mx-1 text-base text-tinta-2">ke</span>
-          {s.moodAkhir}
+        <p className="flex shrink-0 items-center gap-1" aria-label={`Mood ${artiMood(s.moodAwal)} jadi ${artiMood(s.moodAkhir)}`}>
+          <WajahMood mood={s.moodAwal} className="h-9 w-9" />
+          <span className="text-sm text-tinta-2">ke</span>
+          <WajahMood mood={s.moodAkhir} className="h-9 w-9" />
         </p>
       </div>
 

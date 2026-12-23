@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getProgram } from "@/lib/program";
-import { Maskot } from "@/components/Maskot";
+import { Maskot, WajahMood } from "@/components/Maskot";
 import { formatDurasi, sameDay, sesiTersimpan, simpanSesi, type Foto, type Mood, type Sesi as TSesi } from "@/lib/data";
 import * as repo from "@/lib/repo";
 import { pesanError } from "@/lib/supabase";
@@ -224,7 +224,11 @@ export function Sesi({ programId }: { programId?: string }) {
             Sesimu sudah masuk ke dashboard pemantau. Kalau pemantau minta ulang, sesi ini tidak dihitung di streak.
           </p>
           <p className="mt-6 text-2xl">
-            {moodAwal} <span className="text-tinta-2">jadi</span> {moodAkhir}
+            <span className="flex items-center gap-3">
+              <WajahMood mood={moodAwal} className="h-12 w-12" label />
+              <span className="text-lg text-tinta-2">jadi</span>
+              <WajahMood mood={moodAkhir} className="h-12 w-12" label />
+            </span>
           </p>
           <div className="mt-10 grid gap-3">
             <Link href="/" className="rounded-2xl bg-tinta px-5 py-4 text-center text-lg font-bold text-kertas">

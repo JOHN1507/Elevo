@@ -1,8 +1,9 @@
 "use client";
 
+import { WajahMood } from "./Maskot";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MOODS, type Mood } from "@/lib/data";
+import { ARTI_MOOD as arti, MOODS, type Mood } from "@/lib/data";
 import { sb } from "@/lib/supabase";
 import { useTema, type Tema } from "@/lib/tema";
 import { useAkun } from "./Akun";
@@ -383,7 +384,6 @@ export function MoodPicker({
   onChange: (m: Mood) => void;
   label: string;
 }) {
-  const arti = ["Capek banget", "Kurang semangat", "Biasa saja", "Lumayan", "Mantap"];
   return (
     <fieldset>
       <legend className="sr-only">{label}</legend>
@@ -397,11 +397,11 @@ export function MoodPicker({
               onClick={() => onChange(m)}
               aria-pressed={dipilih}
               aria-label={arti[i]}
-              className={`aspect-square rounded-2xl text-3xl transition-transform ${
-                dipilih ? "scale-110 bg-tinta shadow-[0_6px_0_var(--color-api)]" : "bg-kertas hover:scale-105"
+              className={`grid aspect-square place-items-center rounded-2xl transition-transform ${
+                dipilih ? "tetap-terang scale-110 bg-api-lembut ring-2 ring-tinta" : "bg-kertas hover:scale-105"
               }`}
             >
-              {m}
+              <WajahMood mood={m} className={`h-[70%] w-[70%] transition-transform ${dipilih ? "maskot-lompat" : ""}`} />
             </button>
           );
         })}
