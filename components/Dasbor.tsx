@@ -9,7 +9,7 @@ import { PROGRAMS, type ProgramId } from "@/lib/program";
 
 /* ---------- Langkah sesi hari ini ---------- */
 
-const LANGKAH = ["Mood awal", "Foto awal", "Latihan", "Foto bukti", "Terkirim", "Dicek pemantau"];
+const LANGKAH = ["Mood", "First photo", "Workout", "Proof photos", "Sent", "Reviewed"];
 
 /**
  * Posisi sesi hari ini dalam alurnya. `sesi` adalah sesi hari ini (kalau ada).
@@ -26,12 +26,12 @@ export function LangkahSesi({ sesi, terjadwal }: { sesi?: Sesi; terjadwal: boole
   const kini = posisi(sesi);
   const diulang = sesi?.status === "diulang" || sesi?.status === "tidak_sah";
   const keterangan = (i: number) => {
-    if (!sesi) return i === 0 ? (terjadwal ? "Hari ini" : "Rest day") : "";
+    if (!sesi) return i === 0 ? (terjadwal ? "Today" : "Rest day") : "";
     if (i === 1) return `Jam ${jam(sesi.tanggal)}`;
     if (i === 2 && kini > 2) return formatDurasi(sesi.durasi);
-    if (i === 4 && kini > 4) return "Sudah masuk";
-    if (i === 5) return diulang ? STATUS[sesi.status].teks : kini === 5 ? "Menunggu" : kini > 5 ? "Disetujui" : "";
-    if (i === kini) return "Sedang jalan";
+    if (i === 4 && kini > 4) return "Received";
+    if (i === 5) return diulang ? STATUS[sesi.status].teks : kini === 5 ? "Waiting" : kini > 5 ? "Approved" : "";
+    if (i === kini) return "In progress";
     return "";
   };
   return (
@@ -315,7 +315,7 @@ export function GrafikMenit({ data }: { data: { mulai: Date; menit: number }[] }
       <div className="mt-2 flex gap-2">
         {data.map((d) => (
           <span key={d.mulai.toISOString()} className="flex-1 text-center text-[10px] text-tinta-2">
-            {d.mulai.toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
+            {d.mulai.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
           </span>
         ))}
       </div>
@@ -356,8 +356,8 @@ export function GrafikBerat({ data }: { data: { minggu: Date; rata: number }[] }
   return (
     <figure>
       <figcaption className="text-sm text-tinta-2">
-        {turun <= 0 ? "Turun" : "Naik"} <strong className="text-tinta">{Math.abs(turun).toFixed(1)} kg</strong> dalam{" "}
-        {data.length} minggu
+        {turun <= 0 ? "Down" : "Up"} <strong className="text-tinta">{Math.abs(turun).toFixed(1)} kg</strong> in{" "}
+        {data.length} weeks
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full overflow-visible" role="img" aria-label="Grafik rata-rata berat mingguan">
         <path d={`${garis} L${x(data.length - 1)},${H - pad.b} L${x(0)},${H - pad.b} Z`} fill="var(--color-api)" opacity="0.15" />
@@ -369,7 +369,7 @@ export function GrafikBerat({ data }: { data: { minggu: Date; rata: number }[] }
               {d.rata.toFixed(1)}
             </text>
             <text x={x(i)} y={H - 6} textAnchor="middle" fontSize="10" fill="var(--color-tinta-2)">
-              {d.minggu.toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
+              {d.minggu.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
             </text>
           </g>
         ))}
@@ -436,7 +436,7 @@ function GrafikBeratAwal({ data }: { data: { minggu: Date; rata: number }[] }) {
               <circle cx={x(i)} cy={yTengah} r="3" fill="var(--color-garis)" />
             )}
             <text x={x(i)} y={H - 6} textAnchor="middle" fontSize="10" fill="var(--color-tinta-2)">
-              {m.toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
+              {m.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
             </text>
           </g>
         ))}

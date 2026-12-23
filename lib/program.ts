@@ -135,7 +135,7 @@ const setA = [
 export const PROGRAM_A: Program = {
   id: "A",
   judul: "Full Body",
-  ringkas: "3 set, 7 gerakan per set",
+  ringkas: "3 sets, 7 moves each",
   menit: 13,
   sumber: "https://youtu.be/2MoGxae-zyo",
   gerakan: setA.flatMap((set, si) =>
@@ -158,7 +158,7 @@ const listB: [string, number][] = [
 export const PROGRAM_B: Program = {
   id: "B",
   judul: "Fat Burn",
-  ringkas: "24 gerakan, tanpa set",
+  ringkas: "24 moves, no sets",
   menit: 15,
   sumber: "https://youtu.be/CD6BCdFHogg",
   gerakan: listB.map(([nama, d], i) => {
@@ -176,8 +176,8 @@ const setC = [
 
 export const PROGRAM_C: Program = {
   id: "C",
-  judul: "Kaki dan Bokong",
-  ringkas: "3 set, 8 gerakan per set",
+  judul: "Legs & Glutes",
+  ringkas: "3 sets, 8 moves each",
   menit: 15,
   sumber: "",
   gerakan: setC.flatMap((set, si) =>
@@ -193,8 +193,8 @@ const setD = [
 
 export const PROGRAM_D: Program = {
   id: "D",
-  judul: "Lengan",
-  ringkas: "3 set, 6 gerakan per set",
+  judul: "Arms",
+  ringkas: "3 sets, 6 moves each",
   menit: 12,
   sumber: "",
   gerakan: setD.flatMap((set, si) =>

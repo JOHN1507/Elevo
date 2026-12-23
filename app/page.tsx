@@ -119,9 +119,9 @@ export default function Beranda() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm text-tinta-2">
-            {hariIni.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}
+            {hariIni.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
           </p>
-          <h1 className="angka mt-1 text-5xl font-extrabold">{akun.profil ? `Hai, ${akun.profil.nama}` : "Latihanku"}</h1>
+          <h1 className="angka mt-1 text-5xl font-extrabold">{akun.profil ? `Hi, ${akun.profil.nama}` : "My workout"}</h1>
         </div>
         <MaskotBicara
           className="order-last w-full sm:order-none sm:ml-auto sm:w-auto sm:max-w-sm"
@@ -145,7 +145,7 @@ export default function Beranda() {
           href="/riwayat"
           className="hidden rounded-full bg-tinta px-5 py-2.5 font-bold text-kertas transition-transform active:scale-95 sm:inline-block"
         >
-          Riwayat lengkap
+          Full history
         </Link>
       </header>
 
@@ -160,7 +160,7 @@ export default function Beranda() {
               <AngkaNaik nilai={streak} />
             </p>
             <h2 id="judul-streak" className="relative mt-2 text-lg font-bold">
-              <span className="sr-only">{streak} </span>hari jadwal beruntun
+              <span className="sr-only">{streak} </span>day streak
             </h2>
 
             <div className="mt-5">
@@ -173,7 +173,7 @@ export default function Beranda() {
               <div className="mt-1.5 flex justify-between text-sm text-kertas/60">
                 <span>{dariSebelumnya}</span>
                 <span>
-                  {target - streak} lagi menuju {target}
+                  {target - streak} more to {target}
                 </span>
               </div>
             </div>
@@ -194,7 +194,7 @@ export default function Beranda() {
                       onClick={() => setHariDipilih(dipilih ? null : d)}
                       aria-expanded={dipilih}
                       aria-controls="detail-hari"
-                      aria-label={`${d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}, ${keadaan}`}
+                      aria-label={`${d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}, ${keadaan}`}
                       className={`mt-1 grid aspect-square w-full place-items-center rounded-xl text-sm font-bold transition-transform active:scale-90 ${
                         dipilih ? "-translate-y-1 shadow-[0_4px_0_rgb(255_255_255/0.35)]" : ""
                       } ${
@@ -229,7 +229,7 @@ export default function Beranda() {
                   />
                 ))}
               </span>
-              {kartuSisa} kartu bolong tersisa bulan ini
+              {kartuSisa} skip {kartuSisa === 1 ? "pass" : "passes"} left this month
             </p>
           </section>
 
@@ -240,25 +240,25 @@ export default function Beranda() {
         >
           <h2 id="judul-hari-ini" className="angka text-4xl font-extrabold">
             {berjalan
-              ? "Sesi belum selesai"
+              ? "Unfinished session"
               : sudahHariIni
-                ? "Hari ini beres"
+                ? "Done for today"
                 : jadwalHariIni
-                  ? `Jadwal hari ini, ${jam}`
-                  : "Hari ini rest day"}
+                  ? `Today, ${jam}`
+                  : "Rest day"}
           </h2>
           <p className="mt-1 text-tinta-2">
             {berjalan
-              ? "Lanjutkan sebelum 23.59. Lewat dari itu, sesi tidak sah."
+              ? "Finish before 23.59, or the session won't count."
               : sudahHariIni
               ? sudahHariIni.status === "disetujui"
-                ? "Sesimu sudah disetujui pemantau."
-                : "Sesimu sedang dicek pemantau."
+                ? "Your monitor approved your session."
+                : "Your monitor is reviewing your session."
               : diulangHariIni
-                ? "Pemantau minta ulang sesimu. Kamu bisa latihan lagi hari ini."
+                ? "Your monitor asked for a redo. You can train again today."
               : jadwalHariIni
-                ? "Pilih program, lalu mulai. Timer jalan setelah foto awal."
-                : "Rest day tidak memutus streak. Mau latihan tetap boleh."}
+                ? "Pick a program and start. The timer runs after your first photo."
+                : "Rest days keep your streak. Training is still welcome."}
           </p>
 
           {!akun.demo && !akun.rekan && (
@@ -272,7 +272,7 @@ export default function Beranda() {
               href="/latihan"
               className="mt-5 block rounded-2xl bg-api px-5 py-5 text-center text-xl font-bold text-tinta shadow-[0_5px_0_var(--color-api-gelap)] transition active:translate-y-1 active:shadow-none"
             >
-              Lanjutkan sesi
+              Resume workout
             </Link>
           ) : null}
           {berjalan && (
@@ -282,7 +282,7 @@ export default function Beranda() {
               onClick={() => batalkan(berjalan.id)}
               className="mt-3 w-full rounded-2xl py-3 font-bold text-bata disabled:opacity-50"
             >
-              {membatalkan ? "Membatalkan…" : "Batalkan sesi ini"}
+              {membatalkan ? "Cancelling…" : "Cancel this session"}
             </button>
           )}
           {berjalan ? null : !sudahHariIni || akun.demo ? (
@@ -341,7 +341,7 @@ export default function Beranda() {
             aria-controls="daftar-gerakan"
             className="mt-3 flex w-full items-center justify-between rounded-2xl px-4 py-3 font-bold text-tinta-2 hover:bg-matras"
           >
-            {lihatGerakan ? "Tutup daftar gerakan" : `Lihat gerakan Program ${pilih}`}
+            {lihatGerakan ? "Hide moves" : `See Program ${pilih} moves`}
             <svg
               viewBox="0 0 24 24"
               className={`h-5 w-5 transition-transform duration-300 ${lihatGerakan ? "rotate-180" : ""}`}
@@ -365,14 +365,14 @@ export default function Beranda() {
             href={`/latihan?program=${pilih}`}
             className="mt-5 block rounded-2xl bg-api px-5 py-5 text-center text-xl font-bold text-tinta shadow-[0_5px_0_var(--color-api-gelap)] transition active:translate-y-1 active:shadow-none"
           >
-            Mulai Program {pilih}
+            Start Program {pilih}
           </Link>
           </>
           ) : null}
         </section>
 
         {/* Mood */}
-        <Kartu judul="Mood sebelum dan sesudah" id="judul-mood" aksi={<Pil warna="abu">5 sesi terakhir</Pil>} className="lg:col-span-5 lg:col-start-1 lg:row-start-2">
+        <Kartu judul="Mood before and after" id="judul-mood" aksi={<Pil warna="abu">Last 5</Pil>} className="lg:col-span-5 lg:col-start-1 lg:row-start-2">
           {selesai.length === 0 && <p className="text-tinta-2">Mood tercatat setelah sesi pertamamu terkirim.</p>}
           <ul className="grid grid-cols-5 gap-2">
             {selesai.slice(0, 5).map((s) => (
@@ -383,7 +383,7 @@ export default function Beranda() {
                 </svg>
                 <WajahMood mood={s.moodAkhir} className="mx-auto block h-9 w-9" />
                 <span className="mt-1 block text-xs text-tinta-2">
-                  {new Date(s.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
+                  {new Date(s.tanggal).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
                 </span>
               </li>
             ))}
@@ -392,11 +392,11 @@ export default function Beranda() {
 
         {/* Alur sesi hari ini */}
         <Kartu
-          judul="Alur sesi hari ini"
+          judul="Today's session"
           id="judul-alur"
           aksi={
             <Pil warna={hariIniSemua.length ? "api" : "abu"}>
-              {hariIniSemua.length ? `Program ${hariIniSemua[0].program}` : "Belum mulai"}
+              {hariIniSemua.length ? `Program ${hariIniSemua[0].program}` : "Not started"}
             </Pil>
           }
           className="lg:col-span-12"
@@ -406,7 +406,7 @@ export default function Beranda() {
 
         {/* Riwayat */}
         <Kartu
-          judul="Riwayat sesi"
+          judul="Session history"
           id="judul-riwayat"
           aksi={
             <Link href="/riwayat" className="text-sm font-bold text-tinta-2 hover:text-tinta">
@@ -419,7 +419,7 @@ export default function Beranda() {
         </Kartu>
 
         {/* Sebelum dan sesudah */}
-        <Kartu judul="Sebelum dan sesudah" id="judul-banding" className="lg:col-span-4">
+        <Kartu judul="Before and after" id="judul-banding" className="lg:col-span-4">
           {(() => {
             const berfoto = sesi.filter((s) => s.foto.depan);
             const ada = berfoto.length > 1;
@@ -471,11 +471,11 @@ function DaftarGerakan({ programId }: { programId: ProgramId }) {
 }
 
 const STATUS_HARI: Record<Sesi["status"], string> = {
-  menunggu: "Menunggu dicek pemantau",
-  disetujui: "Disetujui pemantau",
-  diulang: "Pemantau minta ulang",
-  berjalan: "Sesi belum selesai",
-  tidak_sah: "Tidak sah, tidak dikirim sampai 23.59",
+  menunggu: "Waiting for review",
+  disetujui: "Approved",
+  diulang: "Redo requested",
+  berjalan: "Unfinished",
+  tidak_sah: "Didn't count, not sent by 23.59",
 };
 
 /** Detail satu hari di kalender minggu, muncul saat kotak harinya diketuk. */
@@ -486,14 +486,14 @@ function DetailHari({ d, sesi, jadwal, hariIni }: { d: Date; sesi: Sesi[]; jadwa
   const nanti = d > hariIni && !ini;
   return (
     <div className="mt-4 rounded-2xl bg-white/[0.07] p-4">
-      <p className="font-bold">{d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}</p>
+      <p className="font-bold">{d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</p>
       {hari.length ? (
         <ul className="mt-2 space-y-2">
           {hari.map((s) => (
             <li key={s.id} className="flex items-center justify-between gap-3">
               <span className="text-sm text-kertas/75">
                 Program {s.program}
-                {s.status !== "berjalan" && s.status !== "tidak_sah" && `, ${Math.round(s.durasi / 60)} menit`}
+                {s.status !== "berjalan" && s.status !== "tidak_sah" && `, ${Math.round(s.durasi / 60)} min`}
                 {s.berat !== null && `, ${s.beratKira ? "≈" : ""}${s.berat.toFixed(1)} kg`}
                 <span className="block">{STATUS_HARI[s.status]}</span>
               </span>
@@ -507,12 +507,12 @@ function DetailHari({ d, sesi, jadwal, hariIni }: { d: Date; sesi: Sesi[]; jadwa
       ) : (
         <p className="mt-1 text-sm text-kertas/75">
           {!terjadwal
-            ? "Rest day. Tidak latihan tidak memutus streak."
+            ? "Rest day. Skipping it keeps your streak."
             : ini
-              ? "Jadwal hari ini, belum ada sesi."
+              ? "Scheduled today, no session yet."
               : nanti
-                ? "Jadwal latihan."
-                : "Tidak ada sesi. Hari ini memakai kartu bolong atau memutus streak."}
+                ? "Scheduled."
+                : "No session. This day used a skip pass or broke the streak."}
         </p>
       )}
     </div>

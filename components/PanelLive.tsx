@@ -45,7 +45,7 @@ export function PanelLive({
   const l = data?.live;
   const sepi = data ? kini - data.at > BATAS_SEPI && l?.tahap !== "keluar" : false;
   const menitJalan = Math.max(0, Math.floor((kini - new Date(mulai).getTime()) / 60_000));
-  const jamMulai = new Date(mulai).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }).replace(":", ".");
+  const jamMulai = new Date(mulai).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }).replace(":", ".");
 
   const latihan = l?.tahap === "latihan" && l.idx !== undefined;
   const istirahat = latihan && l.fase === "istirahat";

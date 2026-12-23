@@ -133,7 +133,7 @@ export default function Pemantau() {
   if (!akun.demo && !akun.rekan) {
     return (
       <Shell>
-        <h1 className="angka mt-6 text-5xl font-extrabold">Belum tersambung</h1>
+        <h1 className="angka mt-6 text-5xl font-extrabold">Not connected</h1>
         <p className="mt-3 text-tinta-2">Minta kode 6 huruf dari temanmu, lalu masukkan di Pengaturan.</p>
         <Link href="/atur" className="mt-6 block rounded-2xl bg-tinta px-5 py-4 text-center text-lg font-bold text-kertas">
           Masukkan kode
@@ -144,7 +144,7 @@ export default function Pemantau() {
 
   const jadwal = akun.demo ? HARI_JADWAL : akun.rekan!.jadwal_hari;
   const jamJadwal = akun.demo ? JAM_JADWAL : (akun.rekan?.jadwal_jam?.slice(0, 5).replace(":", ".") ?? "");
-  const nama = akun.rekan?.nama ?? "Temanmu";
+  const nama = akun.rekan?.nama ?? "Your partner";
   const perluCek = sesi.filter((s) => s.status === "menunggu");
   const riwayat = sesi.filter((s) => s.status !== "berjalan");
   const hariIni = new Date();
@@ -166,14 +166,14 @@ export default function Pemantau() {
     <Shell>
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm text-tinta-2">Pemantau, {tgl(new Date().toISOString(), true)}</p>
-          <h1 className="angka mt-1 text-5xl font-extrabold">Latihan {nama}</h1>
+          <p className="text-sm text-tinta-2">Monitor, {tgl(new Date().toISOString(), true)}</p>
+          <h1 className="angka mt-1 text-5xl font-extrabold">{nama}&apos;s workout</h1>
         </div>
         <Link
           href="/riwayat"
           className="hidden rounded-full bg-tinta px-5 py-2.5 font-bold text-kertas transition-transform active:scale-95 sm:inline-block"
         >
-          Riwayat lengkap
+          Full history
         </Link>
       </header>
 
@@ -190,18 +190,18 @@ export default function Pemantau() {
         {/* Profil teman */}
         <section aria-label={`Profil ${nama}`} className="tetap-terang relative overflow-hidden rounded-3xl bg-api-lembut p-6 lg:col-span-6">
           <div className="flex flex-wrap items-center gap-2">
-            <Pil warna="tinta">Streak {streak} hari</Pil>
-            <Pil warna="abu">{kartuSisa} kartu bolong tersisa</Pil>
+            <Pil warna="tinta">{streak}-day streak</Pil>
+            <Pil warna="abu">{kartuSisa} skip {kartuSisa === 1 ? "pass" : "passes"} left</Pil>
           </div>
           <div className="mt-6 flex items-center gap-4 sm:items-end sm:gap-5">
             <Inisial nama={nama} className="h-16 w-16 text-4xl sm:h-24 sm:w-24 sm:text-6xl" />
             <div className="min-w-0">
               <p className="angka text-5xl font-extrabold break-words text-tinta sm:text-6xl">{nama}</p>
               <p className="mt-2 text-tinta-2">
-                Jadwal {jadwal.map((h) => NAMA_HARI[h]).join(", ")}
-                {jamJadwal && `, pukul ${jamJadwal}`}
+                Schedule: {jadwal.map((h) => NAMA_HARI[h]).join(", ")}
+                {jamJadwal && `, at ${jamJadwal}`}
               </p>
-              {sejak && <p className="text-sm text-tinta-2">Sesi pertama {tgl(sejak, true)}</p>}
+              {sejak && <p className="text-sm text-tinta-2">First session {tgl(sejak, true)}</p>}
             </div>
           </div>
           <MingguIni sesi={sesi} jadwal={jadwal} />
@@ -216,39 +216,39 @@ export default function Pemantau() {
         {/* Ringkasan */}
         <dl className="grid grid-cols-2 gap-4 lg:col-span-6">
           <div className="rounded-3xl bg-kertas p-5">
-            <dt className="text-sm text-tinta-2">Sesi terakhir</dt>
+            <dt className="text-sm text-tinta-2">Last session</dt>
             <dd className="angka mt-3 text-4xl font-extrabold">{terakhir ? tgl(terakhir.tanggal) : "–"}</dd>
             <dd className="mt-1 text-sm text-tinta-2">
               {terakhir
-                ? `Program ${terakhir.program}, ${hariLalu === 0 ? "hari ini" : hariLalu === 1 ? "kemarin" : `${hariLalu} hari lalu`}`
-                : "Belum ada sesi"}
+                ? `Program ${terakhir.program}, ${hariLalu === 0 ? "today" : hariLalu === 1 ? "yesterday" : `${hariLalu} days ago`}`
+                : "No sessions yet"}
             </dd>
           </div>
           <div className="rounded-3xl bg-kertas p-5">
-            <dt className="text-sm text-tinta-2">Menit, 6 minggu</dt>
+            <dt className="text-sm text-tinta-2">Minutes, 6 weeks</dt>
             <dd className="mt-3 flex items-end justify-between gap-2">
               <span className="angka text-4xl font-extrabold">{totalMenit}</span>
               <BatangKecil data={menit} />
             </dd>
-            <dd className="mt-1 text-sm text-tinta-2">{menit[menit.length - 1].menit} menit minggu ini</dd>
+            <dd className="mt-1 text-sm text-tinta-2">{menit[menit.length - 1].menit} min this week</dd>
           </div>
           <div className="rounded-3xl bg-sah-lembut p-5">
-            <dt className="text-sm text-tinta-2">Berat terakhir</dt>
+            <dt className="text-sm text-tinta-2">Latest weight</dt>
             <dd className="angka mt-3 text-4xl font-extrabold">
               {beratBaru !== null ? beratBaru.toFixed(1) : "–"}
               <span className="text-xl"> kg</span>
             </dd>
             <dd className="mt-1 text-sm text-tinta-2">
-              {selisih !== null ? `${selisih <= 0 ? "Turun" : "Naik"} ${Math.abs(selisih).toFixed(1)} kg, ${berat.length} minggu` : "Belum cukup data"}
+              {selisih !== null ? `${selisih <= 0 ? "Down" : "Up"} ${Math.abs(selisih).toFixed(1)} kg, ${berat.length} weeks` : "Not enough data yet"}
             </dd>
           </div>
           <div className="matras-garis rounded-3xl p-5 text-kertas">
-            <dt className="text-sm text-kertas/70">Jadwal berikutnya</dt>
+            <dt className="text-sm text-kertas/70">Next session</dt>
             <dd className="angka mt-3 text-4xl font-extrabold">
-              {berikut ? (sameDay(berikut, new Date()) ? "Hari ini" : tgl(berikut.toISOString())) : "–"}
+              {berikut ? (sameDay(berikut, new Date()) ? "Today" : tgl(berikut.toISOString())) : "–"}
             </dd>
             <dd className="mt-1 text-sm text-kertas/70">
-              {berikut ? berikut.toLocaleDateString("id-ID", { weekday: "long" }) : ""}
+              {berikut ? berikut.toLocaleDateString("en-GB", { weekday: "long" }) : ""}
               {jamJadwal && `, ${jamJadwal}`}
             </dd>
           </div>
@@ -256,9 +256,9 @@ export default function Pemantau() {
 
         {/* Alur sesi hari ini */}
         <Kartu
-          judul="Sesi hari ini"
+          judul="Today's session"
           id="judul-hari-ini"
-          aksi={<Pil warna={sesiHariIni ? "api" : "abu"}>{sesiHariIni ? `Program ${sesiHariIni.program}` : "Belum mulai"}</Pil>}
+          aksi={<Pil warna={sesiHariIni ? "api" : "abu"}>{sesiHariIni ? `Program ${sesiHariIni.program}` : "Not started"}</Pil>}
           className="lg:col-span-12"
         >
           <LangkahSesi sesi={sesiHariIni} terjadwal={jadwal.includes(new Date().getDay())} />
@@ -266,9 +266,9 @@ export default function Pemantau() {
 
         {/* Perlu dicek */}
         <Kartu
-          judul="Perlu dicek"
+          judul="To review"
           id="judul-cek"
-          aksi={perluCek.length ? <Pil warna="api">{perluCek.length} sesi</Pil> : undefined}
+          aksi={perluCek.length ? <Pil warna="api">{perluCek.length} {perluCek.length === 1 ? "session" : "sessions"}</Pil> : undefined}
           className="lg:col-span-8"
         >
           {perluCek.length === 0 ? (
@@ -283,20 +283,20 @@ export default function Pemantau() {
         </Kartu>
 
         {/* Sebelum dan sesudah */}
-        <Kartu judul="Sebelum dan sesudah" id="judul-banding" className="lg:col-span-4 lg:row-span-2">
+        <Kartu judul="Before and after" id="judul-banding" className="lg:col-span-4 lg:row-span-2">
           <SebelumSesudah
             awal={berfoto.length > 1 ? { src: berfoto[berfoto.length - 1].foto.depan, tanggal: berfoto[berfoto.length - 1].tanggal } : undefined}
             akhir={berfoto.length > 1 ? { src: berfoto[0].foto.depan, tanggal: berfoto[0].tanggal } : undefined}
           />
           <div className="mt-5 border-t border-garis pt-4">
-            <h3 className="mb-2 font-bold">Berat, rata-rata per minggu</h3>
+            <h3 className="mb-2 font-bold">Weekly average weight</h3>
             <GrafikBerat data={berat} />
           </div>
         </Kartu>
 
         {/* Riwayat */}
         <Kartu
-          judul="Riwayat sesi"
+          judul="Session history"
           id="judul-riwayat"
           aksi={
             <Link href="/riwayat" className="text-sm font-bold text-tinta-2 hover:text-tinta">
@@ -352,6 +352,7 @@ function MingguIni({ sesi, jadwal }: { sesi: Sesi[]; jadwal: number[] }) {
 }
 
 function KartuCek({ s, onUbah }: { s: Sesi; onUbah: (id: string, st: "disetujui" | "diulang") => void }) {
+  const LABEL_FOTO = { awal: "Start", depan: "Front", kiri: "Left", kanan: "Right" } as const;
   const foto = (["awal", "depan", "kiri", "kanan"] as const).map((k) => ({ k, src: s.foto[k] }));
   return (
     <li className="rounded-2xl border border-garis p-4">
@@ -359,23 +360,23 @@ function KartuCek({ s, onUbah }: { s: Sesi; onUbah: (id: string, st: "disetujui"
         <div>
           <p className="font-bold">{tgl(s.tanggal, true)}</p>
           <p className="text-tinta-2">
-            Mulai {jam(s.tanggal)}, Program {s.program}
+            Started {jam(s.tanggal)}, Program {s.program}
           </p>
         </div>
         <p className="flex shrink-0 items-center gap-1" aria-label={`Mood ${artiMood(s.moodAwal)} jadi ${artiMood(s.moodAkhir)}`}>
           <WajahMood mood={s.moodAwal} className="h-9 w-9" />
-          <span className="text-sm text-tinta-2">ke</span>
+          <span className="text-sm text-tinta-2">to</span>
           <WajahMood mood={s.moodAkhir} className="h-9 w-9" />
         </p>
       </div>
 
       <dl className="mt-4 flex gap-6">
         <div>
-          <dt className="text-sm text-tinta-2">Durasi</dt>
+          <dt className="text-sm text-tinta-2">Duration</dt>
           <dd className="angka text-4xl font-bold">{formatDurasi(s.durasi)}</dd>
         </div>
         <div>
-          <dt className="text-sm text-tinta-2">{s.beratKira ? "Berat (perkiraan)" : "Berat"}</dt>
+          <dt className="text-sm text-tinta-2">{s.beratKira ? "Weight (estimate)" : "Weight"}</dt>
           <dd className="angka text-4xl font-bold">{s.berat !== null ? `${s.beratKira ? "≈" : ""}${s.berat.toFixed(1)}` : "–"}</dd>
         </div>
       </dl>
@@ -384,11 +385,11 @@ function KartuCek({ s, onUbah }: { s: Sesi; onUbah: (id: string, st: "disetujui"
         {foto.map(({ k, src }) => (
           <li key={k} className="relative aspect-[3/4] overflow-hidden rounded-xl bg-matras">
             {src ? (
-              <img src={src} alt={`Foto ${k}`} className="h-full w-full object-cover" />
+              <img src={src} alt={`${LABEL_FOTO[k]} photo`} className="h-full w-full object-cover" />
             ) : (
               <Figur className="h-full w-full p-2" />
             )}
-            <span className="absolute inset-x-0 bottom-0 bg-tinta/70 py-0.5 text-center text-xs text-kertas capitalize">{k}</span>
+            <span className="absolute inset-x-0 bottom-0 bg-tinta/70 py-0.5 text-center text-xs text-kertas">{LABEL_FOTO[k]}</span>
           </li>
         ))}
       </ul>

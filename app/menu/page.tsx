@@ -88,10 +88,9 @@ function Ikon({ children, className = "h-6 w-6" }: { children: React.ReactNode; 
 }
 
 function sapaan(jam: number) {
-  if (jam < 11) return "Selamat pagi";
-  if (jam < 15) return "Selamat siang";
-  if (jam < 18) return "Selamat sore";
-  return "Selamat malam";
+  if (jam < 11) return "Good morning";
+  if (jam < 18) return "Good afternoon";
+  return "Good evening";
 }
 
 export default function Menu() {
@@ -107,7 +106,7 @@ export default function Menu() {
   const jadwal = a.demo ? HARI_JADWAL : (teman?.jadwal_hari ?? HARI_JADWAL);
   const jam = a.demo ? JAM_JADWAL : (teman?.jadwal_jam?.slice(0, 5).replace(":", ".") ?? "");
   const hariIni = new Date();
-  const nama = a.demo ? "Tamu demo" : a.profil!.nama;
+  const nama = a.demo ? "Demo guest" : a.profil!.nama;
 
   const semua = sesi ?? [];
   const sah = semua.filter((s) => STATUS_SAH.includes(s.status));
@@ -145,19 +144,19 @@ export default function Menu() {
   const aksi =
     peran === "pemantau"
       ? !tersambung
-        ? { href: "/atur#sambung", kecil: "Belum tersambung", judul: "Masukkan kode", isi: "Minta kode 6 huruf dari temanmu.", terang: true }
+        ? { href: "/atur#sambung", kecil: "Not connected", judul: "Enter code", isi: "Ask your partner for their 6-letter code.", terang: true }
         : berjalan
-          ? { href: "/pemantau", kecil: `${a.rekan!.nama} sedang latihan`, judul: "Pantau sesinya", isi: "Kamu dapat notifikasi saat sesinya terkirim.", terang: true }
+          ? { href: "/pemantau", kecil: `${a.rekan!.nama} is working out`, judul: "Watch live", isi: "Follow the workout live, move by move.", terang: true }
           : perluCek
-            ? { href: "/pemantau", kecil: "Menunggu kamu", judul: `${perluCek} sesi perlu dicek`, isi: "Lihat foto dan durasinya, lalu setujui atau minta ulang.", terang: true }
-            : { href: "/pemantau", kecil: "Beres", judul: "Semua sesi sudah dicek", isi: "Sesi baru muncul setelah temanmu mengirimnya.", terang: false }
+            ? { href: "/pemantau", kecil: "Waiting for you", judul: `${perluCek} to review`, isi: "Check the photos and duration, then approve or ask for a redo.", terang: true }
+            : { href: "/pemantau", kecil: "All clear", judul: "All reviewed", isi: "New sessions show up once your partner sends them.", terang: false }
       : berjalan
-        ? { href: "/latihan", kecil: "Sesi belum selesai", judul: "Lanjutkan sesi", isi: "Selesaikan dan kirim sebelum pukul 23.59.", terang: true }
+        ? { href: "/latihan", kecil: "Unfinished session", judul: "Resume workout", isi: "Finish and send it before 23.59.", terang: true }
         : sudahHariIni
-          ? { href: "/riwayat", kecil: "Hari ini", judul: "Latihan beres", isi: "Sesimu sudah terkirim ke pemantau.", terang: false }
+          ? { href: "/riwayat", kecil: "Today", judul: "Workout done", isi: "Your session has been sent to your monitor.", terang: false }
           : jadwalHariIni
-            ? { href: "/", kecil: `Jadwal hari ini, ${jam}`, judul: "Mulai latihan", isi: "Full Body, Fat Burn, Kaki dan Bokong, atau Lengan.", terang: true }
-            : { href: "/", kecil: "Hari ini rest day", judul: "Mau latihan?", isi: "Rest day tidak memutus streak. Latihan tetap boleh.", terang: false };
+            ? { href: "/", kecil: `Scheduled today, ${jam}`, judul: "Start workout", isi: "Full Body, Fat Burn, Legs & Glutes, or Arms.", terang: true }
+            : { href: "/", kecil: "Rest day", judul: "Feel like training?", isi: "Rest days keep your streak. Training is still welcome.", terang: false };
 
   // Maskot Nyala: ekspresi dan kalimat ikut keadaan hari ini.
   const kenalan = "Aku Nyala, maskot Elevo. Ketuk aku kalau butuh semangat.";
@@ -180,30 +179,30 @@ export default function Menu() {
 
   const pintasan: Pintasan[] = [
     ...(peran === "demo"
-      ? [{ href: "/pemantau", judul: "Cek sesi", isi: "Tampilan pemantau", ikon: IKON.cek, angka: perluCek }]
+      ? [{ href: "/pemantau", judul: "Review sessions", isi: "Monitor view", ikon: IKON.cek, angka: perluCek }]
       : []),
-    { href: "/progres", judul: "Progres", isi: "Grafik berat, menit, dan foto", ikon: IKON.progres },
-    { href: "/riwayat", judul: "Riwayat", isi: "Semua sesi dan statusnya", ikon: IKON.riwayat },
+    { href: "/progres", judul: "Progress", isi: "Weight, minutes, and photos", ikon: IKON.progres },
+    { href: "/riwayat", judul: "History", isi: "Every session and its status", ikon: IKON.riwayat },
     ...(peran === "teman"
       ? [
-          { href: "/atur#jadwal", judul: "Jadwal", isi: jam ? `Mulai pukul ${jam}` : "Hari dan jam", ikon: IKON.jadwal },
-          { href: "/atur#pemantau", judul: "Pemantau", isi: a.rekan ? a.rekan.nama : "Bagikan kodemu", ikon: IKON.kode },
+          { href: "/atur#jadwal", judul: "Schedule", isi: jam ? `Starts at ${jam}` : "Days and time", ikon: IKON.jadwal },
+          { href: "/atur#pemantau", judul: "Monitor", isi: a.rekan ? a.rekan.nama : "Share your code", ikon: IKON.kode },
         ]
       : []),
     ...(peran === "pemantau"
-      ? [{ href: "/atur#sambung", judul: "Teman", isi: a.rekan ? a.rekan.nama : "Masukkan kode", ikon: IKON.kode }]
+      ? [{ href: "/atur#sambung", judul: "Partner", isi: a.rekan ? a.rekan.nama : "Enter code", ikon: IKON.kode }]
       : []),
     ...(peran !== "demo"
-      ? [{ href: "/atur#notif", judul: "Notifikasi", isi: "Pengingat dan kabar sesi", ikon: IKON.notif }]
+      ? [{ href: "/atur#notif", judul: "Notifications", isi: "Reminders and session updates", ikon: IKON.notif }]
       : []),
     ...(peran === "teman"
-      ? [{ href: "/atur#foto", judul: "Foto bukti", isi: "Kelola fotomu", ikon: IKON.foto }]
+      ? [{ href: "/atur#foto", judul: "Proof photos", isi: "Manage your photos", ikon: IKON.foto }]
       : []),
     ...(peran === "demo"
-      ? [{ href: "/atur", judul: "Pengaturan", isi: "Hapus data demo", ikon: IKON.atur }]
+      ? [{ href: "/atur", judul: "Settings", isi: "Clear demo data", ikon: IKON.atur }]
       : []),
-    { href: "/saran", judul: "Kotak saran", isi: "Kirim ide atau laporan", ikon: IKON.saran },
-    { href: "/tentang", judul: "Tentang Elevo", isi: "Cara kerja dan aturan", ikon: IKON.info },
+    { href: "/saran", judul: "Feedback", isi: "Send an idea or report", ikon: IKON.saran },
+    { href: "/tentang", judul: "About Elevo", isi: "How it works and the rules", ikon: IKON.info },
   ];
 
   return (
@@ -213,8 +212,8 @@ export default function Menu() {
           <p className="text-tinta-2">{sapaan(hariIni.getHours())},</p>
           <h1 className="angka mt-1 truncate text-5xl font-extrabold lg:text-6xl">{nama}</h1>
           <p className="mt-2 text-sm text-tinta-2">
-            {hariIni.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}
-            {peran === "pemantau" && a.rekan && `. Memantau ${a.rekan.nama}`}
+            {hariIni.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
+            {peran === "pemantau" && a.rekan && `. Monitoring ${a.rekan.nama}`}
           </p>
         </div>
         <MaskotBicara ekspresi={maskot.ekspresi} kalimat={maskot.kalimat} className="lg:w-[26rem]" />
@@ -247,14 +246,14 @@ export default function Menu() {
         <section aria-label="Streak" className="matras-garis relative overflow-hidden rounded-3xl p-6 text-kertas">
           <Api className="pointer-events-none absolute top-5 right-5 h-16 w-auto" />
           <p className="angka text-7xl font-extrabold">{streak ?? "–"}</p>
-          <p className="mt-1 text-kertas/70">hari jadwal beruntun</p>
+          <p className="mt-1 text-kertas/70">day streak</p>
           <div className="mt-5 flex items-center justify-between text-sm">
-            <span className="text-kertas/70">Minggu ini</span>
+            <span className="text-kertas/70">This week</span>
             <span className="font-bold">
-              {sesi ? mingguIni : "–"} dari {jadwal.length} sesi
+              {sesi ? mingguIni : "–"} of {jadwal.length} sessions
             </span>
           </div>
-          <ol className="mt-2 grid grid-cols-7 gap-1.5" aria-label="Minggu ini">
+          <ol className="mt-2 grid grid-cols-7 gap-1.5" aria-label="This week">
             {minggu.map((d) => {
               const terjadwal = jadwal.includes(d.getDay());
               const ada = sah.some((s) => sameDay(new Date(s.tanggal), d));
@@ -280,28 +279,28 @@ export default function Menu() {
       {/* Angka: langsung di halaman, dipisah garis */}
       <dl className="mt-4 grid grid-cols-2 gap-4">
         <div className="rounded-3xl bg-sah-lembut p-5">
-          <dt className="text-sm text-tinta-2">Berat terakhir</dt>
+          <dt className="text-sm text-tinta-2">Latest weight</dt>
           <dd className="angka mt-1 text-5xl font-extrabold">
             {beratBaru !== null ? beratBaru.toFixed(1) : "–"}
             <span className="text-2xl text-anatomi"> kg</span>
           </dd>
           {selisih !== null && Math.abs(selisih) >= 0.05 && (
             <dd className={`mt-1 text-sm font-bold ${selisih < 0 ? "text-sah" : "text-bata"}`}>
-              {selisih < 0 ? "Turun" : "Naik"} {Math.abs(selisih).toFixed(1)} kg dalam 30 hari
+              {selisih < 0 ? "Down" : "Up"} {Math.abs(selisih).toFixed(1)} kg in 30 days
             </dd>
           )}
         </div>
         <div className="rounded-3xl bg-kertas p-5">
-          <dt className="text-sm text-tinta-2">Latihan bulan ini</dt>
+          <dt className="text-sm text-tinta-2">Training this month</dt>
           <dd className="angka mt-1 text-5xl font-extrabold">
             {sesi ? menitBulanIni : "–"}
-            <span className="text-2xl text-anatomi"> menit</span>
+            <span className="text-2xl text-anatomi"> min</span>
           </dd>
         </div>
       </dl>
 
       <div className="mt-4 rounded-3xl bg-kertas p-5">
-        <p className="mb-3 font-bold">Tampilan</p>
+        <p className="mb-3 font-bold">Appearance</p>
         <PilihTema />
       </div>
 

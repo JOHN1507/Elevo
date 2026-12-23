@@ -31,7 +31,7 @@ export default function Riwayat() {
   return (
     <Shell>
       <h1 className="angka text-5xl font-extrabold">
-        {pemantau && a.rekan ? `Riwayat ${a.rekan.nama}` : "Riwayat latihan"}
+        {pemantau && a.rekan ? `${a.rekan.nama}'s history` : "Workout history"}
       </h1>
 
       {pemantau && !a.rekan ? (
@@ -50,15 +50,15 @@ export default function Riwayat() {
         <>
           <dl className="mt-6 grid grid-cols-3 gap-4">
             <div className="rounded-3xl bg-kertas p-5">
-              <dt className="text-sm text-tinta-2">Sesi sah</dt>
+              <dt className="text-sm text-tinta-2">Valid sessions</dt>
               <dd className="angka mt-3 text-4xl font-extrabold">{sah}</dd>
             </div>
             <div className="rounded-3xl bg-api-lembut p-5">
-              <dt className="text-sm text-tinta-2">Menit latihan</dt>
+              <dt className="text-sm text-tinta-2">Training minutes</dt>
               <dd className="angka mt-3 text-4xl font-extrabold">{menit}</dd>
             </div>
             <div className="rounded-3xl bg-sah-lembut p-5">
-              <dt className="text-sm text-tinta-2">Disetujui</dt>
+              <dt className="text-sm text-tinta-2">Approved</dt>
               <dd className="angka mt-3 text-4xl font-extrabold">{sesi.filter((s) => s.status === "disetujui").length}</dd>
             </div>
           </dl>

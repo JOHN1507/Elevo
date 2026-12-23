@@ -31,7 +31,7 @@ export type Sesi = {
 
 // Jadwal: Senin, Selasa, Rabu, Jumat, Sabtu. Kamis dan Minggu rest day.
 export const HARI_JADWAL = [1, 2, 3, 5, 6];
-export const NAMA_HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+export const NAMA_HARI = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 export const JAM_JADWAL = "06.30";
 
 function rand(seed: number) {

@@ -17,7 +17,7 @@ const PANDUAN: Record<Posisi, string> = {
 };
 
 function cetakTimestamp(ctx: CanvasRenderingContext2D, w: number, h: number, posisi: Posisi) {
-  const teks = `Elevo  ${posisi}  ${new Date().toLocaleString("id-ID")}`;
+  const teks = `Elevo  ${posisi}  ${new Date().toLocaleString("en-GB")}`;
   const ukuran = Math.round(w / 28);
   ctx.font = `700 ${ukuran}px sans-serif`;
   ctx.fillStyle = "rgba(23,42,58,0.75)";

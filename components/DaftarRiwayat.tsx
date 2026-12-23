@@ -2,20 +2,20 @@ import { WajahMood } from "@/components/Maskot";
 import { artiMood, type Sesi } from "@/lib/data";
 
 export const STATUS: Record<Sesi["status"], { teks: string; gaya: string }> = {
-  menunggu: { teks: "Perlu dicek", gaya: "bg-api-lembut text-api-teks" },
-  disetujui: { teks: "Disetujui", gaya: "bg-sah-lembut text-sah" },
-  diulang: { teks: "Diminta ulang", gaya: "bg-bata-lembut text-bata" },
-  berjalan: { teks: "Belum selesai", gaya: "bg-matras text-tinta-2" },
-  tidak_sah: { teks: "Tidak sah", gaya: "bg-bata-lembut text-bata" },
+  menunggu: { teks: "To review", gaya: "bg-api-lembut text-api-teks" },
+  disetujui: { teks: "Approved", gaya: "bg-sah-lembut text-sah" },
+  diulang: { teks: "Redo", gaya: "bg-bata-lembut text-bata" },
+  berjalan: { teks: "Unfinished", gaya: "bg-matras text-tinta-2" },
+  tidak_sah: { teks: "Didn't count", gaya: "bg-bata-lembut text-bata" },
 };
 
 export function jam(iso: string) {
-  return new Date(iso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 }
 
 export function tgl(iso: string, panjang = false) {
   return new Date(iso).toLocaleDateString(
-    "id-ID",
+    "en-GB",
     panjang ? { weekday: "long", day: "numeric", month: "long" } : { day: "numeric", month: "short" },
   );
 }

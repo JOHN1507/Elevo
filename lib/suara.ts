@@ -58,7 +58,7 @@ export function bicara(teks: string, { potong = true }: { potong?: boolean } = {
 
 function ucap(ss: SpeechSynthesis, teks: string) {
   const u = new SpeechSynthesisUtterance(teks);
-  u.lang = "id-ID";
+  u.lang = "en-GB";
   const v = pilihSuara();
   if (v) u.voice = v;
   u.rate = 1.05;

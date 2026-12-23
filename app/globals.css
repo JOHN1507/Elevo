@@ -16,8 +16,8 @@
   --color-bata-lembut: #f8ddd7;
   --color-garis: #e3e8ec;       /* garis tipis di dalam kartu */
 
-  --font-display: var(--font-barlow), "Arial Narrow", sans-serif;
-  --font-sans: var(--font-atkinson), system-ui, sans-serif;
+  --font-display: var(--font-saira), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
 }
 
 /* Mode gelap: kelas "gelap" di <html>, dipasang oleh lib/tema.ts sebelum halaman tampil. */
@@ -73,9 +73,13 @@ body {
 
 .angka {
   font-family: var(--font-display);
+  font-stretch: 75%;
+  font-style: italic;
   font-variant-numeric: tabular-nums;
-  line-height: 0.85;
+  line-height: 0.9;
   letter-spacing: -0.01em;
+  /* Ruang kecil di kanan supaya huruf miring tidak terpotong. */
+  padding-right: 0.06em;
 }
 
 :focus-visible {

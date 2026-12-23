@@ -9,7 +9,7 @@ Web app (PWA) untuk latihan bodyweight di rumah, dengan bukti latihan. Satu oran
 - **Landing page**: pengunjung yang belum masuk melihat penjelasan Elevo, cara kerja, keempat program, dan aturannya di halaman depan. Halaman yang sama ada di `/tentang` untuk yang sudah masuk.
 - **Login dengan email dan password**: daftar sekali, konfirmasi lewat link di email, lalu masuk. Ada juga Lupa password.
 - **Pairing**: yang latihan membagikan kode 6 huruf, pemantau memasukkannya.
-- **Beranda**: streak api, minggu berjalan (sah, rest day, bolong), sisa kartu bolong, pilihan Program A (Full Body), B (Fat Burn), C (Kaki dan Bokong), atau D (Lengan), riwayat mood. Jadwal hari dan jam bisa diatur.
+- **Beranda**: streak api, minggu berjalan (sah, rest day, bolong), sisa kartu bolong, pilihan Program A (Full Body), B (Fat Burn), C (Legs & Glutes), atau D (Lengan), riwayat mood. Jadwal hari dan jam bisa diatur.
 - **Sesi latihan**, 7 langkah:
   1. Mood sebelum latihan
   2. Berat badan, wajib. Timbang dulu; kalau tidak ada timbangan, isi perkiraan (ditandai ≈ untuk pemantau). Server menolak sesi tanpa berat.

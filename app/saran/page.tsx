@@ -79,7 +79,7 @@ export default function KotakSaran() {
 
   return (
     <Shell sempit>
-      <h1 className="angka text-5xl font-extrabold">Kotak saran</h1>
+      <h1 className="angka text-5xl font-extrabold">Feedback</h1>
       <p className="mt-2 text-tinta-2">
         Ada ide fitur, atau ada yang tidak jalan? Tulis di sini. Pembuat Elevo membaca setiap saran, dan statusnya
         muncul di bawah.
@@ -184,7 +184,7 @@ export default function KotakSaran() {
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-bold">{j.label}</p>
                       <p className="text-xs text-tinta-2">
-                        {new Date(s.dibuat_at).toLocaleDateString("id-ID", {
+                        {new Date(s.dibuat_at).toLocaleDateString("en-GB", {
                           day: "numeric",
                           month: "long",
                           hour: "2-digit",

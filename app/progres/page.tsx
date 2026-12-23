@@ -46,7 +46,7 @@ export default function Progres() {
   if (pemantau && !a.rekan) {
     return (
       <Shell>
-        <h1 className="angka text-5xl font-extrabold">Progres</h1>
+        <h1 className="angka text-5xl font-extrabold">Progress</h1>
         <p className="mt-4 rounded-3xl bg-kertas p-5 text-tinta-2">
           Progres muncul setelah kamu tersambung ke temanmu.{" "}
           <Link href="/atur#sambung" className="font-bold text-tinta underline">
@@ -78,50 +78,50 @@ export default function Progres() {
   return (
     <Shell>
       <header>
-        <p className="text-sm text-tinta-2">{sah.length ? `Sejak ${tgl(sah[sah.length - 1].tanggal, true)}` : "Belum ada sesi sah"}</p>
-        <h1 className="angka mt-1 text-5xl font-extrabold">{pemantau ? `Progres ${a.rekan!.nama}` : "Progres"}</h1>
+        <p className="text-sm text-tinta-2">{sah.length ? `Since ${tgl(sah[sah.length - 1].tanggal, true)}` : "No valid sessions yet"}</p>
+        <h1 className="angka mt-1 text-5xl font-extrabold">{pemantau ? `${a.rekan!.nama}'s progress` : "Progress"}</h1>
       </header>
 
       <dl className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div className="matras-garis rounded-3xl p-5 text-kertas">
-          <dt className="text-sm text-kertas/70">Streak sekarang</dt>
+          <dt className="text-sm text-kertas/70">Current streak</dt>
           <dd className="angka mt-3 text-5xl font-extrabold">{streak}</dd>
-          <dd className="mt-1 text-sm text-kertas/70">hari jadwal</dd>
+          <dd className="mt-1 text-sm text-kertas/70">scheduled days</dd>
         </div>
         <div className="rounded-3xl bg-api-lembut p-5">
-          <dt className="text-sm text-tinta-2">Streak terpanjang</dt>
+          <dt className="text-sm text-tinta-2">Longest streak</dt>
           <dd className="angka mt-3 text-5xl font-extrabold">{terpanjang}</dd>
-          <dd className="mt-1 text-sm text-tinta-2">{terpanjang > streak ? `${terpanjang - streak} lagi untuk menyamai` : "Rekor sedang berjalan"}</dd>
+          <dd className="mt-1 text-sm text-tinta-2">{terpanjang > streak ? `${terpanjang - streak} more to match it` : "Record in progress"}</dd>
         </div>
         <div className="rounded-3xl bg-kertas p-5">
-          <dt className="text-sm text-tinta-2">Sesi sah</dt>
+          <dt className="text-sm text-tinta-2">Valid sessions</dt>
           <dd className="angka mt-3 text-5xl font-extrabold">{sah.length}</dd>
           <dd className="mt-1 text-sm text-tinta-2">
             {ID_PROGRAM
               .map((id) => [id, sah.filter((s) => s.program === id).length] as const)
               .filter(([, n]) => n > 0)
               .map(([id, n]) => `${n} Program ${id}`)
-              .join(", ") || "Belum ada"}
+              .join(", ") || "None yet"}
           </dd>
         </div>
         <div className="rounded-3xl bg-sah-lembut p-5">
-          <dt className="text-sm text-tinta-2">Total latihan</dt>
+          <dt className="text-sm text-tinta-2">Total training</dt>
           <dd className="angka mt-3 text-5xl font-extrabold">
             {totalMenit}
-            <span className="text-2xl"> menit</span>
+            <span className="text-2xl"> min</span>
           </dd>
-          <dd className="mt-1 text-sm text-tinta-2">sekitar {(totalMenit / 60).toFixed(1).replace(".", ",")} jam</dd>
+          <dd className="mt-1 text-sm text-tinta-2">about {(totalMenit / 60).toFixed(1)} hours</dd>
         </div>
       </dl>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-12">
         <Kartu
-          judul="Berat, rata-rata per minggu"
+          judul="Weekly average weight"
           id="judul-berat"
           aksi={
             selisih !== null && (
               <Pil warna={selisih <= 0 ? "sah" : "bata"}>
-                {selisih <= 0 ? "Turun" : "Naik"} {Math.abs(selisih).toFixed(1)} kg
+                {selisih <= 0 ? "Down" : "Up"} {Math.abs(selisih).toFixed(1)} kg
               </Pil>
             )
           }
@@ -132,11 +132,11 @@ export default function Progres() {
           </div>
         </Kartu>
 
-        <Kartu judul="Menit latihan per minggu" id="judul-menit" aksi={<Pil warna="abu">8 minggu</Pil>} className="lg:col-span-5">
+        <Kartu judul="Training minutes per week" id="judul-menit" aksi={<Pil warna="abu">8 weeks</Pil>} className="lg:col-span-5">
           <GrafikMenit data={menit} />
         </Kartu>
 
-        <Kartu judul="Sebelum dan sesudah" id="judul-banding" className="lg:col-span-5">
+        <Kartu judul="Before and after" id="judul-banding" className="lg:col-span-5">
           <SebelumSesudah
             awal={ada ? { src: fotoDepan(berfoto[berfoto.length - 1]), tanggal: berfoto[berfoto.length - 1].tanggal } : undefined}
             akhir={ada ? { src: fotoDepan(berfoto[0]), tanggal: berfoto[0].tanggal } : undefined}
@@ -149,9 +149,9 @@ export default function Progres() {
               <>
                 <p className="angka text-5xl font-extrabold">
                   {membaik}
-                  <span className="text-2xl text-tinta-2"> dari {dgnMood.length} sesi</span>
+                  <span className="text-2xl text-tinta-2"> of {dgnMood.length} sessions</span>
                 </p>
-                <p className="mt-2 text-tinta-2">selesai dengan mood lebih baik daripada sebelum latihan.</p>
+                <p className="mt-2 text-tinta-2">ended in a better mood than they started.</p>
                 <div className="mt-4 h-3 overflow-hidden rounded-full bg-matras">
                   <div className="h-full rounded-full bg-sah" style={{ width: `${(membaik / dgnMood.length) * 100}%` }} />
                 </div>
@@ -161,7 +161,7 @@ export default function Progres() {
             )}
           </Kartu>
 
-          <Kartu judul="Foto depan dari waktu ke waktu" id="judul-galeri" aksi={galeri.length ? <Pil warna="abu">{galeri.length} foto terakhir</Pil> : undefined}>
+          <Kartu judul="Front photos over time" id="judul-galeri" aksi={galeri.length ? <Pil warna="abu">Last {galeri.length}</Pil> : undefined}>
             {galeri.length ? (
               <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                 {galeri.map((s) => (

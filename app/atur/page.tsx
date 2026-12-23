@@ -25,7 +25,7 @@ export default function Atur() {
 
   return (
     <Shell sempit>
-      <h1 className="angka text-5xl font-extrabold">Pengaturan</h1>
+      <h1 className="angka text-5xl font-extrabold">Settings</h1>
       <p className="mt-1 text-tinta-2">
         {a.profil.nama}, {a.profil.peran === "teman" ? "yang latihan" : "pemantau"}
       </p>
@@ -54,7 +54,7 @@ function Judul({ children, id }: { children: React.ReactNode; id?: string }) {
 function BagianTampilan() {
   return (
     <>
-      <Judul id="tampilan">Tampilan</Judul>
+      <Judul id="tampilan">Appearance</Judul>
       <p className="mt-1 text-tinta-2">Mode gelap lebih nyaman untuk latihan pagi buta atau malam hari.</p>
       <div className="mt-3 rounded-3xl bg-kertas p-3">
         <PilihTema />
@@ -143,7 +143,7 @@ function BagianTeman() {
 
   return (
     <>
-      <Judul id="jadwal">Jadwal latihan</Judul>
+      <Judul id="jadwal">Workout schedule</Judul>
       <p className="mt-1 text-tinta-2">Hari di luar jadwal jadi rest day dan tidak memutus streak.</p>
       <div className="mt-3 grid grid-cols-7 gap-1.5">
         {URUT_HARI.map((h) => {
@@ -170,7 +170,7 @@ function BagianTeman() {
       </Tombol>
       {info && <p className="mt-2 text-tinta-2" role="status">{info}</p>}
 
-      <Judul id="pemantau">Pemantau</Judul>
+      <Judul id="pemantau">Monitor</Judul>
       {a.rekan ? (
         <p className="mt-2 rounded-2xl bg-kertas p-4">
           Dipantau oleh <strong>{a.rekan.nama}</strong>. Dia bisa melihat sesi, berat, mood, dan fotomu.
@@ -220,7 +220,7 @@ function BagianPemantau() {
   if (a.rekan) {
     return (
       <>
-        <Judul id="sambung">Teman yang dipantau</Judul>
+        <Judul id="sambung">Your partner</Judul>
         <p className="mt-2 rounded-2xl bg-kertas p-4">
           Kamu memantau <strong>{a.rekan.nama}</strong>.
         </p>
@@ -229,7 +229,7 @@ function BagianPemantau() {
   }
   return (
     <>
-      <Judul id="sambung">Sambungkan ke temanmu</Judul>
+      <Judul id="sambung">Connect to your partner</Judul>
       <form
         className="mt-2"
         onSubmit={async (e) => {
@@ -281,7 +281,7 @@ function BagianNotif() {
 
   return (
     <>
-      <Judul id="notif">Notifikasi</Judul>
+      <Judul id="notif">Notifications</Judul>
       <p className="mt-2 text-tinta-2">{st ? TEKS_PUSH[st] : "Memeriksa…"}</p>
       {(st === "belum" || st === "aktif") && (
         <Tombol
@@ -313,7 +313,7 @@ function BagianFoto() {
   const [info, setInfo] = useState("");
   return (
     <>
-      <Judul id="foto">Foto</Judul>
+      <Judul id="foto">Photos</Judul>
       <p className="mt-2 text-tinta-2">
         Foto disimpan privat dan otomatis terhapus setelah 6 bulan. Hanya kamu dan pemantaumu yang bisa melihatnya.
       </p>
@@ -340,7 +340,7 @@ function BagianFoto() {
 function AturDemo() {
   return (
     <Shell sempit>
-      <h1 className="angka text-5xl font-extrabold">Pengaturan</h1>
+      <h1 className="angka text-5xl font-extrabold">Settings</h1>
       <p className="mt-4 rounded-2xl bg-kertas p-4">
         Elevo sedang berjalan dalam mode demo. Data hanya tersimpan di browser ini dan tidak terkirim ke pemantau.
       </p>

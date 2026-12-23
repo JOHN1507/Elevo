@@ -120,24 +120,24 @@ function IkonNav({ href, className = "h-6 w-6" }: { href: string; className?: st
 function useTabUtama() {
   const a = useAkun();
   return [
-    ...(a.demo || a.profil?.peran === "teman" ? [{ href: "/", label: "Latihanku" }] : []),
-    ...(a.demo || a.profil?.peran === "pemantau" ? [{ href: "/pemantau", label: "Pemantau" }] : []),
+    ...(a.demo || a.profil?.peran === "teman" ? [{ href: "/", label: "Workout" }] : []),
+    ...(a.demo || a.profil?.peran === "pemantau" ? [{ href: "/pemantau", label: "Monitor" }] : []),
   ];
 }
 
 function Sidebar() {
   const path = usePathname();
   const a = useAkun();
-  const nama = a.demo ? "Tamu demo" : (a.profil?.nama ?? "Akun");
-  const peran = a.demo ? "Mode demo" : a.profil?.peran === "pemantau" ? "Pemantau" : "Yang latihan";
+  const nama = a.demo ? "Demo guest" : (a.profil?.nama ?? "Account");
+  const peran = a.demo ? "Demo mode" : a.profil?.peran === "pemantau" ? "Monitor" : "Athlete";
   const utama = useTabUtama();
   const lain = [
-    { href: "/progres", label: "Progres" },
-    { href: "/riwayat", label: "Riwayat" },
+    { href: "/progres", label: "Progress" },
+    { href: "/riwayat", label: "History" },
     { href: "/menu", label: "Menu" },
-    { href: "/atur", label: "Pengaturan" },
-    { href: "/saran", label: "Kotak saran" },
-    { href: "/tentang", label: "Tentang Elevo" },
+    { href: "/atur", label: "Settings" },
+    { href: "/saran", label: "Feedback" },
+    { href: "/tentang", label: "About Elevo" },
   ];
   const item = ({ href, label }: { href: string; label: string }) => {
     const aktif = path === href;
@@ -177,22 +177,22 @@ function Sidebar() {
       </nav>
 
       <div className="mt-auto rounded-2xl bg-sah-lembut p-3">
-        <p className="text-sm font-bold">Tampilan</p>
+        <p className="text-sm font-bold">Appearance</p>
         <div className="mt-2">
           <PilihTema ringkas />
         </div>
       </div>
 
       {a.demo ? (
-        <p className="mt-3 px-2 text-sm text-tinta-2">Data contoh tersimpan di browser ini.</p>
+        <p className="mt-3 px-2 text-sm text-tinta-2">Sample data is saved in this browser.</p>
       ) : (
         <div className="mt-3 flex items-center gap-3 px-1">
           <p className="min-w-0 flex-1 truncate text-sm text-tinta-2">{a.sesi?.user.email}</p>
           <button
             type="button"
             onClick={() => sb().auth.signOut()}
-            aria-label="Keluar dari akun"
-            title="Keluar dari akun"
+            aria-label="Log out"
+            title="Log out"
             className="grid h-9 w-9 place-items-center rounded-xl text-tinta-2 hover:bg-matras hover:text-tinta"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -295,7 +295,7 @@ export function Pil({ warna = "abu", children }: { warna?: "api" | "sah" | "bata
 const PILIHAN_TEMA: { t: Tema; label: string; ikon: React.ReactNode }[] = [
   {
     t: "terang",
-    label: "Terang",
+    label: "Light",
     ikon: (
       <>
         <circle cx="12" cy="12" r="4" />
@@ -303,10 +303,10 @@ const PILIHAN_TEMA: { t: Tema; label: string; ikon: React.ReactNode }[] = [
       </>
     ),
   },
-  { t: "gelap", label: "Gelap", ikon: <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /> },
+  { t: "gelap", label: "Dark", ikon: <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /> },
   {
     t: "sistem",
-    label: "Ikuti HP",
+    label: "Auto",
     ikon: (
       <>
         <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
@@ -322,7 +322,7 @@ export function PilihTema({ diPanel = false, ringkas = false }: { diPanel?: bool
   return (
     <div
       role="radiogroup"
-      aria-label="Tampilan"
+      aria-label="Appearance"
       className={`grid grid-cols-3 gap-1 rounded-2xl p-1 ${diPanel ? "bg-white/8" : "bg-matras"}`}
     >
       {PILIHAN_TEMA.map((p) => {

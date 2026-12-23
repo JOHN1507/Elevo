@@ -1,18 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible, Barlow_Condensed } from "next/font/google";
+import { Archivo, Saira } from "next/font/google";
 import { AkunProvider } from "@/components/Akun";
 import { SKRIP_TEMA } from "@/lib/tema-skrip";
 import "./globals.css";
 
-const barlow = Barlow_Condensed({
+// Saira: huruf balap untuk judul dan angka, dipakai ringkas (75%) dan miring.
+const saira = Saira({
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-barlow",
+  axes: ["wdth"],
+  style: ["normal", "italic"],
+  variable: "--font-saira",
 });
-const atkinson = Atkinson_Hyperlegible({
+// Archivo: grotesk atletis untuk teks biasa.
+const archivo = Archivo({
   subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-atkinson",
+  axes: ["wdth"],
+  variable: "--font-archivo",
 });
 
 export const metadata: Metadata = {
@@ -31,7 +34,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={`${barlow.variable} ${atkinson.variable}`} suppressHydrationWarning>
+    <html lang="id" className={`${saira.variable} ${archivo.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: SKRIP_TEMA }} />
       </head>
