@@ -23,6 +23,8 @@ import {
 import * as repo from "@/lib/repo";
 import { jam, tgl } from "@/components/DaftarRiwayat";
 import { pesanError } from "@/lib/supabase";
+import { PanelLive } from "@/components/PanelLive";
+import { ambilLive, dengarSesi, liveDemo, type LiveDiterima } from "@/lib/live";
 
 export default function Pemantau() {
   const akun = useAkun();
@@ -66,6 +68,51 @@ export default function Pemantau() {
     document.addEventListener("visibilitychange", fokus);
     return () => document.removeEventListener("visibilitychange", fokus);
   }, [boleh, muat]);
+
+  // Pantau live. Realtime mengabarkan sesi baru, perubahan status, dan posisi latihan.
+  const [live, setLive] = useState<Record<string, LiveDiterima>>({});
+  const [demoLive, setDemoLive] = useState<ReturnType<typeof liveDemo>>(null);
+  useEffect(() => {
+    if (!boleh || akun.demo || !temanId) return;
+    return dengarSesi(
+      temanId,
+      (id, l) => setLive((x) => ({ ...x, [id]: l })),
+      () => muat(),
+    );
+  }, [boleh, akun.demo, temanId, muat]);
+  const idBerjalan = sesi?.find((s) => s.status === "berjalan" && sameDay(new Date(s.tanggal), new Date()))?.id;
+  useEffect(() => {
+    // Cadangan kalau Realtime terputus: ambil posisi tiap 10 detik selama ada sesi berjalan.
+    if (!boleh || akun.demo || !idBerjalan) return;
+    const ambil = () =>
+      ambilLive(idBerjalan)
+        .then((r) => {
+          if (r.status !== "berjalan") return muat();
+          if (r.live) setLive((x) => (x[idBerjalan] && x[idBerjalan].at >= r.live!.at ? x : { ...x, [idBerjalan]: r.live! }));
+        })
+        .catch(() => {});
+    ambil();
+    const id = setInterval(ambil, 10_000);
+    return () => clearInterval(id);
+  }, [boleh, akun.demo, idBerjalan, muat]);
+  useEffect(() => {
+    // Mode demo: posisi dari tab latihan lain di browser yang sama.
+    if (!akun.demo) return;
+    const baca = () =>
+      setDemoLive((lama) => {
+        const baru = liveDemo();
+        // Sesi demo baru saja dikirim: muat ulang supaya muncul di Perlu dicek.
+        if (lama && !baru) muat();
+        return baru;
+      });
+    baca();
+    const id = setInterval(baca, 1000);
+    window.addEventListener("storage", baca);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener("storage", baca);
+    };
+  }, [akun.demo, muat]);
 
   const ubah = async (id: string, status: "disetujui" | "diulang") => {
     if (akun.demo) {
@@ -131,6 +178,15 @@ export default function Pemantau() {
       </header>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-12">
+        {sedangLatihan ? (
+          <PanelLive nama={nama} program={sedangLatihan.program} mulai={sedangLatihan.tanggal} data={live[sedangLatihan.id] ?? null} />
+        ) : (
+          akun.demo &&
+          demoLive && (
+            <PanelLive nama="Teman demo" program={demoLive.live.program ?? "A"} mulai={new Date(demoLive.mulai).toISOString()} data={demoLive} />
+          )
+        )}
+
         {/* Profil teman */}
         <section aria-label={`Profil ${nama}`} className="tetap-terang relative overflow-hidden rounded-3xl bg-api-lembut p-6 lg:col-span-6">
           <div className="flex flex-wrap items-center gap-2">

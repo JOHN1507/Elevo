@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getProgram } from "@/lib/program";
 import { buka } from "@/lib/suara";
+import { hapusLiveDemo, laporLive, type Tahap } from "@/lib/live";
 import { Maskot, WajahMood } from "@/components/Maskot";
 import { formatDurasi, sameDay, sesiTersimpan, simpanSesi, type Foto, type Mood, type Sesi as TSesi } from "@/lib/data";
 import * as repo from "@/lib/repo";
@@ -116,11 +117,26 @@ export function Sesi({ programId }: { programId?: string }) {
     }
   }, [demo, sesiId]);
 
+  // Pantau live: setelah gerakan selesai, laporkan tahap berikutnya (foto bukti, mood, kirim).
+  useEffect(() => {
+    if (!sesiId) return;
+    const tahap: Partial<Record<Langkah, Tahap>> = { "foto-bukti": "foto-bukti", "mood-akhir": "mood-akhir", kirim: "kirim" };
+    const t = tahap[langkah];
+    if (!t) return;
+    const lapor = () => laporLive(sesiId, { tahap: t, program: program.id }, demo);
+    lapor();
+    const id = setInterval(lapor, 10_000);
+    return () => clearInterval(id);
+  }, [langkah, sesiId, demo, program.id]);
+
   const keluar = () => {
     const pesan = demo
       ? "Keluar sekarang? Di mode demo, sesi yang belum selesai tidak disimpan."
       : "Keluar sekarang? Sesi tersimpan sebagai Belum selesai dan bisa dilanjutkan sampai 23.59 hari ini.";
-    if (confirm(pesan)) router.push("/");
+    if (confirm(pesan)) {
+      if (sesiId) laporLive(sesiId, { tahap: "keluar", program: program.id }, demo);
+      router.push("/");
+    }
   };
 
   if (!boleh || !siap) return <Memuat />;
@@ -142,7 +158,14 @@ export function Sesi({ programId }: { programId?: string }) {
   if (langkah === "gerak" && sesiId) {
     return (
       <div className="mx-auto max-w-[460px] px-5 pt-5">
-        <Player program={program} sesiId={sesiId} demo={demo} onSelesai={selesaiGerak} onKeluar={keluar} />
+        <Player
+          program={program}
+          sesiId={sesiId}
+          demo={demo}
+          onSelesai={selesaiGerak}
+          onKeluar={keluar}
+          onLive={(l) => laporLive(sesiId, l, demo)}
+        />
       </div>
     );
   }
@@ -214,6 +237,7 @@ export function Sesi({ programId }: { programId?: string }) {
         status: "menunggu",
       };
       simpanSesi([...sesiTersimpan(), sesi]);
+      hapusLiveDemo();
       setLangkah("terkirim");
       return;
     }

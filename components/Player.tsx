@@ -5,6 +5,7 @@ import { GIF } from "@/lib/gif";
 import type { Program } from "@/lib/program";
 import { formatDurasi } from "@/lib/data";
 import { Figur } from "./ui";
+import { DETAK, type Live } from "@/lib/live";
 import { aturSuara, bicara, bip, buka, diam, kataSemangat, suaraNyala } from "@/lib/suara";
 
 // Satu gerakan per layar (docs/02 Gerakan dan Referensi.md).
@@ -70,12 +71,15 @@ export function Player({
   demo,
   onSelesai,
   onKeluar,
+  onLive,
 }: {
   program: Program;
   sesiId: string;
   demo: boolean;
   onSelesai: () => void;
   onKeluar: () => void;
+  /** Laporan posisi untuk pemantau live. */
+  onLive?: (l: Live) => void;
 }) {
   const [s, dispatch] = useReducer(reducer(program), undefined, () => {
     // Keluar di tengah jalan: lanjutkan dari gerakan terakhir, dalam keadaan pause.
@@ -107,6 +111,50 @@ export function Player({
   useEffect(() => {
     navigator.vibrate?.(250);
   }, [s.fase, s.antrean[0]]);
+  // Pantau live: lapor saat ada peristiwa (ganti gerakan, istirahat, jeda, ulang), dan detak tiap 10 detik.
+  const [ulangKe, setUlangKe] = useState(0);
+  const posisi = (): Live | null => {
+    const i = s.antrean[0];
+    if (i === undefined) return null;
+    const x = program.gerakan[i];
+    const sebut = (j: number) => {
+      const y = program.gerakan[j];
+      return lowImpact && y.lowImpact ? y.lowImpact : y.nama;
+    };
+    const berikutIdx = s.fase === "istirahat" ? undefined : s.antrean[1];
+    return {
+      tahap: "latihan",
+      program: program.id,
+      ke: s.selesai.length,
+      n: program.gerakan.length,
+      idx: i,
+      nama: sebut(i),
+      berikut: berikutIdx !== undefined ? sebut(berikutIdx) : undefined,
+      set: x.set,
+      fase: s.fase,
+      sisa: Math.round(s.sisa / 100) / 10,
+      total: Math.round(s.total / 1000),
+      jalan: s.jalan,
+      dilewati: s.dilewati.length,
+      kali: cepat ? 10 : 1,
+    };
+  };
+  const posisiRef = useRef(posisi);
+  posisiRef.current = posisi;
+  const onLiveRef = useRef(onLive);
+  onLiveRef.current = onLive;
+  useEffect(() => {
+    const l = posisiRef.current();
+    if (l) onLiveRef.current?.(l);
+  }, [s.fase, s.antrean.join(","), s.jalan, ulangKe, lowImpact, cepat]);
+  useEffect(() => {
+    const id = setInterval(() => {
+      const l = posisiRef.current();
+      if (l) onLiveRef.current?.(l);
+    }, DETAK);
+    return () => clearInterval(id);
+  }, []);
+
   // Suara instruktur. Mengikuti perubahan fase, gerakan, jeda, dan sisa detik.
   const [suara, setSuara] = useState(false);
   useEffect(() => setSuara(suaraNyala()), []);
@@ -343,6 +391,7 @@ export function Player({
             bip(true);
             bicara(`Ulang, ${nama(idx)}. Mulai!`);
             dispatch({ t: "ulang" });
+            setUlangKe((u) => u + 1);
           }}
           istirahat={istirahat}
         >
