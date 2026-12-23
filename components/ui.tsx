@@ -84,6 +84,12 @@ const IKON: Record<string, React.ReactNode> = {
     </>
   ),
   "/saran": <path d="M4 5h16v11H9l-5 4z" />,
+  "/progres": (
+    <>
+      <path d="M4 20V4M4 20h16" />
+      <path d="m7 15 4-4 3 3 5-6" />
+    </>
+  ),
   "/tentang": (
     <>
       <circle cx="12" cy="12" r="9" />
@@ -125,6 +131,7 @@ function Sidebar() {
   const peran = a.demo ? "Mode demo" : a.profil?.peran === "pemantau" ? "Pemantau" : "Yang latihan";
   const utama = useTabUtama();
   const lain = [
+    { href: "/progres", label: "Progres" },
     { href: "/riwayat", label: "Riwayat" },
     { href: "/menu", label: "Menu" },
     { href: "/atur", label: "Pengaturan" },
@@ -201,7 +208,7 @@ function BottomNav() {
   const path = usePathname();
   const items = [...useTabUtama(), { href: "/menu", label: "Menu" }];
   // Halaman yang dibuka dari Menu tetap menandai tab Menu.
-  const bagianMenu = ["/menu", "/atur", "/riwayat", "/tentang", "/saran"];
+  const bagianMenu = ["/menu", "/atur", "/riwayat", "/progres", "/tentang", "/saran"];
   return (
     <nav
       aria-label="Navigasi utama"

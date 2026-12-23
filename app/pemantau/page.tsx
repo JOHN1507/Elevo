@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useAkun, useWajibMasuk } from "@/components/Akun";
 import { Figur, Inisial, Kartu, Memuat, Pil, Shell } from "@/components/ui";
-import { BatangKecil, LangkahSesi, SebelumSesudah, TabelSesi, jadwalBerikutnya, menitMingguan } from "@/components/Dasbor";
+import { BatangKecil, GrafikBerat, LangkahSesi, SebelumSesudah, TabelSesi, jadwalBerikutnya, menitMingguan } from "@/components/Dasbor";
 import {
   HARI_JADWAL,
   JAM_JADWAL,
@@ -350,43 +350,5 @@ function KartuCek({ s, onUbah }: { s: Sesi; onUbah: (id: string, st: "disetujui"
         </button>
       </div>
     </li>
-  );
-}
-
-function GrafikBerat({ data }: { data: { minggu: Date; rata: number }[] }) {
-  if (data.length < 2) return <p className="text-sm text-tinta-2">Grafik muncul setelah dua minggu data.</p>;
-  const W = 320;
-  const H = 150;
-  const pad = { l: 8, r: 8, t: 26, b: 26 };
-  const vals = data.map((d) => d.rata);
-  const min = Math.floor(Math.min(...vals) - 0.3);
-  const max = Math.ceil(Math.max(...vals) + 0.3);
-  const x = (i: number) => pad.l + (i / (data.length - 1)) * (W - pad.l - pad.r);
-  const y = (v: number) => pad.t + (1 - (v - min) / (max - min)) * (H - pad.t - pad.b);
-  const garis = data.map((d, i) => `${i ? "L" : "M"}${x(i)},${y(d.rata)}`).join(" ");
-  const turun = vals[vals.length - 1] - vals[0];
-
-  return (
-    <figure>
-      <figcaption className="text-sm text-tinta-2">
-        {turun <= 0 ? "Turun" : "Naik"} <strong className="text-tinta">{Math.abs(turun).toFixed(1)} kg</strong> dalam{" "}
-        {data.length} minggu
-      </figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full overflow-visible" role="img" aria-label="Grafik rata-rata berat mingguan">
-        <path d={`${garis} L${x(data.length - 1)},${H - pad.b} L${x(0)},${H - pad.b} Z`} fill="var(--color-api)" opacity="0.15" />
-        <path d={garis} fill="none" stroke="var(--color-tinta)" strokeWidth="2.5" strokeLinejoin="round" />
-        {data.map((d, i) => (
-          <g key={i}>
-            <circle cx={x(i)} cy={y(d.rata)} r="4" fill="var(--color-kertas)" stroke="var(--color-tinta)" strokeWidth="2.5" />
-            <text x={x(i)} y={y(d.rata) - 10} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--color-tinta)">
-              {d.rata.toFixed(1)}
-            </text>
-            <text x={x(i)} y={H - 6} textAnchor="middle" fontSize="10" fill="var(--color-tinta-2)">
-              {d.minggu.toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
-            </text>
-          </g>
-        ))}
-      </svg>
-    </figure>
   );
 }

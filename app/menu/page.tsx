@@ -48,6 +48,12 @@ const IKON = {
     </>
   ),
   saran: <path d="M4 5h16v11H9l-5 4z" />,
+  progres: (
+    <>
+      <path d="M4 20V4M4 20h16" />
+      <path d="m7 15 4-4 3 3 5-6" />
+    </>
+  ),
   info: (
     <>
       <circle cx="12" cy="12" r="9" />
@@ -156,6 +162,7 @@ export default function Menu() {
     ...(peran === "demo"
       ? [{ href: "/pemantau", judul: "Cek sesi", isi: "Tampilan pemantau", ikon: IKON.cek, angka: perluCek }]
       : []),
+    { href: "/progres", judul: "Progres", isi: "Grafik berat, menit, dan foto", ikon: IKON.progres },
     { href: "/riwayat", judul: "Riwayat", isi: "Semua sesi dan statusnya", ikon: IKON.riwayat },
     ...(peran === "teman"
       ? [

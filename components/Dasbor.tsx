@@ -228,6 +228,30 @@ export function jadwalBerikutnya(jadwal: number[], sudahHariIni: boolean) {
   return null;
 }
 
+/* ---------- Streak terpanjang ---------- */
+
+/** Rangkaian hari jadwal berturut-turut terpanjang yang semuanya punya sesi sah. */
+export function streakTerpanjang(list: Sesi[], jadwal: number[]) {
+  const sah = new Set(
+    list.filter((s) => s.status === "disetujui" || s.status === "menunggu").map((s) => new Date(s.tanggal).toDateString()),
+  );
+  if (!sah.size) return 0;
+  const tanggal = list.map((s) => new Date(s.tanggal).getTime());
+  const d = new Date(Math.min(...tanggal));
+  d.setHours(0, 0, 0, 0);
+  const akhir = new Date();
+  let kini = 0;
+  let terbaik = 0;
+  while (d <= akhir) {
+    if (jadwal.includes(d.getDay())) {
+      if (sah.has(d.toDateString())) terbaik = Math.max(terbaik, ++kini);
+      else if (d.toDateString() !== akhir.toDateString()) kini = 0;
+    }
+    d.setDate(d.getDate() + 1);
+  }
+  return terbaik;
+}
+
 /* ---------- Grafik batang kecil: menit per minggu ---------- */
 
 export function menitMingguan(list: Sesi[], jumlah = 6) {
@@ -246,6 +270,36 @@ export function menitMingguan(list: Sesi[], jumlah = 6) {
   });
 }
 
+/** Grafik batang menit per minggu dengan label, untuk halaman Progres. */
+export function GrafikMenit({ data }: { data: { mulai: Date; menit: number }[] }) {
+  const maks = Math.max(1, ...data.map((d) => d.menit));
+  return (
+    <figure>
+      <div className="flex h-44 items-end gap-2" role="img" aria-label={`Menit latihan per minggu: ${data.map((d) => d.menit).join(", ")}`}>
+        {data.map((d, i) => {
+          const ini = i === data.length - 1;
+          return (
+            <div key={d.mulai.toISOString()} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+              <span className={`text-xs font-bold tabular-nums ${ini ? "text-tinta" : "text-tinta-2"}`}>{d.menit}</span>
+              <span
+                className={`w-full max-w-10 rounded-lg ${ini ? "bg-api" : "bg-api-lembut"}`}
+                style={{ height: `${Math.max(4, (d.menit / maks) * 100)}%` }}
+              />
+            </div>
+          );
+        })}
+      </div>
+      <div className="mt-2 flex gap-2">
+        {data.map((d) => (
+          <span key={d.mulai.toISOString()} className="flex-1 text-center text-[10px] text-tinta-2">
+            {d.mulai.toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
+          </span>
+        ))}
+      </div>
+    </figure>
+  );
+}
+
 export function BatangKecil({ data }: { data: { mulai: Date; menit: number }[] }) {
   const maks = Math.max(1, ...data.map((d) => d.menit));
   return (
@@ -258,5 +312,45 @@ export function BatangKecil({ data }: { data: { mulai: Date; menit: number }[] }
         />
       ))}
     </div>
+  );
+}
+
+/* ---------- Grafik berat mingguan ---------- */
+
+export function GrafikBerat({ data }: { data: { minggu: Date; rata: number }[] }) {
+  if (data.length < 2) return <p className="text-sm text-tinta-2">Grafik muncul setelah dua minggu data.</p>;
+  const W = 320;
+  const H = 150;
+  const pad = { l: 8, r: 8, t: 26, b: 26 };
+  const vals = data.map((d) => d.rata);
+  const min = Math.floor(Math.min(...vals) - 0.3);
+  const max = Math.ceil(Math.max(...vals) + 0.3);
+  const x = (i: number) => pad.l + (i / (data.length - 1)) * (W - pad.l - pad.r);
+  const y = (v: number) => pad.t + (1 - (v - min) / (max - min)) * (H - pad.t - pad.b);
+  const garis = data.map((d, i) => `${i ? "L" : "M"}${x(i)},${y(d.rata)}`).join(" ");
+  const turun = vals[vals.length - 1] - vals[0];
+
+  return (
+    <figure>
+      <figcaption className="text-sm text-tinta-2">
+        {turun <= 0 ? "Turun" : "Naik"} <strong className="text-tinta">{Math.abs(turun).toFixed(1)} kg</strong> dalam{" "}
+        {data.length} minggu
+      </figcaption>
+      <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full overflow-visible" role="img" aria-label="Grafik rata-rata berat mingguan">
+        <path d={`${garis} L${x(data.length - 1)},${H - pad.b} L${x(0)},${H - pad.b} Z`} fill="var(--color-api)" opacity="0.15" />
+        <path d={garis} fill="none" stroke="var(--color-tinta)" strokeWidth="2.5" strokeLinejoin="round" />
+        {data.map((d, i) => (
+          <g key={i}>
+            <circle cx={x(i)} cy={y(d.rata)} r="4" fill="var(--color-kertas)" stroke="var(--color-tinta)" strokeWidth="2.5" />
+            <text x={x(i)} y={y(d.rata) - 10} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--color-tinta)">
+              {d.rata.toFixed(1)}
+            </text>
+            <text x={x(i)} y={H - 6} textAnchor="middle" fontSize="10" fill="var(--color-tinta-2)">
+              {d.minggu.toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
+            </text>
+          </g>
+        ))}
+      </svg>
+    </figure>
   );
 }
