@@ -234,3 +234,58 @@ html.gelap .matras-garis {
 @media (prefers-reduced-motion: reduce) {
   .langit-kelip, .langit-awan, .langit-asap, .langit-matahari { animation: none; }
 }
+
+/* Api streak yang hidup (components/ApiStreak.tsx). */
+@keyframes apistreak-goyang {
+  0%, 100% { transform: scale(1, 1) skewX(0deg); }
+  25% { transform: scale(0.98, 1.04) skewX(-2deg); }
+  50% { transform: scale(1.02, 0.98) skewX(1deg); }
+  75% { transform: scale(0.99, 1.03) skewX(2deg); }
+}
+@keyframes apistreak-belakang {
+  0%, 100% { transform: scale(1, 1) skewX(2deg); }
+  50% { transform: scale(1.03, 1.08) skewX(-3deg); }
+}
+@keyframes apistreak-inti { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06, 1.1); } }
+@keyframes apistreak-lidah { 0%, 100% { transform: scale(1, 1); opacity: 1; } 50% { transform: scale(0.8, 1.2); opacity: 0.8; } }
+@keyframes apistreak-percik {
+  0% { transform: translateY(0); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(3px, -22px); opacity: 0; }
+}
+@keyframes apistreak-sembur {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--x), var(--y)) scale(0.3); opacity: 0; }
+}
+@keyframes apistreak-gebu {
+  0% { transform: scale(1, 1); }
+  15% { transform: scale(0.92, 0.86); }
+  35% { transform: scale(1.12, 1.3) skewX(-4deg); }
+  55% { transform: scale(0.98, 1.08) skewX(4deg); }
+  75% { transform: scale(1.06, 1.18) skewX(-2deg); }
+  100% { transform: scale(1, 1); }
+}
+@keyframes apistreak-kedip { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes apistreak-cahaya { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+
+.apistreak { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.apistreak-goyang, .apistreak-belakang, .apistreak-inti, .apistreak-lidah, .apistreak-badan { transform-origin: 32px 64px; }
+.apistreak-goyang { animation: apistreak-goyang 1.8s ease-in-out infinite; }
+.apistreak-belakang { animation: apistreak-belakang 1.2s ease-in-out infinite; }
+.apistreak-inti { transform-origin: 32px 66px; animation: apistreak-inti 1.1s ease-in-out infinite; }
+.apistreak-lidah { transform-origin: 14px 56px; animation: apistreak-lidah 0.9s ease-in-out infinite; }
+.apistreak-lidah-2 { animation-delay: -0.45s; }
+.apistreak-percik { animation: apistreak-percik 2.2s ease-out infinite; transform-box: fill-box; }
+.apistreak-sembur { animation: apistreak-sembur 0.9s ease-out forwards; }
+.apistreak-kedip { transform-box: fill-box; transform-origin: center; animation: apistreak-kedip 4s infinite; }
+.apistreak-cahaya { animation: apistreak-cahaya 2s ease-in-out infinite; }
+.apistreak[data-tingkat="0"] .apistreak-goyang { animation-duration: 3.2s; }
+.apistreak[data-tingkat="4"] .apistreak-goyang,
+.apistreak[data-tingkat="5"] .apistreak-goyang { animation-duration: 1.2s; }
+.apistreak[data-gebu="true"] .apistreak-badan { animation: apistreak-gebu 1.2s ease-in-out; }
+.apistreak:active .apistreak-badan { transform: scale(0.94); }
+@media (prefers-reduced-motion: reduce) {
+  .apistreak-goyang, .apistreak-belakang, .apistreak-inti, .apistreak-lidah, .apistreak-percik,
+  .apistreak-kedip, .apistreak-cahaya, .apistreak[data-gebu="true"] .apistreak-badan { animation: none; }
+  .apistreak-sembur { display: none; }
+}

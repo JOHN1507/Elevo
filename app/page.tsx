@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAkun, useWajibMasuk } from "@/components/Akun";
-import { Api, Kartu, Memuat, Pil, Shell } from "@/components/ui";
+import { Kartu, Memuat, Pil, Shell } from "@/components/ui";
 import { LangkahSesi, SebelumSesudah, TabelSesi } from "@/components/Dasbor";
 import Landing from "@/components/Landing";
 import { AngkaNaik } from "@/components/AngkaNaik";
 import { Langit } from "@/components/Langit";
+import { ApiStreak } from "@/components/ApiStreak";
 import { GIF } from "@/lib/gif";
 import { hapusProgres } from "@/components/Player";
 import * as repo from "@/lib/repo";
@@ -157,7 +158,7 @@ export default function Beranda() {
             className="matras-garis langit-kartu relative isolate overflow-hidden rounded-3xl px-5 pt-6 pb-5 text-kertas lg:col-span-5 lg:col-start-1 lg:row-start-1"
           >
             <Langit cakrawala={8.2} bukit={4.4} />
-            <Api nyala className="pointer-events-none absolute top-4 right-4 h-36 w-auto opacity-95" />
+            <ApiStreak streak={streak} className="absolute top-3 right-3 h-40 w-auto" />
             <p className="angka relative text-[8.5rem] font-extrabold" aria-hidden="true">
               <AngkaNaik nilai={streak} />
             </p>

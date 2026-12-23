@@ -1,10 +1,11 @@
 "use client";
 
 import { Langit } from "@/components/Langit";
+import { ApiStreak } from "@/components/ApiStreak";
 import Link from "next/link";
 import { useAkun, useWajibMasuk } from "@/components/Akun";
 import { MaskotBicara, type Ekspresi } from "@/components/Maskot";
-import { Api, Memuat, PilihTema, Shell } from "@/components/ui";
+import { Memuat, PilihTema, Shell } from "@/components/ui";
 import { useRiwayat } from "@/components/useRiwayat";
 import { HARI_JADWAL, JAM_JADWAL, NAMA_HARI, STATUS_SAH, hitungStreak, sameDay } from "@/lib/data";
 import { sb } from "@/lib/supabase";
@@ -246,7 +247,7 @@ export default function Menu() {
         {/* Streak dan minggu ini */}
         <section aria-label="Streak" className="matras-garis langit-kartu relative isolate overflow-hidden rounded-3xl p-6 text-kertas">
           <Langit cakrawala={4.2} bukit={3.4} kecil />
-          <Api className="pointer-events-none absolute top-5 right-5 h-16 w-auto" />
+          <ApiStreak streak={streak ?? 0} kecil className="absolute top-3 right-3 h-24 w-auto" />
           <p className="angka text-7xl font-extrabold">{streak ?? "–"}</p>
           <p className="mt-1 text-kertas/70">day streak</p>
           <div className="mt-5 flex items-center justify-between text-sm">

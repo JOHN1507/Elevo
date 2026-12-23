@@ -18,6 +18,7 @@ Web app (PWA) untuk latihan bodyweight di rumah, dengan bukti latihan. Satu oran
   5. Foto bukti depan, kiri, kanan dengan garis panduan posisi dan timer 5 detik
   6. Mood sesudah latihan dan catatan singkat
   7. Daftar syarat sesi sah. Server memeriksa ulang semua syarat sebelum menerima sesi.
+  Api di kartu streak hidup: wajahnya makin gembira seiring streak (tidur di 0, mata bintang di 30 hari ke atas), berkedip-kedip, dan sesekali menyembur dengan percikan, makin sering kalau streak makin panjang. Bisa diketuk untuk menyemburkannya.
   Kartu streak berlatar pemandangan yang ikut jam di HP: pagi (05.00) matahari terbit, siang (10.00) langit biru, sore (15.00) jingga, malam (18.30) bulan, bintang, dan jendela rumah menyala.
   Selama latihan: lintasan lari, maskot Nyala berlari dari Start ke Finish sesuai kemajuan, dengan checkpoint di akhir tiap set (Program B: tiga checkpoint sama rata). Lintasan yang sama tampil di panel Live pemantau.
   Setelah terkirim: kata penyemangat dari maskot (dibacakan instruktur) dan 3 saran pemulihan yang disesuaikan dengan program, mood, jam latihan, dan berat perkiraan.
