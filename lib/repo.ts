@@ -3,13 +3,14 @@
 import imageCompression from "browser-image-compression";
 import { del, entries, set } from "idb-keyval";
 import type { Foto, Mood, Sesi } from "./data";
+import type { ProgramId } from "./program";
 import { pesanError, sb } from "./supabase";
 
 type Posisi = keyof Foto;
 
 type BarisSesi = {
   id: string;
-  program: "A" | "B";
+  program: ProgramId;
   mulai_at: string;
   selesai_gerak_at: string | null;
   durasi: number | null;
@@ -58,7 +59,7 @@ export async function riwayat(temanId: string): Promise<Sesi[]> {
   return (data as BarisSesi[]).map(keSesi);
 }
 
-export async function mulaiSesi(program: "A" | "B", mood: Mood): Promise<Sesi> {
+export async function mulaiSesi(program: ProgramId, mood: Mood): Promise<Sesi> {
   const r = await cek(sb().rpc("mulai_sesi", { p_program: program, p_mood: mood }));
   return keSesi({ ...(r as BarisSesi), foto: [] });
 }

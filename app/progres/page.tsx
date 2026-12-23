@@ -96,7 +96,11 @@ export default function Progres() {
           <dt className="text-sm text-tinta-2">Sesi sah</dt>
           <dd className="angka mt-3 text-5xl font-extrabold">{sah.length}</dd>
           <dd className="mt-1 text-sm text-tinta-2">
-            {sah.filter((s) => s.program === "A").length} Program A, {sah.filter((s) => s.program === "B").length} Program B
+            {(["A", "B", "C"] as const)
+              .map((id) => [id, sah.filter((s) => s.program === id).length] as const)
+              .filter(([, n]) => n > 0)
+              .map(([id, n]) => `${n} Program ${id}`)
+              .join(", ") || "Belum ada"}
           </dd>
         </div>
         <div className="rounded-3xl bg-sah-lembut p-5">

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Api } from "@/components/ui";
-import { PROGRAMS } from "@/lib/program";
+import { ID_PROGRAM, PROGRAMS } from "@/lib/program";
 
 const LANGKAH = [
-  { judul: "Pilih program", isi: "Program A 13 menit atau Program B 15 menit. Semua gerakan tanpa alat." },
+  { judul: "Pilih program", isi: "Program A 13 menit, Program B 15 menit, atau Program C 15 menit. Semua gerakan tanpa alat." },
   { judul: "Foto awal", isi: "Timer baru jalan setelah foto awal diambil, jadi jam mulainya tercatat." },
   { judul: "Ikuti gerakan", isi: "Tiap gerakan ada contoh animasinya, hitung mundur, dan jeda istirahat." },
   { judul: "Foto bukti, lalu kirim", isi: "Tiga foto badan (depan, kiri, kanan), berat badan, dan mood sesudah latihan." },
@@ -11,7 +11,7 @@ const LANGKAH = [
 ];
 
 const ATURAN = [
-  "Sesi hanya sah kalau durasi minimal tercapai: 10,5 menit untuk Program A, 12,5 menit untuk Program B.",
+  "Sesi hanya sah kalau durasi minimal tercapai: 10,5 menit untuk Program A, 12,5 menit untuk Program B, 12 menit untuk Program C.",
   "Sesi yang belum dikirim sampai pukul 23.59 jadi tidak sah.",
   "Rest day tidak memutus streak. Kamu juga punya 2 kartu bolong tiap bulan.",
   "Foto hanya bisa dilihat kamu dan pemantaumu, dan terhapus otomatis setelah 6 bulan.",
@@ -148,10 +148,10 @@ export default function Landing({ tamu = true }: { tamu?: boolean }) {
       {/* Program */}
       <section aria-labelledby="judul-program" className="mt-16 border-t border-tinta/15 pt-10">
         <h2 id="judul-program" className="angka text-4xl font-extrabold md:text-5xl">
-          Dua program, tanpa alat
+          Tiga program, tanpa alat
         </h2>
-        <div className="mt-6 grid gap-10 md:grid-cols-2">
-          {(["A", "B"] as const).map((id) => {
+        <div className="mt-6 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
+          {ID_PROGRAM.map((id) => {
             const p = PROGRAMS[id];
             const gerakan = [...new Set(p.gerakan.map((g) => g.nama.replace(/ \(sisi \d\)/, "")))];
             return (

@@ -9,8 +9,10 @@ export type Gerakan = {
   lowImpact?: string; // versi tanpa lompat
 };
 
+export type ProgramId = "A" | "B" | "C";
+
 export type Program = {
-  id: "A" | "B";
+  id: ProgramId;
   judul: string;
   ringkas: string;
   menit: number;
@@ -58,6 +60,26 @@ const TIP: Record<string, string> = {
   "Lateral lunge + jump (sisi 1)": "Lunge ke samping, lalu lompat ke atas.",
   "Lateral lunge + jump (sisi 2)": "Sisi satunya, tempo sama.",
   "Plank shoulder tap": "Tangan sentuh bahu berlawanan, pinggul diam.",
+  // Program C: kaki dan bokong
+  "Bodyweight squat": "Kaki selebar bahu, dada tegak, turun sampai paha sejajar lantai.",
+  "Glute bridge": "Berbaring, tumit dekat bokong, angkat pinggul lalu remas bokong di atas.",
+  "Sumo squat": "Kaki lebar, ujung kaki menghadap keluar, turun pelan.",
+  "Fire hydrant (sisi 1)": "Posisi merangkak, angkat lutut ke samping setinggi pinggul.",
+  "Fire hydrant (sisi 2)": "Sisi satunya, tempo sama.",
+  "Calf raise": "Berdiri, naik ke ujung jari kaki, turun pelan.",
+  "Jump squat": "Squat, lalu lompat lurus ke atas dan mendarat lembut.",
+  "Split squat (sisi 1)": "Satu kaki di depan, turunkan lutut belakang lurus ke bawah.",
+  "Split squat (sisi 2)": "Ganti kaki depan, tempo sama.",
+  "Glute bridge march": "Tahan pinggul di atas, angkat lutut bergantian.",
+  "Curtsy lunge": "Silangkan satu kaki ke belakang seperti memberi hormat, bergantian.",
+  "Side-lying leg raise (sisi 1)": "Berbaring miring, angkat kaki atas lurus, turunkan pelan.",
+  "Side-lying leg raise (sisi 2)": "Sisi satunya, tempo sama.",
+  "Squat pulse": "Tahan di posisi squat rendah, naik turun sedikit.",
+  "Lateral lunge (sisi 1)": "Langkah lebar ke samping, dorong pinggul ke belakang.",
+  "Lateral lunge (sisi 2)": "Sisi satunya, tempo sama.",
+  "Glute bridge hold": "Tahan pinggul di atas, bokong tetap diremas.",
+  "Single-leg calf raise": "Berdiri satu kaki, naik ke ujung jari, ganti kaki di tengah waktu.",
+  "Squat hold": "Tahan posisi squat, berat badan di tumit.",
 };
 
 const LOW: Record<string, string> = {
@@ -76,6 +98,7 @@ const LOW: Record<string, string> = {
   "Squat + side hop": "Squat + langkah samping",
   "Lateral lunge + jump (sisi 1)": "Lateral lunge (sisi 1)",
   "Lateral lunge + jump (sisi 2)": "Lateral lunge (sisi 2)",
+  "Jump squat": "Bodyweight squat",
 };
 
 function g(nama: string, durasi = 30, istirahat = 5, set?: number): Gerakan {
@@ -124,8 +147,26 @@ export const PROGRAM_B: Program = {
   }),
 };
 
-export const PROGRAMS = { A: PROGRAM_A, B: PROGRAM_B };
+const setC = [
+  ["Bodyweight squat", "Glute bridge", "Reverse lunge", "Sumo squat", "Fire hydrant (sisi 1)", "Fire hydrant (sisi 2)", "Calf raise", "Jump squat"],
+  ["Split squat (sisi 1)", "Split squat (sisi 2)", "Glute bridge march", "Curtsy lunge", "Side-lying leg raise (sisi 1)", "Side-lying leg raise (sisi 2)", "Squat pulse", "Skater jump"],
+  ["Lateral lunge (sisi 1)", "Lateral lunge (sisi 2)", "Glute bridge hold", "Jump squat", "Single-leg calf raise", "Sumo squat", "Glute bridge march", "Squat hold"],
+];
+
+export const PROGRAM_C: Program = {
+  id: "C",
+  judul: "Kaki dan Bokong",
+  ringkas: "3 set, 8 gerakan per set",
+  menit: 15,
+  sumber: "",
+  gerakan: setC.flatMap((set, si) =>
+    set.map((nama, i) => g(nama, 30, i === set.length - 1 ? (si < 2 ? 15 : 0) : 8, si + 1)),
+  ),
+};
+
+export const PROGRAMS: Record<ProgramId, Program> = { A: PROGRAM_A, B: PROGRAM_B, C: PROGRAM_C };
+export const ID_PROGRAM: ProgramId[] = ["A", "B", "C"];
 
 export function getProgram(id?: string): Program {
-  return id === "B" ? PROGRAM_B : PROGRAM_A;
+  return PROGRAMS[id as ProgramId] ?? PROGRAM_A;
 }

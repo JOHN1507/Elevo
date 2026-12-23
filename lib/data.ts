@@ -1,3 +1,5 @@
+import type { ProgramId } from "./program";
+
 // Data dummy + penyimpanan lokal. Nanti diganti Supabase (docs/04 Tech Stack.md).
 
 export const MOODS = ["😩", "😕", "😐", "🙂", "😎"] as const;
@@ -8,7 +10,7 @@ export type Foto = { awal?: string; depan?: string; kiri?: string; kanan?: strin
 export type Sesi = {
   id: string;
   tanggal: string; // ISO, jam mulai
-  program: "A" | "B";
+  program: ProgramId;
   durasi: number; // detik, terkunci saat gerakan selesai
   berat: number | null;
   moodAwal: Mood;

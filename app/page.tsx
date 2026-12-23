@@ -25,13 +25,13 @@ import {
   simpanSesi,
   type Sesi,
 } from "@/lib/data";
-import { PROGRAMS } from "@/lib/program";
+import { ID_PROGRAM, PROGRAMS, type ProgramId } from "@/lib/program";
 
 export default function Beranda() {
   const akun = useAkun();
   const boleh = useWajibMasuk("teman", true);
   const [sesi, setSesi] = useState<Sesi[] | null>(() => (akun.demo ? riwayatDemo() : null));
-  const [pilih, setPilih] = useState<"A" | "B">("A");
+  const [pilih, setPilih] = useState<ProgramId>("A");
   const [galat, setGalat] = useState("");
   const [membatalkan, setMembatalkan] = useState(false);
   const [hariDipilih, setHariDipilih] = useState<Date | null>(null);
@@ -269,7 +269,7 @@ export default function Beranda() {
           <>
           <fieldset className="mt-5 grid min-w-0 gap-3">
             <legend className="sr-only">Pilih program</legend>
-            {(["A", "B"] as const).map((id) => {
+            {ID_PROGRAM.map((id) => {
               const p = PROGRAMS[id];
               const aktif = pilih === id;
               return (
@@ -417,7 +417,7 @@ export default function Beranda() {
 }
 
 /** Daftar gerakan unik satu program, dengan GIF kecil dan durasinya. */
-function DaftarGerakan({ programId }: { programId: "A" | "B" }) {
+function DaftarGerakan({ programId }: { programId: ProgramId }) {
   const p = PROGRAMS[programId];
   const unik = new Map<string, { durasi: number; kali: number }>();
   for (const g of p.gerakan) {

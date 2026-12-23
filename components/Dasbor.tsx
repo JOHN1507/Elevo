@@ -4,6 +4,7 @@ import { useState } from "react";
 import { STATUS, jam, tgl } from "./DaftarRiwayat";
 import { Figur, Pil } from "./ui";
 import { formatDurasi, type Sesi } from "@/lib/data";
+import { PROGRAMS, type ProgramId } from "@/lib/program";
 
 /* ---------- Langkah sesi hari ini ---------- */
 
@@ -88,6 +89,12 @@ const WARNA_STATUS: Record<Sesi["status"], "api" | "sah" | "bata" | "abu"> = {
   berjalan: "abu",
 };
 
+const WARNA_PROGRAM: Record<ProgramId, string> = {
+  A: "bg-api-lembut text-api-teks",
+  B: "bg-sah-lembut text-sah",
+  C: "bg-bata-lembut text-bata",
+};
+
 export function TabelSesi({ list }: { list: Sesi[] }) {
   if (!list.length) return <p className="text-tinta-2">Belum ada sesi.</p>;
   return (
@@ -116,13 +123,11 @@ export function TabelSesi({ list }: { list: Sesi[] }) {
                   <span className="inline-flex items-center gap-2">
                     <span
                       aria-hidden="true"
-                      className={`angka grid h-7 w-7 place-items-center rounded-lg text-base font-extrabold ${
-                        s.program === "A" ? "bg-api-lembut text-api-teks" : "bg-sah-lembut text-sah"
-                      }`}
+                      className={`angka grid h-7 w-7 place-items-center rounded-lg text-base font-extrabold ${WARNA_PROGRAM[s.program]}`}
                     >
                       {s.program}
                     </span>
-                    <span className="hidden sm:inline">{s.program === "A" ? "Full Body" : "Fat Burn"}</span>
+                    <span className="hidden sm:inline">{PROGRAMS[s.program].judul}</span>
                     <span className="sm:hidden">{jalan ? "" : `${Math.round(s.durasi / 60)} mnt`}</span>
                   </span>
                 </td>
