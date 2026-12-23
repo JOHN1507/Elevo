@@ -16,6 +16,8 @@ export type Sesi = {
   program: ProgramId;
   durasi: number; // detik, terkunci saat gerakan selesai
   berat: number | null;
+  /** true kalau tidak ada timbangan dan berat adalah perkiraan. */
+  beratKira?: boolean;
   moodAwal: Mood;
   moodAkhir: Mood;
   catatan?: string;

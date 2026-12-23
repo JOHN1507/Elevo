@@ -134,7 +134,15 @@ export function TabelSesi({ list }: { list: Sesi[] }) {
                   </span>
                 </td>
                 <td className="hidden py-3 pr-3 tabular-nums sm:table-cell">{jalan ? "–" : formatDurasi(s.durasi)}</td>
-                <td className="hidden py-3 pr-3 tabular-nums sm:table-cell">{s.berat !== null ? `${s.berat.toFixed(1)} kg` : "–"}</td>
+                <td className="hidden py-3 pr-3 tabular-nums sm:table-cell">{s.berat !== null ? (
+                    <span title={s.beratKira ? "Perkiraan, tanpa timbangan" : undefined}>
+                      {s.beratKira ? "≈ " : ""}
+                      {s.berat.toFixed(1)} kg
+                    </span>
+                  ) : (
+                    "–"
+                  )}
+                </td>
                 <td className="hidden py-3 pr-3 text-base md:table-cell" aria-label={`Mood ${artiMood(s.moodAwal)} jadi ${artiMood(s.moodAkhir)}`}>
                   <span className="flex items-center gap-1">
                     <WajahMood mood={s.moodAwal} className="h-7 w-7" />
@@ -333,7 +341,7 @@ export function BatangKecil({ data }: { data: { mulai: Date; menit: number }[] }
 /* ---------- Grafik berat mingguan ---------- */
 
 export function GrafikBerat({ data }: { data: { minggu: Date; rata: number }[] }) {
-  if (data.length < 2) return <p className="text-sm text-tinta-2">Grafik muncul setelah dua minggu data.</p>;
+  if (data.length < 2) return <GrafikBeratAwal data={data} />;
   const W = 320;
   const H = 150;
   const pad = { l: 8, r: 8, t: 26, b: 26 };
@@ -362,6 +370,73 @@ export function GrafikBerat({ data }: { data: { minggu: Date; rata: number }[] }
             </text>
             <text x={x(i)} y={H - 6} textAnchor="middle" fontSize="10" fill="var(--color-tinta-2)">
               {d.minggu.toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
+            </text>
+          </g>
+        ))}
+      </svg>
+    </figure>
+  );
+}
+
+/** Belum cukup data: grafik tetap tampil sebagai garis datar di 4 minggu terakhir. */
+function GrafikBeratAwal({ data }: { data: { minggu: Date; rata: number }[] }) {
+  const W = 320;
+  const H = 150;
+  const pad = { l: 8, r: 8, t: 26, b: 26 };
+  const senin = new Date();
+  senin.setHours(0, 0, 0, 0);
+  senin.setDate(senin.getDate() - ((senin.getDay() + 6) % 7));
+  const minggu = Array.from({ length: 4 }, (_, i) => {
+    const d = new Date(senin);
+    d.setDate(d.getDate() - (3 - i) * 7);
+    return d;
+  });
+  const x = (i: number) => pad.l + (i / (minggu.length - 1)) * (W - pad.l - pad.r);
+  const yTengah = pad.t + (H - pad.t - pad.b) / 2;
+  const satu = data[0];
+  // Titik data satu-satunya ditaruh di minggunya; kalau di luar 4 minggu, di minggu terakhir.
+  const posisi = satu ? Math.max(0, minggu.findIndex((m) => m.getTime() === new Date(satu.minggu).setHours(0, 0, 0, 0))) : -1;
+  const iTitik = satu ? (posisi >= 0 ? posisi : minggu.length - 1) : -1;
+
+  return (
+    <figure>
+      <figcaption className="text-sm text-tinta-2">
+        {satu ? (
+          <>
+            Rata-rata minggu ini <strong className="text-tinta">{satu.rata.toFixed(1)} kg</strong>. Naik turunnya terlihat
+            mulai minggu depan.
+          </>
+        ) : (
+          "Belum ada data berat. Garis terisi setelah sesi pertama."
+        )}
+      </figcaption>
+      <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full overflow-visible" role="img" aria-label="Grafik rata-rata berat mingguan, belum cukup data">
+        {[0.25, 0.5, 0.75].map((f) => (
+          <line key={f} x1={pad.l} x2={W - pad.r} y1={pad.t + f * (H - pad.t - pad.b)} y2={pad.t + f * (H - pad.t - pad.b)} stroke="var(--color-garis)" strokeWidth="1" />
+        ))}
+        <path
+          d={`M${x(0)},${yTengah} L${x(minggu.length - 1)},${yTengah}`}
+          fill="none"
+          stroke={satu ? "var(--color-tinta)" : "var(--color-tinta-2)"}
+          strokeWidth="2.5"
+          strokeDasharray={satu ? undefined : "6 6"}
+          strokeLinecap="round"
+          opacity={satu ? 1 : 0.5}
+        />
+        {minggu.map((m, i) => (
+          <g key={i}>
+            {i === iTitik ? (
+              <>
+                <circle cx={x(i)} cy={yTengah} r="4" fill="var(--color-kertas)" stroke="var(--color-tinta)" strokeWidth="2.5" />
+                <text x={x(i)} y={yTengah - 10} textAnchor={i === minggu.length - 1 ? "end" : "middle"} fontSize="11" fontWeight="700" fill="var(--color-tinta)">
+                  {satu!.rata.toFixed(1)}
+                </text>
+              </>
+            ) : satu ? null : (
+              <circle cx={x(i)} cy={yTengah} r="3" fill="var(--color-garis)" />
+            )}
+            <text x={x(i)} y={H - 6} textAnchor="middle" fontSize="10" fill="var(--color-tinta-2)">
+              {m.toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
             </text>
           </g>
         ))}

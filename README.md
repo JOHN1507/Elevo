@@ -12,9 +12,9 @@ Web app (PWA) untuk latihan bodyweight di rumah, dengan bukti latihan. Satu oran
 - **Beranda**: streak api, minggu berjalan (sah, rest day, bolong), sisa kartu bolong, pilihan Program A (Full Body), B (Fat Burn), C (Kaki dan Bokong), atau D (Lengan), riwayat mood. Jadwal hari dan jam bisa diatur.
 - **Sesi latihan**, 7 langkah:
   1. Mood sebelum latihan
-  2. Foto awal dari kamera, lalu timer mulai dengan jam server
-  3. Player gerakan dengan GIF anatomi, timer, istirahat, pause, skip, ulang, low impact, dan suara instruktur (suara bawaan HP berbahasa Indonesia, bip hitung mundur; bisa dimatikan dengan tombol speaker)
-  4. Berat hari ini (boleh dilewati, tidak menentukan sah)
+  2. Berat badan, wajib. Timbang dulu; kalau tidak ada timbangan, isi perkiraan (ditandai ≈ untuk pemantau). Server menolak sesi tanpa berat.
+  3. Foto awal dari kamera, lalu timer mulai dengan jam server
+  4. Player gerakan dengan GIF anatomi, timer, istirahat, pause, skip, ulang, low impact, dan suara instruktur (suara bawaan HP berbahasa Indonesia, bip hitung mundur; bisa dimatikan dengan tombol speaker)
   5. Foto bukti depan, kiri, kanan dengan garis panduan posisi dan timer 5 detik
   6. Mood sesudah latihan dan catatan singkat
   7. Daftar syarat sesi sah. Server memeriksa ulang semua syarat sebelum menerima sesi.
@@ -55,7 +55,7 @@ Buka http://localhost:3000. Kamera butuh HTTPS atau localhost. Kalau kamera tida
 ### 1. Supabase
 
 1. Buat project di [supabase.com](https://supabase.com).
-2. Buka SQL Editor, lalu jalankan isi `supabase/migrations/0001_init.sql`, `0002_izin.sql`, dan `0003_saran.sql` berurutan. File ini membuat tabel, aturan akses (RLS), bucket foto privat, dan cron penanda sesi tidak sah.
+2. Buka SQL Editor, lalu jalankan isi `supabase/migrations/0001_init.sql`, `0002_izin.sql`, `0003_saran.sql`, `0004_program_c.sql`, `0005_program_d.sql`, dan `0006_berat_wajib.sql` berurutan. File ini membuat tabel, aturan akses (RLS), bucket foto privat, dan cron penanda sesi tidak sah.
 3. Authentication > URL Configuration: isi Site URL dengan alamat situs (misalnya `https://elevo-coral.vercel.app`), supaya link konfirmasi dan atur ulang password mengarah ke Elevo.
 4. Project Settings > API: salin Project URL, anon key, dan service_role key.
 

@@ -494,7 +494,7 @@ function DetailHari({ d, sesi, jadwal, hariIni }: { d: Date; sesi: Sesi[]; jadwa
               <span className="text-sm text-kertas/75">
                 Program {s.program}
                 {s.status !== "berjalan" && s.status !== "tidak_sah" && `, ${Math.round(s.durasi / 60)} menit`}
-                {s.berat !== null && `, ${s.berat.toFixed(1)} kg`}
+                {s.berat !== null && `, ${s.beratKira ? "≈" : ""}${s.berat.toFixed(1)} kg`}
                 <span className="block">{STATUS_HARI[s.status]}</span>
               </span>
               <span className="flex shrink-0 gap-0.5" aria-label={`Mood ${artiMood(s.moodAwal)} jadi ${artiMood(s.moodAkhir)}`}>

@@ -32,7 +32,7 @@ export function DaftarRiwayat({ list }: { list: Sesi[] }) {
           <p className="flex-1 text-sm text-tinta-2">
             Program {s.program}
             {s.status !== "berjalan" && s.status !== "tidak_sah" && `, ${Math.round(s.durasi / 60)} menit`}
-            {s.berat !== null && `, ${s.berat.toFixed(1)} kg`}
+            {s.berat !== null && `, ${s.beratKira ? "≈" : ""}${s.berat.toFixed(1)} kg`}
           </p>
           <p className="flex gap-0.5" aria-label={`Mood ${artiMood(s.moodAwal)} jadi ${artiMood(s.moodAkhir)}`}>
             <WajahMood mood={s.moodAwal} className="h-7 w-7" />

@@ -15,12 +15,12 @@ import { hapusProgres, Player } from "./Player";
 import { Memuat, MoodPicker, Shell, Tombol } from "./ui";
 
 type Langkah = "mood-awal" | "foto-awal" | "gerak" | "berat" | "foto-bukti" | "mood-akhir" | "kirim" | "terkirim";
-const URUTAN: Langkah[] = ["mood-awal", "foto-awal", "gerak", "berat", "foto-bukti", "mood-akhir", "kirim"];
+const URUTAN: Langkah[] = ["mood-awal", "berat", "foto-awal", "gerak", "foto-bukti", "mood-akhir", "kirim"];
 const JUDUL: Record<Langkah, string> = {
   "mood-awal": "Gimana rasanya sebelum mulai?",
   "foto-awal": "Foto awal",
   gerak: "",
-  berat: "Berat hari ini",
+  berat: "Berat badan hari ini",
   "foto-bukti": "Foto bukti",
   "mood-akhir": "Gimana rasanya sekarang?",
   kirim: "Cek sebelum kirim",
@@ -45,8 +45,11 @@ export function Sesi({ programId }: { programId?: string }) {
   const [moodAkhir, setMoodAkhir] = useState<Mood>();
   const [catatan, setCatatan] = useState("");
   const [foto, setFoto] = useState<Foto>({});
-  const [berat, setBerat] = useState(67.4);
-  const [isiBerat, setIsiBerat] = useState(true);
+  // Berat wajib di tiap sesi. Angka diisi dari sesi terakhir, tapi sumbernya harus dipilih ulang tiap sesi.
+  const [berat, setBerat] = useState<number | null>(null);
+  const [sumberBerat, setSumberBerat] = useState<"timbang" | "kira" | null>(null);
+  const beratOk = berat !== null && berat >= 20 && berat <= 250 && sumberBerat !== null;
+  const [beratTersimpan, setBeratTersimpan] = useState(false);
   const [sisiAktif, setSisiAktif] = useState<(typeof SISI)[number]>("depan");
   const mulai = useRef<number>(0);
   const [durasi, setDurasi] = useState<number | null>(null);
@@ -77,7 +80,14 @@ export function Sesi({ programId }: { programId?: string }) {
             setGerakSelesai(true);
             setDurasi(s.durasi);
           }
-          setLangkah(!s.fotoPath?.awal ? "foto-awal" : !s.selesaiGerak ? "gerak" : "berat");
+          if (s.berat !== null) {
+            setBerat(s.berat);
+            setSumberBerat(s.beratKira ? "kira" : "timbang");
+            setBeratTersimpan(true);
+          }
+          setLangkah(
+            s.berat === null ? "berat" : !s.fotoPath?.awal ? "foto-awal" : !s.selesaiGerak ? "gerak" : "foto-bukti",
+          );
         }
       } catch (e) {
         setGalat(pesanError(e));
@@ -91,7 +101,7 @@ export function Sesi({ programId }: { programId?: string }) {
       setDurasi(Math.round((Date.now() - mulai.current) / 1000));
       setGerakSelesai(true);
       if (sesiId) hapusProgres(sesiId);
-      setLangkah("berat");
+      setLangkah("foto-bukti");
       return;
     }
     try {
@@ -100,7 +110,7 @@ export function Sesi({ programId }: { programId?: string }) {
       setGerakSelesai(true);
       hapusProgres(sesiId!);
       setGalatGerak("");
-      setLangkah("berat");
+      setLangkah("foto-bukti");
     } catch (e) {
       setGalatGerak(pesanError(e));
     }
@@ -152,6 +162,10 @@ export function Sesi({ programId }: { programId?: string }) {
     try {
       const s = sesiId ? { id: sesiId } : await repo.mulaiSesi(program.id, moodAwal!);
       setSesiId(s.id);
+      if (!beratTersimpan) {
+        await repo.isiBerat(s.id, berat!, sumberBerat === "kira");
+        setBeratTersimpan(true);
+      }
       await repo.simpanFoto(s.id, uid, "awal", url);
       repo.beriTahu("mulai", s.id);
       setLangkah("gerak");
@@ -175,6 +189,7 @@ export function Sesi({ programId }: { programId?: string }) {
 
   const syarat = [
     { label: "Mood sebelum latihan", ok: !!moodAwal },
+    { label: "Berat badan", ok: beratOk },
     { label: "Foto awal", ok: !!foto.awal },
     { label: "Semua gerakan sampai timer habis", ok: gerakSelesai },
     { label: "Foto bukti depan, kiri, kanan", ok: !!(foto.depan && foto.kiri && foto.kanan) },
@@ -190,7 +205,8 @@ export function Sesi({ programId }: { programId?: string }) {
         tanggal: new Date(mulai.current).toISOString(),
         program: program.id,
         durasi,
-        berat: isiBerat ? berat : null,
+        berat,
+        beratKira: sumberBerat === "kira",
         moodAwal,
         moodAkhir,
         catatan: catatan.trim() || undefined,
@@ -206,7 +222,7 @@ export function Sesi({ programId }: { programId?: string }) {
     try {
       const sisa = await repo.kirimAntrean();
       if (sisa > 0) throw new Error(`${sisa} foto belum terunggah. Periksa koneksi internet, lalu coba kirim lagi.`);
-      await repo.kirimSesi(sesiId!, moodAkhir, isiBerat ? berat : null, catatan);
+      await repo.kirimSesi(sesiId!, moodAkhir, berat, catatan);
       repo.beriTahu("selesai", sesiId!);
       setLangkah("terkirim");
     } catch (e) {
@@ -286,8 +302,8 @@ export function Sesi({ programId }: { programId?: string }) {
               Program {program.id}, {program.judul}. {program.menit} menit, {program.ringkas}.
             </p>
             <MoodPicker value={moodAwal} onChange={setMoodAwal} label="Mood sebelum latihan" />
-            <Tombol className="mt-auto" disabled={!moodAwal} onClick={() => setLangkah("foto-awal")}>
-              Lanjut ke foto awal
+            <Tombol className="mt-auto" disabled={!moodAwal} onClick={() => setLangkah("berat")}>
+              Lanjut ke berat badan
             </Tombol>
           </>
         )}
@@ -298,12 +314,43 @@ export function Sesi({ programId }: { programId?: string }) {
 
         {langkah === "berat" && (
           <>
-            <p className="text-tinta-2">
-              Durasi terkunci di <strong className="text-tinta">{formatDurasi(durasi ?? 0)}</strong>. Angka berat tidak
-              menentukan sesi sah atau tidak.
-            </p>
-            <div className={`mt-8 flex items-center justify-between gap-3 ${isiBerat ? "" : "opacity-30"}`}>
-              <Stepper label="Kurangi 0,1 kg" onClick={() => setBerat((b) => Math.round((b - 0.1) * 10) / 10)} disabled={!isiBerat}>
+            <div className="tetap-terang flex gap-3 rounded-2xl bg-api-lembut p-4 text-tinta">
+              <svg viewBox="0 0 24 24" className="mt-0.5 h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <rect x="3.5" y="4" width="17" height="16" rx="4" />
+                <path d="M8.5 9.5a4.5 4.5 0 0 1 7 0M12 9.5l1.5-2" />
+              </svg>
+              <p className="text-sm">
+                <strong>Timbang dulu sebelum latihan.</strong> Kalau tidak ada timbangan, isi perkiraan beratmu hari ini.
+                Berat wajib diisi supaya sesi bisa dikirim.
+              </p>
+            </div>
+
+            <fieldset className="mt-6">
+              <legend className="font-bold">Angka ini dari</legend>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                {(
+                  [
+                    ["timbang", "Timbangan"],
+                    ["kira", "Perkiraan"],
+                  ] as const
+                ).map(([v, teks]) => (
+                  <button
+                    key={v}
+                    type="button"
+                    aria-pressed={sumberBerat === v}
+                    onClick={() => setSumberBerat(v)}
+                    className={`rounded-2xl px-3 py-3 font-bold transition ${
+                      sumberBerat === v ? "bg-tinta text-kertas" : "bg-kertas text-tinta"
+                    }`}
+                  >
+                    {teks}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <div className="mt-6 flex items-center justify-between gap-3">
+              <Stepper label="Kurangi 0,1 kg" onClick={() => setBerat((b) => Math.round(((b ?? 60) - 0.1) * 10) / 10)}>
                 −
               </Stepper>
               <label className="flex items-baseline gap-2">
@@ -314,23 +361,44 @@ export function Sesi({ programId }: { programId?: string }) {
                   step="0.1"
                   min="20"
                   max="250"
-                  value={berat}
-                  disabled={!isiBerat}
-                  onChange={(e) => setBerat(Number(e.target.value))}
-                  className="angka w-[4.2ch] bg-transparent text-center text-8xl font-extrabold outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+                  placeholder="0.0"
+                  value={berat ?? ""}
+                  onChange={(e) => setBerat(e.target.value === "" ? null : Number(e.target.value))}
+                  className="angka w-[4.2ch] bg-transparent text-center text-8xl font-extrabold outline-none placeholder:text-tinta-2/40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
                 />
                 <span className="text-2xl font-bold text-tinta-2">kg</span>
               </label>
-              <Stepper label="Tambah 0,1 kg" onClick={() => setBerat((b) => Math.round((b + 0.1) * 10) / 10)} disabled={!isiBerat}>
+              <Stepper label="Tambah 0,1 kg" onClick={() => setBerat((b) => Math.round(((b ?? 60) + 0.1) * 10) / 10)}>
                 +
               </Stepper>
             </div>
-            <label className="mt-8 flex items-center gap-3 text-tinta-2">
-              <input type="checkbox" checked={!isiBerat} onChange={(e) => setIsiBerat(!e.target.checked)} className="size-5 accent-tinta" />
-              Tidak menimbang hari ini
-            </label>
-            <Tombol className="mt-auto" onClick={() => setLangkah("foto-bukti")}>
-              Lanjut ke foto bukti
+            <p className="mt-3 h-5 text-center text-sm text-bata" role="alert">
+              {berat !== null && (berat < 20 || berat > 250) ? "Isi berat antara 20 dan 250 kg." : ""}
+            </p>
+
+            {galat && <p className="mt-2 text-bata" role="alert">{galat}</p>}
+            <Tombol
+              className="mt-auto"
+              disabled={!beratOk || !!sibuk}
+              onClick={async () => {
+                // Sesi lama yang dilanjutkan: simpan berat sekarang, lalu ke langkah yang belum selesai.
+                if (sesiId && !demo) {
+                  setSibuk("Menyimpan berat…");
+                  setGalat("");
+                  try {
+                    await repo.isiBerat(sesiId, berat!, sumberBerat === "kira");
+                    setBeratTersimpan(true);
+                    setLangkah(!foto.awal ? "foto-awal" : !gerakSelesai ? "gerak" : "foto-bukti");
+                  } catch (e) {
+                    setGalat(pesanError(e));
+                  }
+                  setSibuk("");
+                  return;
+                }
+                setLangkah("foto-awal");
+              }}
+            >
+              {!sumberBerat ? "Pilih timbangan atau perkiraan" : "Lanjut ke foto awal"}
             </Tombol>
           </>
         )}
@@ -413,8 +481,16 @@ export function Sesi({ programId }: { programId?: string }) {
             </ul>
             <dl className="mt-6 grid grid-cols-3 gap-2 text-center">
               <Ringkas label="Durasi" nilai={formatDurasi(durasi ?? 0)} />
-              <Ringkas label="Berat" nilai={isiBerat ? berat.toFixed(1) : "–"} />
-              <Ringkas label="Mood" nilai={`${moodAwal ?? "?"}${moodAkhir ?? "?"}`} />
+              <Ringkas label={sumberBerat === "kira" ? "Berat (kira)" : "Berat"} nilai={berat !== null ? berat.toFixed(1) : "–"} />
+              <Ringkas
+                label="Mood"
+                nilai={
+                  <span className="flex justify-center gap-1">
+                    <WajahMood mood={moodAwal} className="h-8 w-8" />
+                    <WajahMood mood={moodAkhir} className="h-8 w-8" />
+                  </span>
+                }
+              />
             </dl>
             <div className="mt-auto pt-6">
               {kurang.length > 0 && (
@@ -456,7 +532,7 @@ function Stepper({
   );
 }
 
-function Ringkas({ label, nilai }: { label: string; nilai: string }) {
+function Ringkas({ label, nilai }: { label: string; nilai: React.ReactNode }) {
   return (
     <div className="rounded-2xl bg-kertas py-3">
       <dt className="text-sm text-tinta-2">{label}</dt>

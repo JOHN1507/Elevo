@@ -3,10 +3,11 @@ import { Api } from "@/components/ui";
 import { ID_PROGRAM, PROGRAMS } from "@/lib/program";
 
 const LANGKAH = [
+  { judul: "Timbang badan", isi: "Berat badan wajib diisi sebelum latihan. Tidak ada timbangan? Isi perkiraanmu." },
   { judul: "Pilih program", isi: "Full Body 13 menit, Fat Burn 15 menit, Kaki dan Bokong 15 menit, atau Lengan 12 menit. Semua gerakan tanpa alat." },
   { judul: "Foto awal", isi: "Timer baru jalan setelah foto awal diambil, jadi jam mulainya tercatat." },
   { judul: "Ikuti gerakan", isi: "Tiap gerakan ada contoh animasinya, hitung mundur, dan jeda istirahat." },
-  { judul: "Foto bukti, lalu kirim", isi: "Tiga foto badan (depan, kiri, kanan), berat badan, dan mood sesudah latihan." },
+  { judul: "Foto bukti, lalu kirim", isi: "Tiga foto badan (depan, kiri, kanan) dan mood sesudah latihan." },
   { judul: "Pemantau mengecek", isi: "Temanmu melihat durasi dan fotonya, lalu menyetujui atau minta ulang." },
 ];
 

@@ -319,8 +319,8 @@ function KartuCek({ s, onUbah }: { s: Sesi; onUbah: (id: string, st: "disetujui"
           <dd className="angka text-4xl font-bold">{formatDurasi(s.durasi)}</dd>
         </div>
         <div>
-          <dt className="text-sm text-tinta-2">Berat</dt>
-          <dd className="angka text-4xl font-bold">{s.berat !== null ? s.berat.toFixed(1) : "–"}</dd>
+          <dt className="text-sm text-tinta-2">{s.beratKira ? "Berat (perkiraan)" : "Berat"}</dt>
+          <dd className="angka text-4xl font-bold">{s.berat !== null ? `${s.beratKira ? "≈" : ""}${s.berat.toFixed(1)}` : "–"}</dd>
         </div>
       </dl>
 

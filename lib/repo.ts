@@ -15,6 +15,7 @@ type BarisSesi = {
   selesai_gerak_at: string | null;
   durasi: number | null;
   berat: number | null;
+  berat_kira?: boolean;
   mood_awal: Mood;
   mood_akhir: Mood | null;
   catatan: string | null;
@@ -31,6 +32,7 @@ function keSesi(r: BarisSesi): Sesi {
     program: r.program,
     durasi: r.durasi ?? 0,
     berat: r.berat === null ? null : Number(r.berat),
+    beratKira: !!r.berat_kira,
     moodAwal: r.mood_awal,
     moodAkhir: (r.mood_akhir ?? r.mood_awal) as Mood,
     catatan: r.catatan ?? undefined,
@@ -66,6 +68,11 @@ export async function mulaiSesi(program: ProgramId, mood: Mood): Promise<Sesi> {
 
 export async function selesaiGerak(sesiId: string): Promise<number> {
   return cek(sb().rpc("selesai_gerak", { p_sesi: sesiId })) as Promise<number>;
+}
+
+/** Berat badan wajib, disimpan sebelum latihan. kira = tanpa timbangan. */
+export async function isiBerat(sesiId: string, berat: number, kira: boolean) {
+  await cek(sb().rpc("isi_berat", { p_sesi: sesiId, p_berat: berat, p_kira: kira }));
 }
 
 export async function kirimSesi(sesiId: string, moodAkhir: Mood, berat: number | null, catatan: string) {
