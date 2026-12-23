@@ -3,16 +3,19 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 /**
- * Api streak yang hidup: makin panjang streak, makin gembira wajahnya, makin besar nyalanya.
+ * Api streak yang hidup, lengkap dengan tangan, kaki, dan kostum olahraga.
+ * Makin panjang streak, makin gembira wajahnya, makin besar nyalanya, makin heboh gayanya.
  * Sesekali api menggebu (menyembur besar dengan percikan); diketuk juga bisa.
  *
  * Tingkat:
- * 0  streak 0      ngantuk, nyala kecil dan redup
- * 1  1 sampai 2    senyum tipis
- * 2  3 sampai 6    senyum lebar, pipi merah
- * 3  7 sampai 13   mata ^ ^, mulut terbuka
- * 4  14 sampai 29  tertawa, lidah api di samping, percikan
- * 5  30 ke atas    mata bintang, nyala paling besar, cahaya
+ * 0  streak 0      tidur, tangan menggantung, tanpa kostum
+ * 1  1 sampai 2    senyum tipis, ikat kepala dan sepatu
+ * 2  3 sampai 6    senyum lebar, melambai
+ * 3  7 sampai 13   mata ^ ^, tinju ke atas
+ * 4  14 sampai 29  tertawa, dua tangan diangkat, lidah api dan percikan
+ * 5  30 ke atas    kacamata hitam dan jubah, nyala paling besar
+ *
+ * pose "juara": mengangkat piala, untuk layar kemenangan setelah sesi terkirim.
  */
 export function tingkatApi(streak: number) {
   if (streak <= 0) return 0;
@@ -31,14 +34,23 @@ const TUBUH = "M32 2c4 13 20 21 20 41a20 20 0 0 1-40 0c0-11 6-16 9-23 2 8 5 11 8
 const INTI = "M32 40c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-10 1 3 2 4 3 4-1-4 0-8 2-11z";
 const LIDAH = "M14 34c-5 6-7 13-2 20 1-5 3-8 7-10-4-2-5-6-5-10z";
 const TINTA = "#172a3a";
+const KULIT = "#c47a00";
+const TEAL = "#0f9b88";
+const TEAL_TUA = "#0a7366";
+
+type Pose = "turun" | "lambai" | "tinju" | "angkat" | "piala";
+
+// Lengan: [jalur kiri, tangan kiri, jalur kanan, tangan kanan]
+const LENGAN: Record<Pose, [string, [number, number], string, [number, number]]> = {
+  turun: ["M16 48Q9 52 8 59", [8, 59], "M48 48Q55 52 56 59", [56, 59]],
+  lambai: ["M16 48Q9 52 8 59", [8, 59], "M48 47Q56 42 58 33", [58, 32]],
+  tinju: ["M16 48Q9 52 8 59", [8, 59], "M48 47Q57 41 56 30", [56, 29]],
+  angkat: ["M16 47Q4 42 3 24", [3, 23], "M48 47Q60 42 61 24", [61, 23]],
+  piala: ["M16 46Q1 26 24 1", [24, 1], "M48 46Q63 26 40 1", [40, 1]],
+};
 
 function Bintang({ x, y }: { x: number; y: number }) {
-  return (
-    <path
-      d={`M${x} ${y - 3.4}l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z`}
-      fill={TINTA}
-    />
-  );
+  return <path d={`M${x} ${y - 3.4}l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z`} fill={TINTA} />;
 }
 
 function Wajah({ tingkat, gebu }: { tingkat: number; gebu: boolean }) {
@@ -51,10 +63,15 @@ function Wajah({ tingkat, gebu }: { tingkat: number; gebu: boolean }) {
       ) : tingkat === 0 ? (
         <path d="M23.5 45q2.5 1.8 5 0M35.5 45q2.5 1.8 5 0" fill="none" stroke={TINTA} strokeWidth="1.6" strokeLinecap="round" />
       ) : tingkat >= 5 ? (
-        <>
-          <Bintang x={26} y={44.5} />
-          <Bintang x={38} y={44.5} />
-        </>
+        <g>
+          {/* Kacamata hitam dengan kilau */}
+          <path d="M14.5 42.5h7M42.5 42.5h7" stroke={TINTA} strokeWidth="1.4" strokeLinecap="round" />
+          <rect x="20.5" y="40.5" width="10" height="6.5" rx="2.6" fill="#0d1620" />
+          <rect x="33.5" y="40.5" width="10" height="6.5" rx="2.6" fill="#0d1620" />
+          <path d="M30.5 42.6q1.5-1.2 3 0" fill="none" stroke="#0d1620" strokeWidth="1.4" />
+          <path d="M22.5 45l3-3M35.5 45l3-3" stroke="#fff" strokeWidth="1" strokeLinecap="round" opacity="0.75" />
+          <Bintang x={42.5} y={41} />
+        </g>
       ) : tingkat >= 3 ? (
         <path d="M23.5 46q2.5-3.4 5 0M35.5 46q2.5-3.4 5 0" fill="none" stroke={TINTA} strokeWidth="1.8" strokeLinecap="round" />
       ) : (
@@ -73,8 +90,8 @@ function Wajah({ tingkat, gebu }: { tingkat: number; gebu: boolean }) {
       {/* Pipi */}
       {pipi && (
         <>
-          <ellipse cx="21.5" cy="49.5" rx="2.6" ry="1.5" fill="#f28b6d" opacity="0.6" />
-          <ellipse cx="42.5" cy="49.5" rx="2.6" ry="1.5" fill="#f28b6d" opacity="0.6" />
+          <ellipse cx="20.5" cy="50" rx="2.6" ry="1.5" fill="#f28b6d" opacity="0.6" />
+          <ellipse cx="43.5" cy="50" rx="2.6" ry="1.5" fill="#f28b6d" opacity="0.6" />
         </>
       )}
 
@@ -97,8 +114,45 @@ function Wajah({ tingkat, gebu }: { tingkat: number; gebu: boolean }) {
   );
 }
 
-export function ApiStreak({ streak, className = "h-36 w-auto", kecil = false }: { streak: number; className?: string; kecil?: boolean }) {
-  const tingkat = tingkatApi(streak);
+function Sepatu({ x }: { x: number }) {
+  return (
+    <g>
+      <path d={`M${x - 6} 70.5h8.5a3.5 3.5 0 0 1 3.5 3.5v.5h-15v-.5a3.5 3.5 0 0 1 3-3.5z`} fill="#fff" />
+      <rect x={x - 6} y="74" width="15" height="2" rx="1" fill={TINTA} />
+      <path d={`M${x - 4} 73q3-2.4 7-1.4`} fill="none" stroke={TEAL} strokeWidth="1.2" strokeLinecap="round" />
+    </g>
+  );
+}
+
+function Piala() {
+  return (
+    <g className="apistreak-piala">
+      <path d="M23 -16a4.5 4.5 0 0 0 0 8M41 -16a4.5 4.5 0 0 1 0 8" fill="none" stroke="#e0a100" strokeWidth="2" strokeLinecap="round" />
+      <path d="M23 -21h18v4a9 9 0 0 1-18 0z" fill="#ffc93c" />
+      <path d="M23 -21h18v2.2h-18z" fill="#e0a100" />
+      <path d="M32 -17.5l1.2 2.5 2.7.4-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.4z" fill="#fff6c8" />
+      <path d="M26 -15q0 5 4 7" fill="none" stroke="#fff" strokeWidth="1" strokeLinecap="round" opacity="0.6" />
+      <rect x="30.5" y="-8" width="3" height="5" fill="#e0a100" />
+      <rect x="26" y="-3.5" width="12" height="4" rx="1" fill="#8a5a1a" />
+    </g>
+  );
+}
+
+export function ApiStreak({
+  streak,
+  className = "h-36 w-auto",
+  kecil = false,
+  pose,
+}: {
+  streak: number;
+  className?: string;
+  kecil?: boolean;
+  /** "juara": mengangkat piala untuk layar kemenangan. */
+  pose?: "juara";
+}) {
+  const juara = pose === "juara";
+  const tingkatAsli = tingkatApi(streak);
+  const tingkat = juara ? Math.max(tingkatAsli, 4) : tingkatAsli;
   const [gebu, setGebu] = useState(false);
   const id = useId().replace(/:/g, "");
   const waktu = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -111,7 +165,7 @@ export function ApiStreak({ streak, className = "h-36 w-auto", kecil = false }: 
 
   // Menggebu sendiri sesekali, makin sering kalau streak makin panjang.
   useEffect(() => {
-    if (tingkat === 0) return;
+    if (tingkat === 0 || juara) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const [min, rentang] = JEDA[tingkat];
     let t: ReturnType<typeof setTimeout>;
@@ -124,43 +178,98 @@ export function ApiStreak({ streak, className = "h-36 w-auto", kecil = false }: 
     };
     jadwal(true);
     return () => clearTimeout(t);
-  }, [tingkat, semburkan]);
+  }, [tingkat, juara, semburkan]);
 
-  useEffect(() => () => {
-    if (waktu.current) clearTimeout(waktu.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (waktu.current) clearTimeout(waktu.current);
+    },
+    [],
+  );
 
   const percik = tingkat >= 4 ? 6 : tingkat >= 2 ? 3 : 0;
+  const pose_: Pose = juara ? "piala" : gebu || tingkat >= 4 ? "angkat" : tingkat === 3 ? "tinju" : tingkat === 2 ? "lambai" : "turun";
+  const [jalurL, tanganL, jalurR, tanganR] = LENGAN[pose_];
+  const kostum = tingkat >= 1;
+  const jubah = tingkat >= 5 || juara;
 
   return (
     <button
       type="button"
       onClick={semburkan}
       className={`apistreak block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-api ${className}`}
-      aria-label={tingkat === 0 ? "Api streak masih tidur. Ketuk untuk membangunkan" : "Api streak. Ketuk untuk menyemburkan api"}
+      aria-label={
+        juara
+          ? "Api juara mengangkat piala. Ketuk untuk menyemburkan api"
+          : tingkat === 0
+            ? "Api streak masih tidur. Ketuk untuk membangunkan"
+            : "Api streak. Ketuk untuk menyemburkan api"
+      }
       data-tingkat={tingkat}
       data-gebu={gebu}
+      data-pose={pose_}
     >
-      <svg viewBox="-6 -14 76 98" className="h-full w-auto overflow-visible" aria-hidden="true">
+      <svg viewBox={juara ? "-12 -32 88 112" : "-8 -14 80 94"} className="h-full w-auto overflow-visible" aria-hidden="true">
         <defs>
           <radialGradient id={`cahaya-${id}`}>
             <stop offset="0" stopColor="#ffc24a" stopOpacity="0.55" />
             <stop offset="1" stopColor="#ffc24a" stopOpacity="0" />
           </radialGradient>
+          <clipPath id={`tubuh-${id}`}>
+            <path d={TUBUH} />
+          </clipPath>
         </defs>
 
-        <g style={{ transform: `scale(${UKURAN[tingkat]})`, transformOrigin: "32px 64px" }}>
-          {/* Cahaya di belakang api, tingkat 4 ke atas atau saat menggebu */}
+        <g style={{ transform: `scale(${UKURAN[tingkat]})`, transformOrigin: "32px 76px" }}>
+        <g className={juara ? "apistreak-juara" : undefined}>
+          {/* Cahaya di belakang api */}
           {(tingkat >= 4 || gebu) && <circle className="apistreak-cahaya" cx="32" cy="40" r="40" fill={`url(#cahaya-${id})`} />}
 
+          {/* Jubah pahlawan */}
+          {jubah && (
+            <g className="apistreak-jubah">
+              <path d="M18 42C10 54 6 64 4 74q7-3 10 0 5-4 10 0 4-3 8 0 4-3 8 0 5-4 10 0 3-3 10 0c-2-10-6-20-14-32z" fill="#c8372a" />
+              <path d="M18 42c-5 8-8 15-9 22 6-8 14-10 23-10s17 2 23 10c-1-7-4-14-9-22z" fill="#9e2a20" />
+            </g>
+          )}
+
+          {/* Kaki dan sepatu */}
+          <g className="apistreak-kaki">
+            <path d="M26.5 58.5 25.5 71" stroke={KULIT} strokeWidth="3.6" strokeLinecap="round" />
+            <path d="M37.5 58.5 38.5 71" stroke={KULIT} strokeWidth="3.6" strokeLinecap="round" />
+            {kostum ? (
+              <>
+                <Sepatu x={23.5} />
+                <g style={{ transform: "scaleX(-1)", transformOrigin: "32px 0" }}>
+                  <Sepatu x={23.5} />
+                </g>
+              </>
+            ) : (
+              <>
+                <ellipse cx="24" cy="72.5" rx="4.6" ry="2.4" fill={KULIT} />
+                <ellipse cx="40" cy="72.5" rx="4.6" ry="2.4" fill={KULIT} />
+              </>
+            )}
+          </g>
+
+          {/* Lengan (di belakang badan supaya bahu tertutup) */}
+          <g className="apistreak-lengan apistreak-lengan-l">
+            <path d={jalurL} fill="none" stroke={KULIT} strokeWidth="3.4" strokeLinecap="round" />
+            <circle cx={tanganL[0]} cy={tanganL[1]} r="3.4" fill={kostum ? TEAL : KULIT} />
+            {kostum && <circle cx={tanganL[0]} cy={tanganL[1]} r="3.4" fill="none" stroke={TEAL_TUA} strokeWidth="0.9" />}
+          </g>
+          <g className="apistreak-lengan apistreak-lengan-r">
+            <path d={jalurR} fill="none" stroke={KULIT} strokeWidth="3.4" strokeLinecap="round" />
+            <circle cx={tanganR[0]} cy={tanganR[1]} r="3.4" fill={kostum ? TEAL : KULIT} />
+            {kostum && <circle cx={tanganR[0]} cy={tanganR[1]} r="3.4" fill="none" stroke={TEAL_TUA} strokeWidth="0.9" />}
+          </g>
+
           <g className="apistreak-badan">
-            {/* Lapisan api belakang, lebih tua warnanya */}
             {tingkat >= 2 && (
               <g style={{ transform: "scale(1.16)", transformOrigin: "32px 63px" }}>
                 <path className="apistreak-belakang" d={TUBUH} fill="#e8650c" />
               </g>
             )}
-            {/* Lidah api di samping */}
             {(tingkat >= 4 || gebu) && (
               <>
                 <path className="apistreak-lidah" d={LIDAH} fill="#f2a20c" />
@@ -173,10 +282,32 @@ export function ApiStreak({ streak, className = "h-36 w-auto", kecil = false }: 
             <g className="apistreak-goyang">
               <path d={TUBUH} fill={tingkat === 0 ? "#e8a23a" : "#f2a20c"} />
               <path className="apistreak-inti" d={INTI} fill={tingkat === 0 ? "#f3d9a0" : tingkat >= 4 ? "#fff1b8" : "#ffd67a"} />
-              {tingkat >= 5 && <path d="M32 50c1.2 3 4 4.6 4 8a4 4 0 0 1-8 0c0-2.4 1.6-3.8 2.4-5.4.6 1.2 1.2 1.6 1.6 1.6-.4-1.6 0-3 0-4.2z" fill="#fff" opacity="0.8" />}
-              <Wajah tingkat={tingkat} gebu={gebu} />
+              {tingkat >= 5 && (
+                <path d="M32 50c1.2 3 4 4.6 4 8a4 4 0 0 1-8 0c0-2.4 1.6-3.8 2.4-5.4.6 1.2 1.2 1.6 1.6 1.6-.4-1.6 0-3 0-4.2z" fill="#fff" opacity="0.8" />
+              )}
+              {/* Ikat kepala */}
+              {kostum && (
+                <g>
+                  <g clipPath={`url(#tubuh-${id})`}>
+                    <rect x="0" y="34.5" width="64" height="4.6" fill={TEAL} />
+                    <rect x="0" y="36.2" width="64" height="0.9" fill="#fff" opacity="0.45" />
+                  </g>
+                  <path className="apistreak-pita" d="M14 35.5 6.5 32l2 4.2-4.5 2.6 10-.3z" fill={TEAL} />
+                </g>
+              )}
+              <Wajah tingkat={juara && !gebu ? 4 : tingkat} gebu={gebu} />
             </g>
           </g>
+
+          {juara && <Piala />}
+
+          {/* Tidur: huruf z melayang */}
+          {tingkat === 0 && (
+            <g fill="#fff" fontFamily="var(--font-display)" fontWeight="800" fontStyle="italic">
+              <text className="apistreak-z" x="46" y="18" fontSize="9">z</text>
+              <text className="apistreak-z apistreak-z-2" x="53" y="8" fontSize="7">z</text>
+            </g>
+          )}
 
           {/* Percikan yang naik terus */}
           {Array.from({ length: percik }, (_, i) => (
@@ -214,6 +345,7 @@ export function ApiStreak({ streak, className = "h-36 w-auto", kecil = false }: 
                 />
               );
             })}
+        </g>
         </g>
       </svg>
     </button>

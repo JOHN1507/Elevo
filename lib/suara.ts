@@ -85,6 +85,35 @@ export function bip(panjang = false) {
   } catch {}
 }
 
+/** Fanfare kemenangan pendek: arpeggio naik lalu akor penutup. */
+export function fanfare() {
+  if (!suaraNyala() || !ctx) return;
+  try {
+    const t0 = ctx.currentTime + 0.05;
+    const nada: [number, number, number][] = [
+      [523.25, 0, 0.16],
+      [659.25, 0.15, 0.16],
+      [783.99, 0.3, 0.16],
+      [1046.5, 0.45, 0.7],
+      [783.99, 0.45, 0.7],
+      [659.25, 0.45, 0.7],
+    ];
+    for (const [f, mulai, d] of nada) {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "triangle";
+      o.frequency.value = f;
+      const t = t0 + mulai;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.22, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g).connect(ctx.destination);
+      o.start(t);
+      o.stop(t + d + 0.05);
+    }
+  } catch {}
+}
+
 export function diam() {
   if (typeof window !== "undefined") window.speechSynthesis?.cancel();
 }

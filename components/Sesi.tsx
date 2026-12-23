@@ -4,15 +4,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getProgram } from "@/lib/program";
-import { bicara, buka } from "@/lib/suara";
+import { bicara, buka, fanfare } from "@/lib/suara";
 import { hapusLiveDemo, laporLive, type Tahap } from "@/lib/live";
 import { MaskotBicara, WajahMood } from "@/components/Maskot";
 import { pesanSelesai, type Saran } from "@/lib/saran";
-import { formatDurasi, sameDay, sesiTersimpan, simpanSesi, type Foto, type Mood, type Sesi as TSesi } from "@/lib/data";
+import { HARI_JADWAL, formatDurasi, hitungStreak, sameDay, sesiTersimpan, simpanSesi, type Foto, type Mood, type Sesi as TSesi } from "@/lib/data";
 import * as repo from "@/lib/repo";
 import { pesanError } from "@/lib/supabase";
 import { useAkun, useWajibMasuk } from "./Akun";
 import { Kamera } from "./Kamera";
+import { Kemenangan } from "./Kemenangan";
 import { hapusProgres, Player } from "./Player";
 import { Memuat, MoodPicker, Shell, Tombol } from "./ui";
 
@@ -59,6 +60,9 @@ export function Sesi({ programId }: { programId?: string }) {
   const [sibuk, setSibuk] = useState("");
   const [galat, setGalat] = useState("");
   const [galatGerak, setGalatGerak] = useState("");
+  // Layar kemenangan setelah terkirim, dengan streak sebelum dan sesudah sesi ini.
+  const [rayakan, setRayakan] = useState(false);
+  const [streak, setStreak] = useState<{ lama: number; baru: number } | null>(null);
 
   // Mode Supabase: lanjutkan sesi hari ini yang belum selesai.
   useEffect(() => {
@@ -141,7 +145,11 @@ export function Sesi({ programId }: { programId?: string }) {
   });
   const kataSelesai = pesan.kata;
   useEffect(() => {
-    if (langkah === "terkirim") bicara(`Terkirim! ${kataSelesai}`);
+    if (langkah !== "terkirim") return;
+    // Fanfare dulu, lalu instruktur bicara setelah api mendarat di podium.
+    fanfare();
+    const t = setTimeout(() => bicara(`Terkirim! ${kataSelesai}`), 1500);
+    return () => clearTimeout(t);
   }, [langkah, kataSelesai]);
 
   const keluar = () => {
@@ -251,8 +259,11 @@ export function Sesi({ programId }: { programId?: string }) {
         foto,
         status: "menunggu",
       };
-      simpanSesi([...sesiTersimpan(), sesi]);
+      const sebelum = sesiTersimpan();
+      simpanSesi([...sebelum, sesi]);
       hapusLiveDemo();
+      setStreak({ lama: hitungStreak(sebelum, HARI_JADWAL).streak, baru: hitungStreak([...sebelum, sesi], HARI_JADWAL).streak });
+      setRayakan(true);
       setLangkah("terkirim");
       return;
     }
@@ -263,6 +274,17 @@ export function Sesi({ programId }: { programId?: string }) {
       if (sisa > 0) throw new Error(`${sisa} foto belum terunggah. Periksa koneksi internet, lalu coba kirim lagi.`);
       await repo.kirimSesi(sesiId!, moodAkhir, berat, catatan);
       repo.beriTahu("selesai", sesiId!);
+      try {
+        const semua = await repo.riwayat(uid);
+        const jadwal = akun.profil?.jadwal_hari ?? HARI_JADWAL;
+        setStreak({
+          lama: hitungStreak(semua.filter((x) => x.id !== sesiId), jadwal).streak,
+          baru: hitungStreak(semua, jadwal).streak,
+        });
+      } catch {
+        // Streak hanya hiasan di layar kemenangan; kalau gagal dimuat, layar tetap tampil tanpa angka.
+      }
+      setRayakan(true);
       setLangkah("terkirim");
     } catch (e) {
       setGalat(pesanError(e));
@@ -273,6 +295,15 @@ export function Sesi({ programId }: { programId?: string }) {
   if (langkah === "terkirim") {
     return (
       <Shell nav={false}>
+        {rayakan && (
+          <Kemenangan
+            streakLama={streak?.lama ?? null}
+            streakBaru={streak?.baru ?? null}
+            judul={`Program ${program.id}: ${program.judul}`}
+            durasi={formatDurasi(durasi ?? 0)}
+            onLanjut={() => setRayakan(false)}
+          />
+        )}
         <div className="flex flex-1 flex-col pt-4">
           <MaskotBicara
             arah="kiri"
