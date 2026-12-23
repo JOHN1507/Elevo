@@ -10,38 +10,14 @@ import { pesanError } from "@/lib/supabase";
 const MAKS = 1000;
 const KUNCI_DEMO = "elevo.saran";
 
-const JENIS: { id: JenisSaran; label: string; contoh: string; warna: string; ikon: React.ReactNode }[] = [
-  {
-    id: "ide",
-    label: "Ide fitur",
-    contoh: "Contoh: tambah program 20 menit untuk akhir pekan.",
-    warna: "bg-api/20 text-api-teks",
-    ikon: (
-      <>
-        <path d="M9 18h6M10 21h4" />
-        <path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z" />
-      </>
-    ),
-  },
+const JENIS: { id: JenisSaran; label: string; contoh: string }[] = [
+  { id: "ide", label: "Ide fitur", contoh: "Contoh: tambah program 20 menit untuk akhir pekan." },
   {
     id: "masalah",
     label: "Ada masalah",
     contoh: "Ceritakan yang terjadi: di halaman mana, apa yang kamu tekan, dan apa yang muncul.",
-    warna: "bg-bata/15 text-bata",
-    ikon: (
-      <>
-        <path d="M12 3.5 2.5 20h19z" />
-        <path d="M12 10v4.5M12 17.5v.5" />
-      </>
-    ),
   },
-  {
-    id: "lainnya",
-    label: "Lainnya",
-    contoh: "Tulis apa saja tentang Elevo.",
-    warna: "bg-sah/15 text-sah",
-    ikon: <path d="M4 5h16v11H9l-5 4z" />,
-  },
+  { id: "lainnya", label: "Lainnya", contoh: "Tulis apa saja tentang Elevo." },
 ];
 
 const STATUS: Record<Saran["status"], { teks: string; gaya: string }> = {
@@ -50,23 +26,6 @@ const STATUS: Record<Saran["status"], { teks: string; gaya: string }> = {
   dikerjakan: { teks: "Sedang dikerjakan", gaya: "bg-api/25 text-api-teks" },
   selesai: { teks: "Selesai", gaya: "bg-sah/15 text-sah" },
 };
-
-function Ikon({ children }: { children: React.ReactNode }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-6 w-6"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {children}
-    </svg>
-  );
-}
 
 export default function KotakSaran() {
   const a = useAkun();
@@ -128,14 +87,14 @@ export default function KotakSaran() {
       <form onSubmit={kirim} className="mt-6">
         <fieldset>
           <legend className="font-bold">Jenis saran</legend>
-          <div className="mt-2 grid grid-cols-3 gap-2">
+          <div className="mt-2 grid grid-cols-3 gap-1 rounded-2xl bg-kertas p-1">
             {JENIS.map((j) => {
               const aktif = jenis === j.id;
               return (
                 <label
                   key={j.id}
-                  className={`flex cursor-pointer flex-col items-center gap-2 rounded-3xl p-3 text-center text-sm font-bold transition has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-api ${
-                    aktif ? "bg-kertas ring-3 ring-tinta" : "bg-kertas/55 text-tinta-2 hover:bg-kertas"
+                  className={`cursor-pointer rounded-xl px-2 py-3 text-center text-sm font-bold transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-api ${
+                    aktif ? "bg-tinta text-kertas" : "text-tinta-2 hover:text-tinta"
                   }`}
                 >
                   <input
@@ -146,13 +105,6 @@ export default function KotakSaran() {
                     onChange={() => setJenis(j.id)}
                     className="sr-only"
                   />
-                  <span
-                    className={`grid h-11 w-11 place-items-center rounded-2xl transition-transform ${j.warna} ${
-                      aktif ? "scale-110" : ""
-                    }`}
-                  >
-                    <Ikon>{j.ikon}</Ikon>
-                  </span>
                   {j.label}
                 </label>
               );
@@ -214,22 +166,19 @@ export default function KotakSaran() {
           Saranmu
         </h2>
         {daftar.length === 0 ? (
-          <p className="mt-3 rounded-3xl bg-kertas p-5 text-tinta-2">
+          <p className="mt-3 text-tinta-2">
             Belum ada saran. Saran yang kamu kirim muncul di sini beserta statusnya.
           </p>
         ) : (
-          <ul className="mt-3 space-y-2">
+          <ul className="mt-3 divide-y divide-tinta/10 border-y border-tinta/10">
             {daftar.map((s) => {
               const j = JENIS.find((x) => x.id === s.jenis)!;
               return (
                 <li
                   key={s.id}
-                  className={`rounded-3xl bg-kertas p-4 transition-shadow ${s.id === baruId ? "ring-3 ring-sah" : ""}`}
+                  className={`py-4 transition-colors ${s.id === baruId ? "bg-sah/10" : ""}`}
                 >
                   <div className="flex items-center gap-3">
-                    <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${j.warna}`}>
-                      <Ikon>{j.ikon}</Ikon>
-                    </span>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-bold">{j.label}</p>
                       <p className="text-xs text-tinta-2">
@@ -245,7 +194,7 @@ export default function KotakSaran() {
                       {STATUS[s.status].teks}
                     </span>
                   </div>
-                  <p className="mt-3 whitespace-pre-line">{s.isi}</p>
+                  <p className="mt-2 whitespace-pre-line">{s.isi}</p>
                 </li>
               );
             })}

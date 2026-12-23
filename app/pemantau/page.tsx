@@ -107,7 +107,7 @@ export default function Pemantau() {
               Perlu dicek
             </h2>
             {perluCek.length === 0 ? (
-              <p className="mt-3 rounded-3xl bg-kertas p-5 text-tinta-2">
+              <p className="mt-3 text-tinta-2">
                 Semua sesi sudah dicek. Sesi baru muncul di sini setelah temanmu mengirimnya.
               </p>
             ) : (
@@ -128,7 +128,7 @@ export default function Pemantau() {
                     <dt className="text-sm text-kertas/70">hari beruntun</dt>
                   </div>
                 </div>
-                <div className="rounded-3xl bg-kertas p-4">
+                <div className="rounded-3xl border-2 border-tinta/15 p-4">
                   <dd className="angka text-5xl font-extrabold">{perluCek.length}</dd>
                   <dt className="text-sm text-tinta-2">sesi perlu dicek</dt>
                 </div>
@@ -226,7 +226,7 @@ function GrafikBerat({ data }: { data: { minggu: Date; rata: number }[] }) {
   const turun = vals[vals.length - 1] - vals[0];
 
   return (
-    <figure className="mt-3 rounded-3xl bg-kertas p-4">
+    <figure className="mt-3 border-y border-tinta/15 py-4">
       <figcaption className="text-tinta-2">
         {turun <= 0 ? "Turun" : "Naik"} <strong className="text-tinta">{Math.abs(turun).toFixed(1)} kg</strong> dalam{" "}
         {data.length} minggu

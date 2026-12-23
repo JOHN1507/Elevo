@@ -2,20 +2,12 @@
 
 import Link from "next/link";
 import { useAkun, useWajibMasuk } from "@/components/Akun";
-import { Api, Figur, Memuat, PilihTema, Shell } from "@/components/ui";
+import { Api, Memuat, PilihTema, Shell } from "@/components/ui";
 import { useRiwayat } from "@/components/useRiwayat";
 import { HARI_JADWAL, JAM_JADWAL, NAMA_HARI, STATUS_SAH, hitungStreak, sameDay } from "@/lib/data";
 import { sb } from "@/lib/supabase";
 
-type Warna = "api" | "sah" | "bata" | "tinta";
-type Pintasan = { href: string; judul: string; isi: string; ikon: React.ReactNode; warna: Warna; angka?: number };
-
-const CHIP: Record<Warna, string> = {
-  api: "bg-api/20 text-api-teks",
-  sah: "bg-sah/15 text-sah",
-  bata: "bg-bata/15 text-bata",
-  tinta: "bg-tinta/10 text-tinta",
-};
+type Pintasan = { href: string; judul: string; isi: string; ikon: React.ReactNode; angka?: number };
 
 const IKON = {
   mulai: <path d="M8 5.5v13l10.5-6.5z" />,
@@ -162,71 +154,63 @@ export default function Menu() {
 
   const pintasan: Pintasan[] = [
     ...(peran === "demo"
-      ? [{ href: "/pemantau", judul: "Cek sesi", isi: "Tampilan pemantau", ikon: IKON.cek, warna: "sah" as Warna, angka: perluCek }]
+      ? [{ href: "/pemantau", judul: "Cek sesi", isi: "Tampilan pemantau", ikon: IKON.cek, angka: perluCek }]
       : []),
-    { href: "/riwayat", judul: "Riwayat", isi: "Semua sesi dan statusnya", ikon: IKON.riwayat, warna: "tinta" },
+    { href: "/riwayat", judul: "Riwayat", isi: "Semua sesi dan statusnya", ikon: IKON.riwayat },
     ...(peran === "teman"
       ? [
-          { href: "/atur#jadwal", judul: "Jadwal", isi: jam ? `Mulai pukul ${jam}` : "Hari dan jam", ikon: IKON.jadwal, warna: "api" as Warna },
-          { href: "/atur#pemantau", judul: "Pemantau", isi: a.rekan ? a.rekan.nama : "Bagikan kodemu", ikon: IKON.kode, warna: "sah" as Warna },
+          { href: "/atur#jadwal", judul: "Jadwal", isi: jam ? `Mulai pukul ${jam}` : "Hari dan jam", ikon: IKON.jadwal },
+          { href: "/atur#pemantau", judul: "Pemantau", isi: a.rekan ? a.rekan.nama : "Bagikan kodemu", ikon: IKON.kode },
         ]
       : []),
     ...(peran === "pemantau"
-      ? [{ href: "/atur#sambung", judul: "Teman", isi: a.rekan ? a.rekan.nama : "Masukkan kode", ikon: IKON.kode, warna: "sah" as Warna }]
+      ? [{ href: "/atur#sambung", judul: "Teman", isi: a.rekan ? a.rekan.nama : "Masukkan kode", ikon: IKON.kode }]
       : []),
     ...(peran !== "demo"
-      ? [{ href: "/atur#notif", judul: "Notifikasi", isi: "Pengingat dan kabar sesi", ikon: IKON.notif, warna: "bata" as Warna }]
+      ? [{ href: "/atur#notif", judul: "Notifikasi", isi: "Pengingat dan kabar sesi", ikon: IKON.notif }]
       : []),
     ...(peran === "teman"
-      ? [{ href: "/atur#foto", judul: "Foto bukti", isi: "Kelola fotomu", ikon: IKON.foto, warna: "tinta" as Warna }]
+      ? [{ href: "/atur#foto", judul: "Foto bukti", isi: "Kelola fotomu", ikon: IKON.foto }]
       : []),
     ...(peran === "demo"
-      ? [{ href: "/atur", judul: "Pengaturan", isi: "Hapus data demo", ikon: IKON.atur, warna: "api" as Warna }]
+      ? [{ href: "/atur", judul: "Pengaturan", isi: "Hapus data demo", ikon: IKON.atur }]
       : []),
-    { href: "/saran", judul: "Kotak saran", isi: "Kirim ide atau laporan", ikon: IKON.saran, warna: "api" },
-    { href: "/tentang", judul: "Tentang Elevo", isi: "Cara kerja dan aturan", ikon: IKON.info, warna: "tinta" },
+    { href: "/saran", judul: "Kotak saran", isi: "Kirim ide atau laporan", ikon: IKON.saran },
+    { href: "/tentang", judul: "Tentang Elevo", isi: "Cara kerja dan aturan", ikon: IKON.info },
   ];
 
   return (
     <Shell>
-      <header className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-tinta-2">{sapaan(hariIni.getHours())},</p>
-          <h1 className="angka mt-1 truncate text-5xl font-extrabold lg:text-6xl">{nama}</h1>
-          <p className="mt-2 text-sm text-tinta-2">
-            {hariIni.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}
-            {peran === "pemantau" && a.rekan && `. Memantau ${a.rekan.nama}`}
-          </p>
-        </div>
-        <span
-          aria-hidden="true"
-          className="angka grid h-14 w-14 shrink-0 place-items-center rounded-full bg-api text-3xl font-extrabold text-tinta lg:hidden"
-        >
-          {nama.charAt(0).toUpperCase()}
-        </span>
+      <header>
+        <p className="text-tinta-2">{sapaan(hariIni.getHours())},</p>
+        <h1 className="angka mt-1 truncate text-5xl font-extrabold lg:text-6xl">{nama}</h1>
+        <p className="mt-2 text-sm text-tinta-2">
+          {hariIni.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}
+          {peran === "pemantau" && a.rekan && `. Memantau ${a.rekan.nama}`}
+        </p>
       </header>
 
       <div className="mt-6 grid gap-3 lg:grid-cols-3">
-        {/* Aksi utama */}
+        {/* Aksi utama: satu hal terpenting sekarang */}
         <Link
           href={aksi.href}
-          className={`group relative flex min-h-52 overflow-hidden rounded-[2rem] p-6 lg:col-span-2 ${
-            aksi.terang ? "tetap-terang bg-api text-tinta" : "bg-kertas"
+          className={`group flex items-center gap-4 rounded-[2rem] p-6 lg:col-span-2 ${
+            aksi.terang ? "tetap-terang bg-api text-tinta" : "border-2 border-tinta/15"
           }`}
         >
-          <div className="relative z-10 flex max-w-[68%] flex-col">
+          <div className="min-w-0 flex-1">
             <p className={`text-sm font-bold ${aksi.terang ? "text-tinta/70" : "text-tinta-2"}`}>{aksi.kecil}</p>
-            <p className="angka mt-2 text-5xl font-extrabold lg:text-6xl">{aksi.judul}</p>
-            <p className={`mt-2 ${aksi.terang ? "text-tinta/80" : "text-tinta-2"}`}>{aksi.isi}</p>
-            <span className="mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-tinta px-4 py-2 font-bold text-kertas transition-transform group-active:scale-95">
-              <Ikon className="h-4 w-4">{IKON.mulai}</Ikon>
-              Buka
-            </span>
+            <p className="angka mt-1 text-4xl font-extrabold lg:text-5xl">{aksi.judul}</p>
+            <p className={`mt-1 ${aksi.terang ? "text-tinta/80" : "text-tinta-2"}`}>{aksi.isi}</p>
           </div>
-          <Figur
-            gerak={aksi.terang}
-            className="pointer-events-none absolute -right-3 bottom-0 h-44 w-auto opacity-90 lg:right-6 lg:h-52"
-          />
+          <span
+            aria-hidden="true"
+            className={`grid h-14 w-14 shrink-0 place-items-center rounded-full transition-transform group-active:scale-90 ${
+              aksi.terang ? "bg-tinta text-api" : "bg-tinta text-kertas"
+            }`}
+          >
+            <Ikon className="h-6 w-6">{IKON.mulai}</Ikon>
+          </span>
         </Link>
 
         {/* Streak dan minggu ini */}
@@ -263,11 +247,11 @@ export default function Menu() {
         </section>
       </div>
 
-      {/* Angka dan tampilan */}
-      <dl className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-3xl bg-kertas p-5">
+      {/* Angka: langsung di halaman, dipisah garis */}
+      <dl className="mt-8 grid grid-cols-2 divide-x divide-tinta/15 border-y border-tinta/15 py-5">
+        <div className="pr-4">
           <dt className="text-sm text-tinta-2">Berat terakhir</dt>
-          <dd className="angka mt-2 text-5xl font-extrabold">
+          <dd className="angka mt-1 text-5xl font-extrabold">
             {beratBaru !== null ? beratBaru.toFixed(1) : "–"}
             <span className="text-2xl text-anatomi"> kg</span>
           </dd>
@@ -277,53 +261,51 @@ export default function Menu() {
             </dd>
           )}
         </div>
-        <div className="rounded-3xl bg-kertas p-5">
+        <div className="pl-5">
           <dt className="text-sm text-tinta-2">Latihan bulan ini</dt>
-          <dd className="angka mt-2 text-5xl font-extrabold">
+          <dd className="angka mt-1 text-5xl font-extrabold">
             {sesi ? menitBulanIni : "–"}
             <span className="text-2xl text-anatomi"> menit</span>
           </dd>
         </div>
-        <div className="col-span-2 rounded-3xl bg-kertas p-5">
-          <dt className="text-sm text-tinta-2">Tampilan</dt>
-          <dd className="mt-3">
-            <PilihTema />
-          </dd>
-        </div>
       </dl>
 
-      {/* Pintasan */}
-      <h2 className="angka mt-10 text-3xl font-extrabold">Pintasan</h2>
-      <nav aria-label="Pintasan" className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3">
-        {pintasan.map((it) => (
-          <Link
-            key={it.href}
-            href={it.href}
-            className="relative flex flex-col rounded-3xl bg-kertas p-4 ring-tinta/15 transition-shadow hover:ring-2"
-          >
-            <span className={`grid h-11 w-11 place-items-center rounded-2xl ${CHIP[it.warna]}`}>
-              <Ikon>{it.ikon}</Ikon>
-            </span>
-            <span className="mt-4 block font-bold">{it.judul}</span>
-            <span className="block truncate text-sm text-tinta-2">{it.isi}</span>
-            {!!it.angka && (
-              <span className="angka absolute top-3 right-3 grid h-8 min-w-8 place-items-center rounded-full bg-api px-2 text-lg font-extrabold text-tinta">
-                {it.angka}
-              </span>
-            )}
-          </Link>
-        ))}
+      <div className="border-b border-tinta/15 py-4">
+        <p className="mb-2 font-bold">Tampilan</p>
+        <PilihTema />
+      </div>
+
+      {/* Halaman lain: daftar biasa, bukan kotak-kotak */}
+      <nav aria-label="Halaman lain" className="mt-8">
+        <ul className="divide-y divide-tinta/10">
+          {pintasan.map((it) => (
+            <li key={it.href}>
+              <Link href={it.href} className="group flex items-center gap-4 py-4">
+                <span className="text-tinta-2 transition-colors group-hover:text-tinta">
+                  <Ikon>{it.ikon}</Ikon>
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-bold">{it.judul}</span>
+                  <span className="block truncate text-sm text-tinta-2">{it.isi}</span>
+                </span>
+                {!!it.angka && (
+                  <span className="angka grid h-8 min-w-8 place-items-center rounded-full bg-api px-2 text-lg font-extrabold text-tinta">
+                    {it.angka}
+                    <span className="sr-only"> perlu dicek</span>
+                  </span>
+                )}
+                <svg viewBox="0 0 24 24" className="h-5 w-5 text-anatomi transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m9 6 6 6-6 6" />
+                </svg>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </nav>
 
       {/* Akun (di laptop sudah ada di sidebar) */}
       {!a.demo && (
-        <section aria-label="Akun" className="mt-10 flex items-center gap-4 rounded-3xl bg-kertas p-4 lg:hidden">
-          <span
-            aria-hidden="true"
-            className="angka grid h-12 w-12 shrink-0 place-items-center rounded-full bg-tinta text-2xl font-extrabold text-kertas"
-          >
-            {nama.charAt(0).toUpperCase()}
-          </span>
+        <section aria-label="Akun" className="mt-6 flex items-center gap-4 border-t border-tinta/15 pt-6 lg:hidden">
           <div className="min-w-0 flex-1">
             <p className="font-bold">{nama}</p>
             <p className="truncate text-sm text-tinta-2">

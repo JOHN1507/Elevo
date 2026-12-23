@@ -209,9 +209,9 @@ export default function Beranda() {
               Mood sebelum dan sesudah, 5 sesi terakhir
             </h2>
             {selesai.length === 0 && <p className="mt-2 text-tinta-2">Mood tercatat setelah sesi pertamamu terkirim.</p>}
-            <ul className="mt-3 grid grid-cols-5 gap-2">
+            <ul className="mt-3 grid grid-cols-5 divide-x divide-tinta/10 border-y border-tinta/10">
               {selesai.slice(0, 5).map((s) => (
-                <li key={s.id} className="rounded-2xl bg-kertas py-3 text-center">
+                <li key={s.id} className="py-3 text-center">
                   <span className="block text-xl opacity-60">{s.moodAwal}</span>
                   <svg viewBox="0 0 12 12" className="mx-auto my-0.5 h-3 w-3 text-anatomi" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                     <path d="M6 1v9M2.5 6.5 6 10l3.5-3.5" />
@@ -252,7 +252,7 @@ export default function Beranda() {
           </p>
 
           {!akun.demo && !akun.rekan && (
-            <p className="mt-4 rounded-2xl bg-kertas p-4">
+            <p className="mt-4 border-l-4 border-api pl-4">
               Belum ada pemantau. <Link href="/atur" className="font-bold underline">Bagikan kodemu</Link> supaya sesimu ada yang cek.
             </p>
           )}
@@ -375,11 +375,11 @@ function DaftarGerakan({ programId }: { programId: "A" | "B" }) {
     unik.set(g.nama, { durasi: g.durasi, kali: (ada?.kali ?? 0) + 1 });
   }
   return (
-    <ol className="mt-1 grid gap-1.5 pb-1">
+    <ol className="mt-1 divide-y divide-tinta/10 pb-1">
       {[...unik].map(([nama, info], i) => {
         const gif = GIF[nama];
         return (
-          <li key={nama} className="flex items-center gap-3 rounded-2xl bg-kertas p-2 pr-4">
+          <li key={nama} className="flex items-center gap-3 py-2">
             <span className="tetap-terang grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-kertas">
               {gif ? (
                 <img src={gif.url} alt="" loading="lazy" className="h-full w-full object-contain mix-blend-multiply" />

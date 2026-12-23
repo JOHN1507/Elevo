@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Api, Figur } from "@/components/ui";
+import { Api } from "@/components/ui";
 import { PROGRAMS } from "@/lib/program";
 
 const LANGKAH = [
@@ -99,18 +99,23 @@ export default function Landing({ tamu = true }: { tamu?: boolean }) {
         </figure>
       </section>
 
-      {/* Cara kerja */}
-      <section aria-labelledby="judul-cara" className="mt-16">
-        <h2 id="judul-cara" className="angka text-5xl font-extrabold">
+      {/* Cara kerja: urutan sungguhan, jadi bernomor dan bergaris seperti linimasa */}
+      <section aria-labelledby="judul-cara" className="mt-16 grid gap-6 md:grid-cols-[16rem_1fr] md:gap-12">
+        <h2 id="judul-cara" className="angka text-4xl font-extrabold md:text-5xl">
           Cara kerjanya
         </h2>
-        <ol className="mt-6 grid gap-3 md:grid-cols-5">
+        <ol className="relative">
           {LANGKAH.map((l, i) => (
-            <li key={l.judul} className="flex gap-4 rounded-3xl bg-kertas p-5 md:flex-col md:gap-2">
-              <span className="angka w-8 shrink-0 text-5xl font-extrabold text-api-teks">{i + 1}</span>
-              <div>
+            <li key={l.judul} className="relative flex gap-5 pb-7 last:pb-0">
+              {i < LANGKAH.length - 1 && (
+                <span aria-hidden="true" className="absolute top-10 bottom-0 left-[1.125rem] w-0.5 bg-tinta/15" />
+              )}
+              <span className="angka relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-tinta text-xl font-extrabold text-kertas">
+                {i + 1}
+              </span>
+              <div className="pt-1">
                 <h3 className="text-lg font-bold">{l.judul}</h3>
-                <p className="mt-1 text-tinta-2">{l.isi}</p>
+                <p className="mt-1 max-w-prose text-tinta-2">{l.isi}</p>
               </div>
             </li>
           ))}
@@ -118,50 +123,41 @@ export default function Landing({ tamu = true }: { tamu?: boolean }) {
       </section>
 
       {/* Dua peran */}
-      <section aria-labelledby="judul-peran" className="mt-16">
-        <h2 id="judul-peran" className="angka text-5xl font-extrabold">
+      <section aria-labelledby="judul-peran" className="mt-16 border-t border-tinta/15 pt-10">
+        <h2 id="judul-peran" className="angka text-4xl font-extrabold md:text-5xl">
           Satu yang latihan, satu yang memantau
         </h2>
-        <div className="mt-6 grid gap-3 md:grid-cols-2">
-          <div className="flex gap-4 rounded-3xl bg-kertas p-5">
-            <Figur gerak className="h-28 w-auto shrink-0" />
-            <div>
-              <h3 className="text-xl font-bold">Yang latihan</h3>
-              <p className="mt-1 text-tinta-2">
-                Atur jadwal, ikuti programnya, kirim bukti. Streak naik setiap jadwal yang beres. Pengingat datang 30
-                menit sebelum jadwal.
-              </p>
-            </div>
+        <div className="mt-6 grid gap-6 md:grid-cols-2 md:gap-0 md:divide-x md:divide-tinta/15">
+          <div className="md:pr-8">
+            <h3 className="text-xl font-bold">Yang latihan</h3>
+            <p className="mt-1 max-w-prose text-tinta-2">
+              Atur jadwal, ikuti programnya, kirim bukti. Streak naik setiap jadwal yang beres. Pengingat datang 30
+              menit sebelum jadwal.
+            </p>
           </div>
-          <div className="flex gap-4 rounded-3xl bg-kertas p-5">
-            <svg viewBox="0 0 24 24" className="h-28 w-20 shrink-0 text-tinta" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" />
-              <circle cx="12" cy="12" r="3" fill="var(--color-api)" stroke="none" />
-            </svg>
-            <div>
-              <h3 className="text-xl font-bold">Pemantau</h3>
-              <p className="mt-1 text-tinta-2">
-                Tersambung lewat kode 6 huruf dari temanmu. Dapat notifikasi saat dia mulai dan selesai latihan, lalu
-                setujui atau minta ulang sesinya.
-              </p>
-            </div>
+          <div className="md:pl-8">
+            <h3 className="text-xl font-bold">Pemantau</h3>
+            <p className="mt-1 max-w-prose text-tinta-2">
+              Tersambung lewat kode 6 huruf dari temanmu. Dapat notifikasi saat dia mulai dan selesai latihan, lalu
+              setujui atau minta ulang sesinya.
+            </p>
           </div>
         </div>
       </section>
 
       {/* Program */}
-      <section aria-labelledby="judul-program" className="mt-16">
-        <h2 id="judul-program" className="angka text-5xl font-extrabold">
+      <section aria-labelledby="judul-program" className="mt-16 border-t border-tinta/15 pt-10">
+        <h2 id="judul-program" className="angka text-4xl font-extrabold md:text-5xl">
           Dua program, tanpa alat
         </h2>
-        <div className="mt-6 grid gap-3 md:grid-cols-2">
+        <div className="mt-6 grid gap-10 md:grid-cols-2">
           {(["A", "B"] as const).map((id) => {
             const p = PROGRAMS[id];
             const gerakan = [...new Set(p.gerakan.map((g) => g.nama.replace(/ \(sisi \d\)/, "")))];
             return (
-              <article key={id} className="rounded-3xl bg-kertas p-5">
-                <div className="flex items-end gap-4">
-                  <span className="angka text-7xl font-extrabold">{p.menit}&prime;</span>
+              <article key={id}>
+                <div className="flex items-end gap-4 border-b-2 border-tinta pb-3">
+                  <span className="angka text-7xl leading-none font-extrabold">{p.menit}&prime;</span>
                   <div>
                     <h3 className="text-xl font-bold">
                       Program {id}: {p.judul}
@@ -169,9 +165,9 @@ export default function Landing({ tamu = true }: { tamu?: boolean }) {
                     <p className="text-tinta-2">{p.ringkas}</p>
                   </div>
                 </div>
-                <ul className="mt-4 flex flex-wrap gap-1.5">
+                <ul className="mt-3 columns-2 gap-6 text-sm">
                   {gerakan.map((g) => (
-                    <li key={g} className="rounded-full bg-matras px-3 py-1 text-sm">
+                    <li key={g} className="break-inside-avoid border-b border-tinta/10 py-1.5">
                       {g}
                     </li>
                   ))}
@@ -180,32 +176,29 @@ export default function Landing({ tamu = true }: { tamu?: boolean }) {
             );
           })}
         </div>
-        <p className="mt-3 text-tinta-2">Gerakan yang melompat punya versi tanpa lompatan.</p>
+        <p className="mt-4 text-tinta-2">Gerakan yang melompat punya versi tanpa lompatan.</p>
       </section>
 
       {/* Aturan */}
-      <section aria-labelledby="judul-aturan" className="mt-16">
-        <h2 id="judul-aturan" className="angka text-5xl font-extrabold">
+      <section aria-labelledby="judul-aturan" className="mt-16 grid gap-6 border-t border-tinta/15 pt-10 md:grid-cols-[16rem_1fr] md:gap-12">
+        <h2 id="judul-aturan" className="angka text-4xl font-extrabold md:text-5xl">
           Aturannya jelas dari awal
         </h2>
-        <ul className="mt-6 grid gap-3 md:grid-cols-2">
+        <ul className="divide-y divide-tinta/10 border-y border-tinta/10">
           {ATURAN.map((a) => (
-            <li key={a} className="flex gap-3 rounded-3xl bg-kertas p-5">
-              <svg viewBox="0 0 16 16" className="mt-1 h-5 w-5 shrink-0" fill="none" stroke="var(--color-sah)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M3.5 8.5l3 3 6-7" />
-              </svg>
-              <span>{a}</span>
+            <li key={a} className="max-w-prose py-3">
+              {a}
             </li>
           ))}
         </ul>
       </section>
 
       {/* Penutup */}
-      <section className="matras-garis mt-16 rounded-[2rem] px-6 py-8 text-kertas md:px-10">
-        <h2 className="angka text-5xl font-extrabold">Pasang di layar utama HP</h2>
-        <p className="mt-3 max-w-xl text-kertas/80">
+      <section className="mt-16 border-t border-tinta/15 pt-10">
+        <h2 className="angka text-4xl font-extrabold md:text-5xl">Pasang di layar utama HP</h2>
+        <p className="mt-3 max-w-xl text-tinta-2">
           Elevo jalan di browser, tanpa download dari Play Store atau App Store. Buka di Chrome (Android) atau Safari
-          (iPhone), lalu pilih <strong className="text-kertas">Tambahkan ke Layar Utama</strong> supaya notifikasi
+          (iPhone), lalu pilih <strong className="text-tinta">Tambahkan ke Layar Utama</strong> supaya notifikasi
           pengingat bisa masuk.
         </p>
         {tamu && (
