@@ -7,20 +7,26 @@ export type Checkpoint = { pos: number; label: string; set?: number };
 
 /**
  * Checkpoint di akhir tiap set; posisi = gerakan yang sudah selesai di titik itu, dibagi jumlah gerakan.
- * Program tanpa set (Program B) dibagi tiga bagian sama besar.
+ * Finish ada di ujung, setelah pendinginan. Program tanpa set (Program B): latihan inti dibagi tiga.
  */
 export function checkpointProgram(p: Program): Checkpoint[] {
   const n = p.gerakan.length;
   const set = [...new Set(p.gerakan.map((g) => g.set).filter((x): x is number => !!x))];
   if (set.length > 1) {
-    return set.map((s, i) => {
+    const cp: Checkpoint[] = set.map((s) => {
       const akhir = p.gerakan.reduce((t, g, j) => (g.set === s ? j + 1 : t), 0);
-      return { pos: akhir / n, label: i === set.length - 1 ? "Finish" : `Set ${s}`, set: s };
+      return { pos: akhir / n, label: `Set ${s}`, set: s };
     });
+    // Set terakhir digabung dengan finish (setelah pendinginan), supaya labelnya tidak bertumpuk.
+    cp[cp.length - 1] = { ...cp[cp.length - 1], pos: 1, label: "Finish" };
+    return cp;
   }
+  // Tanpa set (Program B): latihan inti dibagi tiga, finish di ujung.
+  const mulai = p.gerakan.findIndex((g) => !g.bagian);
+  const inti = p.gerakan.filter((g) => !g.bagian).length;
   return [
-    { pos: Math.round(n / 3) / n, label: "CP 1" },
-    { pos: Math.round((2 * n) / 3) / n, label: "CP 2" },
+    { pos: (mulai + Math.round(inti / 3)) / n, label: "CP 1" },
+    { pos: (mulai + Math.round((2 * inti) / 3)) / n, label: "CP 2" },
     { pos: 1, label: "Finish" },
   ];
 }

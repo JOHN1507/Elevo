@@ -178,7 +178,9 @@ export function Player({
       if (s.jalan) {
         bicara(
           s.selesai.length === 0
-            ? `Ayo mulai! ${program.judul}. Gerakan pertama, ${sebut}. Mulai!`
+            ? x.bagian === "pemanasan"
+              ? `Ayo mulai! ${program.judul}. Pemanasan dulu tiga menit, santai saja. ${sebut}. Mulai!`
+              : `Ayo mulai! ${program.judul}. Gerakan pertama, ${sebut}. Mulai!`
             : `Lanjut! ${sebut}. Mulai!`,
         );
         bip(true);
@@ -190,14 +192,20 @@ export function Player({
       const sebelum = program.gerakan[s.selesai[s.selesai.length - 1]];
       const gantiSet = sebelum?.set && x.set && x.set !== sebelum.set;
       bicara(
-        gantiSet
-          ? `Set ${sebelum.set} selesai, kerja bagus! Istirahat. Set ${x.set}, dimulai dengan ${sebut}.`
-          : `Istirahat. Berikutnya, ${sebut}.`,
+        sebelum?.bagian === "pemanasan" && !x.bagian
+          ? `Pemanasan selesai, badan sudah siap. Latihan inti${x.set ? `, Set ${x.set},` : ""} dimulai dengan ${sebut}.`
+          : !sebelum?.bagian && x.bagian === "pendinginan"
+            ? `Latihan inti selesai, hebat! Sekarang pendinginan. Tarik napas pelan. Pertama, ${sebut}.`
+            : gantiSet
+              ? `Set ${sebelum.set} selesai, kerja bagus! Istirahat. Set ${x.set}, dimulai dengan ${sebut}.`
+              : `Istirahat. Berikutnya, ${sebut}.`,
       );
     } else if (s.fase === "gerak" && (L.fase === "istirahat" || L.idx !== idxNow)) {
       bip(true);
-      if (L.fase === "istirahat" && L.idx === idxNow) bicara(terakhir ? "Gerakan terakhir! Habiskan!" : "Mulai!");
-      else bicara(terakhir ? `Gerakan terakhir, ${sebut}! Habiskan!` : `${sebut}. Mulai!`);
+      const santai = !!x.bagian;
+      const akhir = terakhir ? (santai ? "Peregangan terakhir. Tahan, napas pelan." : "Gerakan terakhir! Habiskan!") : "Mulai!";
+      if (L.fase === "istirahat" && L.idx === idxNow) bicara(akhir);
+      else bicara(terakhir ? (santai ? `${sebut}. ${akhir}` : `Gerakan terakhir, ${sebut}! Habiskan!`) : `${sebut}. Mulai!`);
     }
     lalu.current = { fase: s.fase, idx: idxNow, jalan: s.jalan, awal: false };
     // s.sisa sengaja tidak ikut: efek ini hanya untuk peristiwa, bukan tiap detik.
@@ -209,6 +217,8 @@ export function Player({
     const totalDetik = Math.round(s.total / 1000);
     if (detikSisa > 0 && detikSisa <= 3) bip();
     if (s.fase !== "gerak") return;
+    // Pemanasan dan pendinginan tidak perlu diteriaki semangat.
+    if (program.gerakan[s.antrean[0]]?.bagian) return;
     if (totalDetik >= 30 && detikSisa === 10) bicara("Sepuluh detik lagi!");
     else if (totalDetik >= 20 && detikSisa === Math.round(totalDetik / 2)) bicara(kataSemangat(nSemangat.current++));
   }, [detikSisa]);
@@ -267,7 +277,7 @@ export function Player({
           Keluar
         </button>
         <p className="font-bold">
-          {g.set ? `Set ${g.set}` : `Program ${program.id}`}
+          {g.bagian === "pemanasan" ? "Warm-up" : g.bagian === "pendinginan" ? "Cool-down" : g.set ? `Set ${g.set}` : `Program ${program.id}`}
           <span className="ml-3 opacity-60">
             {s.selesai.length + 1} / {n}
           </span>
@@ -320,7 +330,19 @@ export function Player({
           <p className="angka mt-2 text-[9rem] font-extrabold text-api">{detik}</p>
           <p className="mt-8 opacity-70">Berikutnya</p>
           <p className="angka text-5xl font-bold">{nama(berikut)}</p>
-          <Figur className="mt-6 h-40 w-auto self-start opacity-80" />
+          {/* Saat istirahat, idx sudah menunjuk gerakan berikutnya, jadi gif = contoh gerakan berikutnya. */}
+          {gif ? (
+            <div className="tetap-terang mt-6 grid h-40 w-56 place-items-center self-start overflow-hidden rounded-3xl bg-kertas">
+              <img
+                src={gif.url}
+                alt={`Contoh gerakan ${g.nama}`}
+                onError={() => setGifGagal((l) => [...l, gif.url])}
+                className="h-full w-auto object-contain mix-blend-multiply"
+              />
+            </div>
+          ) : (
+            <Figur className="mt-6 h-40 w-auto self-start opacity-80" />
+          )}
         </section>
       ) : (
         <section className="flex flex-1 flex-col">

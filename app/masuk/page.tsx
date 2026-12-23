@@ -107,7 +107,7 @@ export default function Masuk() {
             <Api nyala className="pointer-events-none absolute -right-3 -bottom-4 h-36 w-auto opacity-90" />
             <p className="angka text-4xl font-extrabold">Elevo</p>
             <p className="relative mt-10 pr-24 text-lg leading-snug">
-              Latihan 13 menit di rumah. Foto jadi bukti, temanmu yang mengecek.
+              Latihan 20 menit di rumah. Foto jadi bukti, temanmu yang mengecek.
             </p>
           </div>
         ) : (

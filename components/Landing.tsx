@@ -4,7 +4,7 @@ import { ID_PROGRAM, PROGRAMS } from "@/lib/program";
 
 const LANGKAH = [
   { judul: "Timbang badan", isi: "Berat badan wajib diisi sebelum latihan. Tidak ada timbangan? Isi perkiraanmu." },
-  { judul: "Pilih program", isi: "Full Body 13 menit, Fat Burn 15 menit, Legs & Glutes 15 menit, atau Arms 12 menit. Semua gerakan tanpa alat." },
+  { judul: "Pilih program", isi: "Full Body 19 menit, Fat Burn 21 menit, Legs & Glutes 21 menit, atau Arms 17 menit, sudah termasuk pemanasan dan pendinginan. Semua gerakan tanpa alat." },
   { judul: "Foto awal", isi: "Timer baru jalan setelah foto awal diambil, jadi jam mulainya tercatat." },
   { judul: "Ikuti gerakan", isi: "Tiap gerakan ada contoh animasinya, hitung mundur, dan jeda istirahat." },
   { judul: "Foto bukti, lalu kirim", isi: "Tiga foto badan (depan, kiri, kanan) dan mood sesudah latihan." },
@@ -12,10 +12,34 @@ const LANGKAH = [
 ];
 
 const ATURAN = [
-  "Sesi hanya sah kalau durasi minimal tercapai: 10,5 menit untuk Program A, 12,5 menit untuk Program B, 12 menit untuk Program C, 9 menit untuk Program D.",
+  "Sesi hanya sah kalau semua gerakan selesai sampai timer habis. Latihan intinya minimal 10,5 menit untuk Program A, 12,5 menit untuk Program B, 12 menit untuk Program C, dan 9 menit untuk Program D.",
   "Sesi yang belum dikirim sampai pukul 23.59 jadi tidak sah.",
   "Rest day tidak memutus streak. Kamu juga punya 2 kartu bolong tiap bulan.",
   "Foto hanya bisa dilihat kamu dan pemantaumu, dan terhapus otomatis setelah 6 bulan.",
+];
+
+// Ringkasan riset (reports/Efektivitas latihan Elevo dan pantangan.md).
+const HASIL = [
+  { judul: "Makan lebih berpengaruh", isi: "Berat turun terutama dari makan sedikit di bawah kebutuhan, sekitar 300 sampai 600 kkal sehari. Target aman 0,5 sampai 1 kg per minggu." },
+  { judul: "Jalan kaki dihitung", isi: "Tambah 2.000 sampai 3.000 langkah sehari. Pembakarannya hampir sama dengan lima sesi latihan seminggu." },
+  { judul: "Tidur 7 sampai 8 jam", isi: "Kurang tidur bikin lebih lapar, dan saat diet yang hilang lebih banyak otot daripada lemak." },
+  { judul: "Latihan menjaga otot", isi: "Program C dan D tidak membakar lemak di paha atau lengan saja. Lemak turun dari seluruh badan, latihan menjaga ototnya tetap ada." },
+];
+
+const PANTANGAN = [
+  "Minuman manis tiap hari: es teh manis, boba, kopi susu gula aren. Satu gelas bisa 30 sampai 50 gram gula.",
+  "Gorengan dan camilan kemasan setiap hari. Ganti dengan tempe, tahu, telur, atau buah.",
+  "Diet ekstrem, puasa berhari-hari, atau tidak makan nasi sama sekali. Ototnya ikut hilang dan berat cepat naik lagi.",
+  "Obat atau teh pelangsing. BPOM sering menemukan sibutramin, yang berbahaya untuk jantung. Teh detoks hanya membuang air.",
+  "Jaket sauna atau plastik saat latihan. Yang hilang cuma air, dan berbahaya di udara panas.",
+  "Makan besar sebagai hadiah setelah latihan. Kalorinya biasanya lebih banyak dari yang dibakar.",
+];
+
+const BERHENTI = [
+  "Nyeri atau sesak di dada, pusing berat, atau mau pingsan.",
+  "Napas sesak tidak wajar, atau jantung berdebar tidak teratur.",
+  "Nyeri tajam di sendi, bukan sekadar pegal otot.",
+  "Sedang demam atau badan pegal karena sakit. Istirahat dulu.",
 ];
 
 // Contoh minggu di panel hero: s = sah, h = hari ini, r = rest day, n = nanti.
@@ -49,7 +73,7 @@ export default function Landing({ tamu = true }: { tamu?: boolean }) {
       <section className="matras-garis mt-5 grid gap-8 overflow-hidden rounded-[2rem] px-6 pt-8 pb-7 text-kertas md:grid-cols-[1.3fr_1fr] md:px-10 md:py-12">
         <div>
           <h1 className="angka text-[3.6rem] font-extrabold md:text-[5.5rem]">
-            Latihan 13 menit. Temanmu yang ngecek.
+            Latihan 20 menit. Temanmu yang ngecek.
           </h1>
           <p className="mt-5 max-w-md text-lg text-kertas/80">
             Elevo untuk latihan bodyweight di rumah. Kamu latihan sambil foto bukti, temanmu memastikan kamu
@@ -154,7 +178,7 @@ export default function Landing({ tamu = true }: { tamu?: boolean }) {
         <div className="mt-6 grid gap-10 md:grid-cols-2">
           {ID_PROGRAM.map((id) => {
             const p = PROGRAMS[id];
-            const gerakan = [...new Set(p.gerakan.map((g) => g.nama.replace(/ \(sisi \d\)/, "")))];
+            const gerakan = [...new Set(p.gerakan.filter((g) => !g.bagian).map((g) => g.nama.replace(/ \(sisi \d\)/, "")))];
             return (
               <article key={id}>
                 <div className="flex items-end gap-4 border-b-2 border-tinta pb-3">
@@ -177,7 +201,56 @@ export default function Landing({ tamu = true }: { tamu?: boolean }) {
             );
           })}
         </div>
-        <p className="mt-4 text-tinta-2">Gerakan yang melompat punya versi tanpa lompatan, dan push-up punya versi bertumpu lutut.</p>
+        <p className="mt-4 max-w-prose text-tinta-2">
+          Setiap program dibuka dengan pemanasan 3 menit tanpa lompat, dan ditutup dengan peregangan 2 menit. Gerakan yang
+          melompat punya versi tanpa lompatan, dan push-up punya versi bertumpu lutut. Urutan yang disarankan: A, D, B, D,
+          C, supaya kaki sempat pulih.
+        </p>
+      </section>
+
+      {/* Hasil dan pantangan */}
+      <section aria-labelledby="judul-hasil" className="mt-16 border-t border-tinta/15 pt-10">
+        <h2 id="judul-hasil" className="angka text-4xl font-extrabold md:text-5xl">
+          Supaya berat badan benar-benar turun
+        </h2>
+        <p className="mt-3 max-w-prose text-tinta-2">
+          Latihan Elevo bagus untuk stamina, otot, dan kebiasaan. Tapi satu sesi hanya membakar sekitar 50 sampai 140 kkal,
+          kira-kira setara satu gorengan. Hasilnya datang dari gabungan empat hal ini.
+        </p>
+        <dl className="mt-6 grid gap-x-10 gap-y-5 md:grid-cols-2">
+          {HASIL.map((h) => (
+            <div key={h.judul} className="border-l-4 border-api pl-4">
+              <dt className="font-bold">{h.judul}</dt>
+              <dd className="mt-1 text-tinta-2">{h.isi}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mt-10 grid gap-10 md:grid-cols-2">
+          <div>
+            <h3 className="text-xl font-bold">Pantangan sehari-hari</h3>
+            <ul className="mt-3 divide-y divide-tinta/10 border-y border-tinta/10">
+              {PANTANGAN.map((t) => (
+                <li key={t} className="max-w-prose py-3">
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 className="text-xl font-bold">Berhenti latihan kalau</h3>
+            <ul className="mt-3 divide-y divide-tinta/10 border-y border-tinta/10">
+              {BERHENTI.map((t) => (
+                <li key={t} className="max-w-prose py-3">
+                  {t}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 max-w-prose text-sm text-tinta-2">
+              Punya penyakit jantung, tekanan darah tinggi, diabetes, sedang hamil, atau sakit sendi? Tanya dokter dulu sebelum
+              latihan yang melompat. Kalau keluhan di dada tidak hilang, telepon 119.
+            </p>
+          </div>
+        </div>
       </section>
 
       {/* Aturan */}

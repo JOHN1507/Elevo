@@ -92,4 +92,12 @@ export const GIF: Record<string, { url: string; mirip: boolean }> = {
   "Side-lying biceps curl (sisi 1)": G("gscGLOU"),
   "Side-lying biceps curl (sisi 2)": G("gscGLOU"),
   "Push-up plus": G("pvBMLHA"),
+  Inchworm: G("TV87DNB"),
+  "Pike-to-cobra push-up": G("XPUDTt7"),
+  "Step back + overhead reach": G("ErqK3UL"),
+  "Squat pelan": G("5BZHW9s", true),
+  "Hamstring stretch": G("99rWm7w"),
+  "Quad stretch": G("BWnJR72"),
+  "Runner's stretch": G("0mB6wHO"),
+  "Upper back stretch": G("GSDioYu"),
 };

@@ -23,19 +23,19 @@ const KATA_CAPEK = [
 
 const PROGRAM: Record<ProgramId, Saran> = {
   A: {
-    judul: "Pendinginan seluruh badan",
-    isi: "Regangkan bahu, paha depan, dan paha belakang. Tahan tiap gerakan 20 sampai 30 detik.",
-    ikon: "regang",
-  },
-  B: {
-    judul: "Turunkan detak jantung pelan-pelan",
-    isi: "Jalan santai 2 sampai 3 menit sambil tarik napas panjang, jangan langsung duduk atau rebahan.",
+    judul: "Tambah jalan kaki hari ini",
+    isi: "Sekitar 2.000 langkah ekstra (20 menit jalan santai) membakar kalori hampir sebanyak latihan tadi.",
     ikon: "jalan",
   },
+  B: {
+    judul: "Jangan dibayar pakai minuman manis",
+    isi: "Segelas es teh manis atau boba bisa berisi 30 sampai 50 gram gula, lebih banyak dari kalori latihan tadi. Pilih air putih atau teh tawar.",
+    ikon: "air",
+  },
   C: {
-    judul: "Regangkan kaki",
-    isi: "Paha depan, paha belakang, dan betis, 30 detik per sisi. Besok kaki terasa pegal itu wajar.",
-    ikon: "regang",
+    judul: "Besok hari ringan untuk kaki",
+    isi: "Kaki baru kerja keras. Kalau besok latihan lagi, pilih Program D atau jalan santai. Pegal besok itu wajar.",
+    ikon: "jalan",
   },
   D: {
     judul: "Regangkan lengan dan dada",
@@ -51,7 +51,12 @@ const UMUM: Saran[] = [
     isi: "Dalam 1 sampai 2 jam: telur, tahu, tempe, ayam, ikan, atau susu. Otot butuh bahan untuk pulih.",
     ikon: "makan",
   },
-  { judul: "Tidur cukup malam ini", isi: "Tujuh sampai delapan jam. Otot memperbaiki diri saat kamu tidur.", ikon: "tidur" },
+  { judul: "Tidur cukup malam ini", isi: "Tujuh sampai delapan jam. Kurang tidur bikin lebih lapar dan lemak lebih susah turun.", ikon: "tidur" },
+  {
+    judul: "Porsi makan tetap dijaga",
+    isi: "Berat turun terutama dari makan sedikit di bawah kebutuhan. Separuh piring sayur dan buah, kurangi gorengan.",
+    ikon: "makan",
+  },
 ];
 
 function acak(seed: string) {

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAkun, useWajibMasuk } from "@/components/Akun";
 import { Kartu, Memuat, Pil, Shell } from "@/components/ui";
 import { LangkahSesi, SebelumSesudah, TabelSesi } from "@/components/Dasbor";
@@ -29,7 +29,7 @@ import {
   artiMood,
 } from "@/lib/data";
 import { MaskotBicara, WajahMood } from "@/components/Maskot";
-import { ID_PROGRAM, PROGRAMS, type ProgramId } from "@/lib/program";
+import { ID_PROGRAM, PROGRAMS, programDisarankan, type ProgramId } from "@/lib/program";
 
 export default function Beranda() {
   const akun = useAkun();
@@ -41,6 +41,19 @@ export default function Beranda() {
   const [hariDipilih, setHariDipilih] = useState<Date | null>(null);
   const [lihatGerakan, setLihatGerakan] = useState(false);
   const uid = akun.profil?.id;
+  const sudahMemilih = useRef(false);
+  const disarankan = sesi
+    ? programDisarankan(
+        [...sesi]
+          .filter((s) => STATUS_SAH.includes(s.status))
+          .sort((a, b) => b.tanggal.localeCompare(a.tanggal))
+          .map((s) => s.program),
+      )
+    : "A";
+  // Pilih program yang disarankan, selama pengguna belum memilih sendiri.
+  useEffect(() => {
+    if (!sudahMemilih.current) setPilih(disarankan);
+  }, [disarankan]);
 
   // Untuk sesi yang tidak sengaja dimulai: hapus sesi beserta foto awalnya.
   const batalkan = async (id: string) => {
@@ -307,7 +320,10 @@ export default function Beranda() {
                     name="program"
                     value={id}
                     checked={aktif}
-                    onChange={() => setPilih(id)}
+                    onChange={() => {
+                      sudahMemilih.current = true;
+                      setPilih(id);
+                    }}
                     className="sr-only"
                   />
                   <span className="angka w-12 shrink-0 text-6xl sm:w-16 font-extrabold">{p.menit}&prime;</span>
@@ -315,9 +331,14 @@ export default function Beranda() {
                     <span className="block font-bold sm:text-lg">
                       Program {id}: {p.judul}
                     </span>
+                    {id === disarankan && (
+                      <span className="mt-1 mb-0.5 inline-block rounded-full bg-sah px-2 py-0.5 text-xs font-bold text-kertas">
+                        Recommended today
+                      </span>
+                    )}
                     <span className={`block text-tinta-2`}>{p.ringkas}</span>
                     <span className={`mt-1 block truncate text-sm ${aktif ? "text-api-teks" : "text-tinta-2"}`}>
-                      {[...new Set(p.gerakan.map((g) => g.nama))].slice(0, 4).join(", ")}
+                      {[...new Set(p.gerakan.filter((g) => !g.bagian).map((g) => g.nama))].slice(0, 4).join(", ")}
                     </span>
                   </span>
                   <span
@@ -336,6 +357,9 @@ export default function Beranda() {
               );
             })}
           </fieldset>
+          <p className="mt-2 px-1 text-sm text-tinta-2">
+            Suggested order: A, D, B, D, C. Arms days sit between leg days so your legs get time to recover.
+          </p>
 
           <button
             type="button"
@@ -442,10 +466,14 @@ export default function Beranda() {
 /** Daftar gerakan unik satu program, dengan GIF kecil dan durasinya. */
 function DaftarGerakan({ programId }: { programId: ProgramId }) {
   const p = PROGRAMS[programId];
-  const unik = new Map<string, { durasi: number; kali: number }>();
+  const unik = new Map<string, { durasi: number; kali: number; bagian?: string }>();
   for (const g of p.gerakan) {
     const ada = unik.get(g.nama);
-    unik.set(g.nama, { durasi: g.durasi, kali: (ada?.kali ?? 0) + 1 });
+    unik.set(g.nama, {
+      durasi: g.durasi,
+      kali: (ada?.kali ?? 0) + 1,
+      bagian: g.bagian === "pemanasan" ? "warm-up" : g.bagian === "pendinginan" ? "cool-down" : ada?.bagian,
+    });
   }
   return (
     <ol className="mt-1 divide-y divide-tinta/10 pb-1">
@@ -464,6 +492,7 @@ function DaftarGerakan({ programId }: { programId: ProgramId }) {
               <span className="block truncate font-bold">{nama}</span>
               <span className="block text-sm text-tinta-2">
                 {info.durasi} detik{info.kali > 1 ? `, ${info.kali} kali` : ""}
+                {info.bagian && `, ${info.bagian}`}
               </span>
             </span>
           </li>

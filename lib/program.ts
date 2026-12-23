@@ -5,6 +5,8 @@ export type Gerakan = {
   durasi: number; // detik
   istirahat: number; // detik setelah gerakan ini
   set?: number;
+  /** Pemanasan di awal atau pendinginan di akhir. Kosong untuk latihan inti. */
+  bagian?: "pemanasan" | "pendinginan";
   tip: string;
   lowImpact?: string; // versi tanpa lompat
 };
@@ -93,7 +95,39 @@ const TIP: Record<string, string> = {
   "Side-lying biceps curl (sisi 2)": "Sisi satunya, tempo sama.",
   "Push-up plus": "Push-up, lalu di atas dorong punggung atas sedikit ke atap.",
   "Push-up lutut": "Push-up dengan lutut di lantai, badan tetap lurus dari kepala ke lutut.",
+  Inchworm: "Bungkuk, tangan berjalan maju sampai plank, lalu berjalan kembali dan berdiri.",
+  "Pike-to-cobra push-up": "Dari pinggul tinggi, turun ke push-up, lalu angkat dada seperti kobra.",
+  // Pemanasan dan pendinginan
+  "March di tempat": "Jalan di tempat, lutut naik santai, lengan ikut mengayun.",
+  "Step back + overhead reach": "Langkah mundur bergantian sambil kedua tangan meraih ke atas.",
+  "Squat pelan": "Squat pelan dan dangkal dulu, makin dalam tiap ulangan.",
+  "Step jack": "Jumping jack tanpa lompat: buka satu kaki ke samping bergantian.",
+  "Hamstring stretch": "Duduk, satu kaki lurus, raih ujung kaki. Ganti kaki di tengah waktu.",
+  "Quad stretch": "Berbaring miring, tarik tumit atas ke bokong. Ganti sisi di tengah waktu.",
+  "Runner's stretch": "Lunge rendah, tangan di lantai, pinggul turun pelan. Ganti kaki di tengah waktu.",
+  "Upper back stretch": "Satukan tangan di depan, dorong jauh, bulatkan punggung atas.",
 };
+
+/** Pemanasan 3 menit: naik pelan dari jalan di tempat sampai gerak seluruh badan, tanpa lompat. */
+const PEMANASAN = ["March di tempat", "Arm circles", "Step back + overhead reach", "Squat pelan", "Inchworm", "Step jack"];
+/** Pendinginan 2 menit: peregangan pelan untuk kaki, pinggul, dan punggung. */
+const PENDINGINAN = ["Hamstring stretch", "Quad stretch", "Runner's stretch", "Upper back stretch"];
+
+/** Bungkus latihan inti dengan pemanasan dan pendinginan. */
+function lengkap(inti: Gerakan[]): Gerakan[] {
+  const awal = PEMANASAN.map((nama, i) => ({
+    ...g(nama, 30, i === PEMANASAN.length - 1 ? 10 : 3),
+    bagian: "pemanasan" as const,
+  }));
+  const akhir = PENDINGINAN.map((nama, i) => ({
+    ...g(nama, 30, i === PENDINGINAN.length - 1 ? 0 : 3),
+    bagian: "pendinginan" as const,
+    lowImpact: undefined,
+  }));
+  // Jeda 15 detik sebelum pendinginan, supaya napas turun dulu.
+  const inti_ = inti.map((x, i) => (i === inti.length - 1 ? { ...x, istirahat: 15 } : x));
+  return [...awal, ...inti_, ...akhir];
+}
 
 const LOW: Record<string, string> = {
   "Plank bunny hop": "Plank step-out",
@@ -120,6 +154,8 @@ const LOW: Record<string, string> = {
   "Push-up plus": "Push-up lutut",
   "Plank shoulder tap": "Kneeling shoulder tap",
   "Bear crawl": "Kneeling shoulder tap",
+  "Pike-to-cobra push-up": "Push-up lutut",
+  "Mountain climber": "Plank step-out",
 };
 
 function g(nama: string, durasi = 30, istirahat = 5, set?: number): Gerakan {
@@ -135,11 +171,11 @@ const setA = [
 export const PROGRAM_A: Program = {
   id: "A",
   judul: "Full Body",
-  ringkas: "3 sets, 7 moves each",
-  menit: 13,
+  ringkas: "Warm-up, 3 sets of 7, cool-down",
+  menit: 19,
   sumber: "https://youtu.be/2MoGxae-zyo",
-  gerakan: setA.flatMap((set, si) =>
-    set.map((nama, i) => g(nama, 30, i === set.length - 1 ? (si < 2 ? 15 : 0) : 8, si + 1)),
+  gerakan: lengkap(
+    setA.flatMap((set, si) => set.map((nama, i) => g(nama, 30, i === set.length - 1 ? (si < 2 ? 15 : 0) : 8, si + 1))),
   ),
 };
 
@@ -158,14 +194,16 @@ const listB: [string, number][] = [
 export const PROGRAM_B: Program = {
   id: "B",
   judul: "Fat Burn",
-  ringkas: "24 moves, no sets",
-  menit: 15,
+  ringkas: "Warm-up, 24 moves, cool-down",
+  menit: 21,
   sumber: "https://youtu.be/CD6BCdFHogg",
-  gerakan: listB.map(([nama, d], i) => {
-    const no = i + 1;
-    const rest = no === 24 ? 0 : no === 7 || no === 15 ? 15 : 5;
-    return g(nama, d, rest);
-  }),
+  gerakan: lengkap(
+    listB.map(([nama, d], i) => {
+      const no = i + 1;
+      const rest = no === 24 ? 0 : no === 7 || no === 15 ? 15 : 5;
+      return g(nama, d, rest);
+    }),
+  ),
 };
 
 const setC = [
@@ -177,33 +215,46 @@ const setC = [
 export const PROGRAM_C: Program = {
   id: "C",
   judul: "Legs & Glutes",
-  ringkas: "3 sets, 8 moves each",
-  menit: 15,
+  ringkas: "Warm-up, 3 sets of 8, cool-down",
+  menit: 21,
   sumber: "",
-  gerakan: setC.flatMap((set, si) =>
-    set.map((nama, i) => g(nama, 30, i === set.length - 1 ? (si < 2 ? 15 : 0) : 8, si + 1)),
+  gerakan: lengkap(
+    setC.flatMap((set, si) => set.map((nama, i) => g(nama, 30, i === set.length - 1 ? (si < 2 ? 15 : 0) : 8, si + 1))),
   ),
 };
 
 const setD = [
-  ["Arm circles", "Push-up", "Triceps dip di lantai", "Plank shoulder tap", "Wide push-up", "Up-and-down plank"],
-  ["Close-grip push-up", "Triceps dip di lantai", "Bear crawl", "Chest tap push-up", "Kneeling shoulder tap", "Side-lying biceps curl (sisi 1)"],
-  ["Side-lying biceps curl (sisi 2)", "Push-up plus", "Triceps dip di lantai", "Plank shoulder tap", "Wide push-up", "Push-up lutut"],
+  ["Inchworm", "Push-up", "Triceps dip di lantai", "Plank shoulder tap", "Wide push-up", "Up-and-down plank"],
+  ["Close-grip push-up", "Triceps dip di lantai", "Bear crawl", "Chest tap push-up", "Kneeling shoulder tap", "Pike-to-cobra push-up"],
+  ["Mountain climber", "Push-up plus", "Triceps dip di lantai", "Plank shoulder tap", "Wide push-up", "Push-up lutut"],
 ];
 
 export const PROGRAM_D: Program = {
   id: "D",
   judul: "Arms",
-  ringkas: "3 sets, 6 moves each",
-  menit: 12,
+  ringkas: "Warm-up, 3 sets of 6, cool-down",
+  menit: 17,
   sumber: "",
-  gerakan: setD.flatMap((set, si) =>
-    set.map((nama, i) => g(nama, 30, i === set.length - 1 ? (si < 2 ? 15 : 0) : 8, si + 1)),
+  gerakan: lengkap(
+    setD.flatMap((set, si) => set.map((nama, i) => g(nama, 30, i === set.length - 1 ? (si < 2 ? 15 : 0) : 8, si + 1))),
   ),
 };
 
 export const PROGRAMS: Record<ProgramId, Program> = { A: PROGRAM_A, B: PROGRAM_B, C: PROGRAM_C, D: PROGRAM_D };
 export const ID_PROGRAM: ProgramId[] = ["A", "B", "C", "D"];
+
+/**
+ * Urutan yang disarankan: A, D, B, D, C, lalu kembali ke A.
+ * Program D (lengan) diselipkan di antara hari kaki, karena A, B, dan C sama-sama membebani kaki dengan lompatan.
+ * riwayat: program sesi sah, terbaru dulu.
+ */
+export function programDisarankan(riwayat: ProgramId[]): ProgramId {
+  const [akhir, sebelum] = riwayat;
+  if (!akhir) return "A";
+  if (akhir === "A" || akhir === "B") return "D";
+  if (akhir === "C") return "A";
+  return sebelum === "B" ? "C" : "B";
+}
 
 export function getProgram(id?: string): Program {
   return PROGRAMS[id as ProgramId] ?? PROGRAM_A;
