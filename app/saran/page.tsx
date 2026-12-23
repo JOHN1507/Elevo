@@ -1,5 +1,6 @@
 "use client";
 
+import { Maskot } from "@/components/Maskot";
 import { useEffect, useState } from "react";
 import { useAkun, useWajibMasuk } from "@/components/Akun";
 import { Memuat, Shell } from "@/components/ui";
@@ -166,9 +167,10 @@ export default function KotakSaran() {
           Saranmu
         </h2>
         {daftar.length === 0 ? (
-          <p className="mt-3 text-tinta-2">
-            Belum ada saran. Saran yang kamu kirim muncul di sini beserta statusnya.
-          </p>
+          <div className="mt-3 flex items-center gap-4">
+            <Maskot ekspresi="senang" className="h-20 w-auto shrink-0" />
+            <p className="text-tinta-2">Belum ada saran. Saran yang kamu kirim muncul di sini beserta statusnya.</p>
+          </div>
         ) : (
           <ul className="mt-2 divide-y divide-garis">
             {daftar.map((s) => {

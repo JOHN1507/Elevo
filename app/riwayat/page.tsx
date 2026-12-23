@@ -1,5 +1,6 @@
 "use client";
 
+import { Maskot } from "@/components/Maskot";
 import Link from "next/link";
 import { useAkun, useWajibMasuk } from "@/components/Akun";
 import { TabelSesi } from "@/components/Dasbor";
@@ -41,9 +42,10 @@ export default function Riwayat() {
           </Link>
         </p>
       ) : sesi.length === 0 ? (
-        <p className="mt-4 rounded-3xl bg-kertas p-5 text-tinta-2">
-          Belum ada sesi. Sesi muncul di sini setelah latihan pertama dimulai.
-        </p>
+        <div className="mt-4 flex items-center gap-4 rounded-3xl bg-kertas p-5">
+          <Maskot ekspresi="tidur" className="h-20 w-auto shrink-0" />
+          <p className="text-tinta-2">Belum ada sesi. Sesi muncul di sini setelah latihan pertama dimulai.</p>
+        </div>
       ) : (
         <>
           <dl className="mt-6 grid grid-cols-3 gap-4">

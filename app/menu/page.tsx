@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useAkun, useWajibMasuk } from "@/components/Akun";
+import { MaskotBicara, type Ekspresi } from "@/components/Maskot";
 import { Api, Memuat, PilihTema, Shell } from "@/components/ui";
 import { useRiwayat } from "@/components/useRiwayat";
 import { HARI_JADWAL, JAM_JADWAL, NAMA_HARI, STATUS_SAH, hitungStreak, sameDay } from "@/lib/data";
@@ -158,6 +159,25 @@ export default function Menu() {
             ? { href: "/", kecil: `Jadwal hari ini, ${jam}`, judul: "Mulai latihan", isi: "Full Body, Fat Burn, Kaki dan Bokong, atau Lengan.", terang: true }
             : { href: "/", kecil: "Hari ini rest day", judul: "Mau latihan?", isi: "Rest day tidak memutus streak. Latihan tetap boleh.", terang: false };
 
+  // Maskot Nyala: ekspresi dan kalimat ikut keadaan hari ini.
+  const kenalan = "Aku Nyala, maskot Elevo. Ketuk aku kalau butuh semangat.";
+  const maskot: { ekspresi: Ekspresi; kalimat: string[] } =
+    peran === "pemantau"
+      ? !tersambung
+        ? { ekspresi: "sedih", kalimat: ["Belum ada teman yang dipantau. Masukkan kodenya, ya.", kenalan] }
+        : berjalan
+          ? { ekspresi: "semangat", kalimat: [`${a.rekan!.nama} sedang latihan sekarang!`, "Nanti ada notifikasi saat sesinya terkirim.", kenalan] }
+          : perluCek
+            ? { ekspresi: "kaget", kalimat: [`Ada ${perluCek} sesi menunggu dicek!`, "Cek foto dan durasinya, lalu setujui.", kenalan] }
+            : { ekspresi: "senang", kalimat: ["Semua sesi sudah dicek. Santai dulu.", `Streak ${a.rekan!.nama} sekarang ${streak ?? 0} hari.`, kenalan] }
+      : berjalan
+        ? { ekspresi: "semangat", kalimat: ["Sesimu belum selesai. Ayo tuntaskan!", "Aku tunggu di garis akhir.", kenalan] }
+        : sudahHariIni
+          ? { ekspresi: "bangga", kalimat: ["Latihan hari ini beres. Keren!", `Streak ${streak ?? 0} hari. Pertahankan, ya.`, "Minum air putih yang banyak.", kenalan] }
+          : jadwalHariIni
+            ? { ekspresi: "semangat", kalimat: [`Jadwal latihan hari ini jam ${jam}. Siap?`, "Pilih program, aku temani sampai selesai.", "Pemanasan dulu biar tidak cedera.", kenalan] }
+            : { ekspresi: "tidur", kalimat: ["Hari ini rest day. Aku tidur dulu, ya.", "Istirahat juga bagian dari latihan.", kenalan] };
+
   const pintasan: Pintasan[] = [
     ...(peran === "demo"
       ? [{ href: "/pemantau", judul: "Cek sesi", isi: "Tampilan pemantau", ikon: IKON.cek, angka: perluCek }]
@@ -188,13 +208,16 @@ export default function Menu() {
 
   return (
     <Shell>
-      <header>
-        <p className="text-tinta-2">{sapaan(hariIni.getHours())},</p>
-        <h1 className="angka mt-1 truncate text-5xl font-extrabold lg:text-6xl">{nama}</h1>
-        <p className="mt-2 text-sm text-tinta-2">
-          {hariIni.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}
-          {peran === "pemantau" && a.rekan && `. Memantau ${a.rekan.nama}`}
-        </p>
+      <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0">
+          <p className="text-tinta-2">{sapaan(hariIni.getHours())},</p>
+          <h1 className="angka mt-1 truncate text-5xl font-extrabold lg:text-6xl">{nama}</h1>
+          <p className="mt-2 text-sm text-tinta-2">
+            {hariIni.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}
+            {peran === "pemantau" && a.rekan && `. Memantau ${a.rekan.nama}`}
+          </p>
+        </div>
+        <MaskotBicara ekspresi={maskot.ekspresi} kalimat={maskot.kalimat} className="lg:w-[26rem]" />
       </header>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-3">

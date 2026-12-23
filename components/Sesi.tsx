@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getProgram } from "@/lib/program";
+import { Maskot } from "@/components/Maskot";
 import { formatDurasi, sameDay, sesiTersimpan, simpanSesi, type Foto, type Mood, type Sesi as TSesi } from "@/lib/data";
 import * as repo from "@/lib/repo";
 import { pesanError } from "@/lib/supabase";
 import { useAkun, useWajibMasuk } from "./Akun";
 import { Kamera } from "./Kamera";
 import { hapusProgres, Player } from "./Player";
-import { Api, Memuat, MoodPicker, Shell, Tombol } from "./ui";
+import { Memuat, MoodPicker, Shell, Tombol } from "./ui";
 
 type Langkah = "mood-awal" | "foto-awal" | "gerak" | "berat" | "foto-bukti" | "mood-akhir" | "kirim" | "terkirim";
 const URUTAN: Langkah[] = ["mood-awal", "foto-awal", "gerak", "berat", "foto-bukti", "mood-akhir", "kirim"];
@@ -216,7 +217,7 @@ export function Sesi({ programId }: { programId?: string }) {
       <Shell nav={false}>
         <div className="flex flex-1 flex-col justify-center">
           <div className="api-muncul self-start">
-            <Api nyala className="h-28 w-auto" />
+            <Maskot ekspresi="semangat" className="h-36 w-auto" />
           </div>
           <h1 className="angka mt-6 text-7xl font-extrabold">Terkirim.</h1>
           <p className="mt-4 max-w-[34ch] text-lg text-tinta-2">

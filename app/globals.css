@@ -136,3 +136,31 @@ html.gelap .matras-garis {
   .figur-gerak, .api-nyala, .api-muncul, .toast { animation: none; }
   * { transition-duration: 0ms !important; }
 }
+
+/* Maskot Nyala: bernapas pelan, berkedip, melambai, dan melompat saat diketuk. */
+@keyframes maskot-napas {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-2px) scale(1.015, 0.985); }
+}
+.maskot-napas { animation: maskot-napas 2.6s ease-in-out infinite; transform-origin: 50% 100%; transform-box: fill-box; }
+@keyframes maskot-kedip {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+.maskot-kedip { animation: maskot-kedip 4.5s infinite; transform-origin: 50% 50%; transform-box: fill-box; }
+@keyframes maskot-lambai {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-14deg); }
+}
+.maskot-lambai { animation: maskot-lambai 1.2s ease-in-out infinite; transform-origin: 0% 100%; transform-box: fill-box; }
+@keyframes maskot-lompat {
+  0% { transform: translateY(0); }
+  35% { transform: translateY(-14px) rotate(-4deg); }
+  65% { transform: translateY(0) scale(1.06, 0.92); }
+  100% { transform: translateY(0); }
+}
+.maskot-lompat { animation: maskot-lompat 0.5s ease-out; transform-origin: 50% 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .maskot-napas, .maskot-kedip, .maskot-lambai, .maskot-lompat { animation: none; }
+}

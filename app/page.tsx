@@ -25,6 +25,7 @@ import {
   simpanSesi,
   type Sesi,
 } from "@/lib/data";
+import { MaskotBicara } from "@/components/Maskot";
 import { ID_PROGRAM, PROGRAMS, type ProgramId } from "@/lib/program";
 
 export default function Beranda() {
@@ -121,6 +122,24 @@ export default function Beranda() {
           </p>
           <h1 className="angka mt-1 text-5xl font-extrabold">{akun.profil ? `Hai, ${akun.profil.nama}` : "Latihanku"}</h1>
         </div>
+        <MaskotBicara
+          className="order-last w-full sm:order-none sm:ml-auto sm:w-auto sm:max-w-sm"
+          ukuran="h-20"
+          ekspresi={
+            berjalan ? "semangat" : sudahHariIni ? "bangga" : diulangHariIni ? "sedih" : jadwalHariIni ? "semangat" : "tidur"
+          }
+          kalimat={
+            berjalan
+              ? ["Sesimu belum selesai. Lanjutkan, yuk!", "Kirim sebelum pukul 23.59."]
+              : sudahHariIni
+                ? ["Hari ini beres. Aku bangga!", `Streak ${streak} hari. Target berikutnya ${target}.`]
+                : diulangHariIni
+                  ? ["Pemantau minta ulang. Coba sekali lagi, ya.", "Cek catatan pemantau di riwayat."]
+                  : jadwalHariIni
+                    ? [`Jadwal jam ${jam}. Ayo jaga streak ${streak} hari!`, "Pilih program di bawah, lalu mulai.", "Pemanasan dulu biar tidak cedera."]
+                    : ["Rest day. Streak tetap aman.", "Mau latihan? Boleh, kok."]
+          }
+        />
         <Link
           href="/riwayat"
           className="hidden rounded-full bg-tinta px-5 py-2.5 font-bold text-kertas transition-transform active:scale-95 sm:inline-block"
