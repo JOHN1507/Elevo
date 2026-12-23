@@ -1,5 +1,5 @@
 // Service worker Elevo: cache aset, halaman offline, dan push notification.
-const CACHE = "elevo-v15";
+const CACHE = "elevo-v16";
 const HALAMAN = ["/", "/menu", "/progres", "/riwayat", "/saran", "/pemantau", "/atur", "/masuk"];
 
 self.addEventListener("install", (e) => {

@@ -157,8 +157,8 @@ export default function Beranda() {
             aria-labelledby="judul-streak"
             className="matras-garis langit-kartu relative isolate overflow-hidden rounded-3xl px-5 pt-6 pb-5 text-kertas lg:col-span-5 lg:col-start-1 lg:row-start-1"
           >
-            <Langit cakrawala={8.2} bukit={4.4} />
-            <ApiStreak streak={streak} className="absolute top-3 right-3 h-40 w-auto" />
+            <Langit cakrawala={8.2} bukit={4.4} hp={{ cakrawala: 6.2, bukit: 4 }} />
+            <ApiStreak streak={streak} className="absolute top-3 right-3 h-32 w-auto sm:h-40" />
             <p className="angka relative text-[8.5rem] font-extrabold" aria-hidden="true">
               <AngkaNaik nilai={streak} />
             </p>
@@ -310,9 +310,9 @@ export default function Beranda() {
                     onChange={() => setPilih(id)}
                     className="sr-only"
                   />
-                  <span className="angka w-16 shrink-0 text-6xl font-extrabold">{p.menit}&prime;</span>
+                  <span className="angka w-12 shrink-0 text-6xl sm:w-16 font-extrabold">{p.menit}&prime;</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-lg font-bold">
+                    <span className="block font-bold sm:text-lg">
                       Program {id}: {p.judul}
                     </span>
                     <span className={`block text-tinta-2`}>{p.ringkas}</span>

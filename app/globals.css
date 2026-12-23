@@ -355,3 +355,29 @@ html.gelap .matras-garis {
   .menang, .menang-api, .menang-podium, .menang-teks, .menang-pop { animation: none; }
   .menang-konfeti { display: none; }
 }
+
+/* Posisi bukit di kartu streak: nilai HP dulu, layar lebar mulai 640 px. */
+.langit { --cak: var(--cak-hp); --bukit: var(--bukit-hp); }
+@media (min-width: 640px) {
+  .langit { --cak: var(--cak-lg); --bukit: var(--bukit-lg); }
+}
+
+/*
+ * HP (di bawah 640 px): judul dan angka besar diperkecil satu tingkat.
+ * Di laptop semuanya tersebar ke beberapa kolom; di HP ditumpuk satu kolom, jadi ukuran yang sama terasa raksasa.
+ * Teks bacaan tidak ikut diperkecil. Kelas sm:, md:, dan lg: tetap berlaku di layar yang lebih lebar.
+ */
+@media (max-width: 639.98px) {
+  .angka.text-4xl { font-size: 2rem; }
+  .angka.text-5xl { font-size: 2.5rem; }
+  .angka.text-6xl { font-size: 3rem; }
+  .angka.text-7xl { font-size: 3.75rem; }
+  .angka.text-8xl { font-size: 4.75rem; }
+  .angka.text-\[3\.25rem\] { font-size: 2.6rem; }
+  .angka.text-\[7\.5rem\] { font-size: 6rem; }
+  .angka.text-\[8\.5rem\] { font-size: 6.25rem; }
+  .angka.text-\[9rem\] { font-size: 7rem; }
+  /* Kartu sedikit lebih rapat di HP. */
+  .rounded-3xl.p-5 { padding: 1rem; }
+  .rounded-3xl.p-6 { padding: 1.25rem; }
+}

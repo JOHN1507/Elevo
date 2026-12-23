@@ -56,34 +56,54 @@ const BINTANG = [
  * cakrawala: jarak puncak bukit dari atas kartu (rem). bukit: tinggi pita bukit (rem).
  * Pasang di dalam kartu yang memakai `isolate`; lapisan ini duduk di belakang isinya.
  */
-export function Langit({ cakrawala, bukit, kecil = false }: { cakrawala: number; bukit: number; kecil?: boolean }) {
+export function Langit({
+  cakrawala,
+  bukit,
+  hp,
+  kecil = false,
+}: {
+  cakrawala: number;
+  bukit: number;
+  /** Ukuran di HP (lebar di bawah 640 px), karena angka streak di sana lebih kecil. */
+  hp?: { cakrawala: number; bukit: number };
+  kecil?: boolean;
+}) {
   const waktu = useWaktu() ?? "malam";
   const p = PALET[waktu];
   const id = useId().replace(/:/g, "");
   const malam = waktu === "malam";
   const lampu = malam || waktu === "sore";
-  const bawah = cakrawala + bukit;
+  // Posisi bukit memakai variabel CSS supaya bisa beda di HP dan layar lebar (lihat .langit di globals.css).
+  const CAK = "var(--cak)";
+  const BUKIT = "var(--bukit)";
+  const BAWAH = "calc(var(--cak) + var(--bukit))";
+  const vars = {
+    "--cak-lg": `${cakrawala}rem`,
+    "--bukit-lg": `${bukit}rem`,
+    "--cak-hp": `${hp?.cakrawala ?? cakrawala}rem`,
+    "--bukit-hp": `${hp?.bukit ?? bukit}rem`,
+  } as React.CSSProperties;
 
   // Posisi matahari atau bulan: [kiri %, atas rem, ukuran rem]
-  const posisi: Record<Waktu, [number, number, number]> = {
-    pagi: [40, cakrawala - (kecil ? 2.2 : 3.2), kecil ? 4.5 : 6.5],
-    siang: [50, kecil ? 0.6 : 1, kecil ? 4.5 : 6.5],
-    sore: [60, cakrawala - (kecil ? 2.4 : 3.6), kecil ? 4.5 : 6.5],
-    malam: [50, kecil ? 0.8 : 1.4, kecil ? 3.4 : 4.6],
+  const posisi: Record<Waktu, [number, string, number]> = {
+    pagi: [40, `calc(${CAK} - ${kecil ? 2.2 : 3.2}rem)`, kecil ? 4.5 : 6.5],
+    siang: [50, `${kecil ? 0.6 : 1}rem`, kecil ? 4.5 : 6.5],
+    sore: [60, `calc(${CAK} - ${kecil ? 2.4 : 3.6}rem)`, kecil ? 4.5 : 6.5],
+    malam: [50, `${kecil ? 0.8 : 1.4}rem`, kecil ? 3.4 : 4.6],
   };
   const [kiri, atas, ukuran] = posisi[waktu];
 
   return (
-    <div className="langit pointer-events-none absolute inset-0 -z-10 overflow-hidden" data-waktu={waktu} aria-hidden="true">
+    <div className="langit pointer-events-none absolute inset-0 -z-10 overflow-hidden" data-waktu={waktu} style={vars} aria-hidden="true">
       {/* Langit */}
       <div
         className="absolute inset-0 transition-[background] duration-1000"
-        style={{ background: `linear-gradient(to bottom, ${p.langit[0]} 0, ${p.langit[1]} ${bawah - 1}rem, ${p.tanah} ${bawah - 0.6}rem)` }}
+        style={{ background: `linear-gradient(to bottom, ${p.langit[0]} 0, ${p.langit[1]} calc(${BAWAH} - 1rem), ${p.tanah} calc(${BAWAH} - 0.6rem))` }}
       />
 
       {/* Bintang */}
       {malam && (
-        <svg className="absolute inset-x-0 top-0 w-full" style={{ height: `${cakrawala + 1}rem` }}>
+        <svg className="absolute inset-x-0 top-0 w-full" style={{ height: `calc(${CAK} + 1rem)` }}>
           {BINTANG.map(([x, y, r], i) => (
             <circle
               key={i}
@@ -101,7 +121,7 @@ export function Langit({ cakrawala, bukit, kecil = false }: { cakrawala: number;
       {/* Matahari atau bulan, sedikit transparan */}
       <div
         className="absolute -translate-x-1/2 transition-all duration-1000"
-        style={{ left: `${kiri}%`, top: `${atas}rem`, width: `${ukuran}rem`, height: `${ukuran}rem` }}
+        style={{ left: `${kiri}%`, top: atas, width: `${ukuran}rem`, height: `${ukuran}rem` }}
       >
         {malam ? (
           <svg viewBox="0 0 100 100" className="h-full w-full overflow-visible">
@@ -145,7 +165,7 @@ export function Langit({ cakrawala, bukit, kecil = false }: { cakrawala: number;
       </svg>
 
       {/* Bukit, rumah, dan pohon */}
-      <div className="absolute inset-x-0" style={{ top: `${cakrawala}rem`, height: `${bukit}rem` }}>
+      <div className="absolute inset-x-0" style={{ top: CAK, height: BUKIT }}>
         <svg viewBox="0 0 400 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
           <path d="M0 38C60 14 120 20 180 34S300 8 400 26V100H0z" fill={p.jauh} opacity="0.85" />
           <path d="M0 64C70 40 150 46 220 58S330 44 400 52V100H0z" fill={p.tengah} />
@@ -158,7 +178,7 @@ export function Langit({ cakrawala, bukit, kecil = false }: { cakrawala: number;
         <svg
           viewBox="0 0 120 70"
           className="absolute"
-          style={{ left: "57%", bottom: `${bukit * 0.34}rem`, width: `${kecil ? 3.6 : 5.6}rem` }}
+          style={{ left: "57%", bottom: `calc(${BUKIT} * 0.34)`, width: `${kecil ? 3.6 : 5.6}rem` }}
         >
           {/* Pohon */}
           <rect x="8" y="46" width="4" height="18" fill={malam ? "#2a2a33" : "#5a4636"} />
@@ -187,7 +207,7 @@ export function Langit({ cakrawala, bukit, kecil = false }: { cakrawala: number;
       {/* Bayangan lembut di bagian bawah agar teks tetap terbaca */}
       <div
         className="absolute inset-x-0 bottom-0"
-        style={{ top: `${bawah}rem`, background: "linear-gradient(to bottom, rgb(0 0 0 / 0), rgb(0 0 0 / 0.22))" }}
+        style={{ top: BAWAH, background: "linear-gradient(to bottom, rgb(0 0 0 / 0), rgb(0 0 0 / 0.22))" }}
       />
     </div>
   );
