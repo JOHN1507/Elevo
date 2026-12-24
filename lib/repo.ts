@@ -4,6 +4,7 @@ import imageCompression from "browser-image-compression";
 import { del, entries, set } from "idb-keyval";
 import type { Foto, Mood, Sesi } from "./data";
 import type { ProgramId } from "./program";
+import type { Bolos } from "./bolos";
 import { pesanError, sb } from "./supabase";
 
 type Posisi = keyof Foto;
@@ -206,4 +207,21 @@ export async function kirimSaran(jenis: JenisSaran, isi: string): Promise<Saran>
   return (await cek(
     sb().from("saran").insert({ jenis, isi }).select("id, jenis, isi, status, dibuat_at").single(),
   )) as Saran;
+}
+
+/** Alasan tidak latihan, dua minggu terakhir. Teman melihat miliknya, pemantau milik temannya. */
+export async function daftarBolos(temanId: string): Promise<Bolos[]> {
+  const sejak = new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10);
+  return (await cek(
+    sb()
+      .from("bolos")
+      .select("tanggal, alasan, catatan")
+      .eq("teman_id", temanId)
+      .gte("tanggal", sejak)
+      .order("tanggal", { ascending: false }),
+  )) as Bolos[];
+}
+
+export async function isiBolos(temanId: string, b: Bolos) {
+  await cek(sb().from("bolos").upsert({ teman_id: temanId, ...b }));
 }

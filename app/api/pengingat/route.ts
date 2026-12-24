@@ -14,6 +14,7 @@ type Profil = {
   jadwal_hari: number[];
   jadwal_jam: string;
   zona: string;
+  created_at: string;
   makan_pagi: string | null;
   makan_siang: string | null;
   makan_malam: string | null;
@@ -38,7 +39,19 @@ function waktuLokal(zona: string) {
   };
 }
 
-async function kirim(db: SupabaseClient, userId: string, jenis: string, tanggal: string, judul: string, isi: string, url: string) {
+/** Gambar Nyala sedih untuk notifikasi "belum WO" dan "kemarin bolos". */
+const SEDIH = { ikon: "/notif/nyala-sedih.png", gambar: "/notif/nyala-sedih-lebar.png" };
+
+async function kirim(
+  db: SupabaseClient,
+  userId: string,
+  jenis: string,
+  tanggal: string,
+  judul: string,
+  isi: string,
+  url: string,
+  gambar?: { ikon: string; gambar: string },
+) {
   // Catat dulu; kalau sudah tercatat, pengingat ini sudah terkirim hari ini.
   const { error } = await db.from("notif_log").insert({ user_id: userId, jenis, tanggal });
   if (error) return 0;
@@ -46,7 +59,7 @@ async function kirim(db: SupabaseClient, userId: string, jenis: string, tanggal:
   let n = 0;
   for (const s of subs ?? []) {
     try {
-      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ judul, isi, url }));
+      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ judul, isi, url, ...gambar }));
       n++;
     } catch (e) {
       const code = (e as { statusCode?: number }).statusCode;
@@ -63,6 +76,7 @@ async function pengingat(db: SupabaseClient) {
     const now = waktuLokal(p.zona);
     const [j, m] = p.jadwal_jam.split(":").map(Number);
     const jadwal = j * 60 + m;
+    terkirim += await kemarinBolos(db, p, now);
     if (!p.jadwal_hari.includes(now.hari)) continue;
 
     const { data: hariIni } = await db.from("sesi").select("status").eq("teman_id", p.id).eq("tanggal", now.tanggal);
@@ -80,14 +94,55 @@ async function pengingat(db: SupabaseClient) {
       terkirim += await kirim(db, p.id, "telat", now.tanggal, "Belum mulai WO", `Sudah lewat 1 jam dari jadwal ${jam}.`, "/");
     }
     if (!sudahKirim && now.menit >= 22 * 60) {
-      terkirim += await kirim(db, p.id, "malam", now.tanggal, "Hari ini belum WO", "Sesi harus terkirim sebelum 23.59.", "/");
+      terkirim += await kirim(
+        db,
+        p.id,
+        "malam",
+        now.tanggal,
+        "Kenapa belum workout hari ini? 🥺",
+        "Nyala sedih nungguin kamu. Masih ada waktu sampai 23.59, Program D cuma 17 menit.",
+        "/",
+        SEDIH,
+      );
       const { data: pas } = await db.from("pasangan").select("pemantau_id").eq("teman_id", p.id).maybeSingle();
       if (pas?.pemantau_id) {
-        terkirim += await kirim(db, pas.pemantau_id, `malam-${p.id}`, now.tanggal, "Hari ini belum WO", `${p.nama} belum latihan hari ini.`, "/pemantau");
+        terkirim += await kirim(db, pas.pemantau_id, `malam-${p.id}`, now.tanggal, "Hari ini belum WO", `${p.nama} belum latihan hari ini.`, "/pemantau", SEDIH);
       }
     }
   }
   return terkirim;
+}
+
+/**
+ * Pagi setelah hari jadwal yang terlewat (jam 08.00 waktu lokal): Nyala sedih bertanya kenapa.
+ * Tidak dikirim kalau kemarin bukan hari jadwal, sudah ada sesi sah, alasannya sudah diisi, atau akun masih baru.
+ */
+async function kemarinBolos(db: SupabaseClient, p: Profil, now: ReturnType<typeof waktuLokal>) {
+  if (now.menit < 8 * 60 || now.menit >= 11 * 60) return 0;
+  const kemarinHari = (now.hari + 6) % 7;
+  if (!p.jadwal_hari.includes(kemarinHari)) return 0;
+  const [th, bl, tg] = now.tanggal.split("-").map(Number);
+  const kemarin = new Date(Date.UTC(th, bl - 1, tg - 1)).toISOString().slice(0, 10);
+  if (new Date(p.created_at).getTime() > Date.UTC(th, bl - 1, tg - 1)) return 0;
+  const { data: sesi } = await db
+    .from("sesi")
+    .select("status")
+    .eq("teman_id", p.id)
+    .eq("tanggal", kemarin)
+    .in("status", ["menunggu", "disetujui"]);
+  if ((sesi ?? []).length > 0) return 0;
+  const { data: alasan } = await db.from("bolos").select("tanggal").eq("teman_id", p.id).eq("tanggal", kemarin);
+  if ((alasan ?? []).length > 0) return 0;
+  return kirim(
+    db,
+    p.id,
+    "bolos",
+    now.tanggal,
+    "Kemarin kamu gak workout 🥺",
+    "Nyala sedih. Kenapa? Ceritain alasannya, lalu kita mulai lagi hari ini.",
+    "/#bolos",
+    SEDIH,
+  );
 }
 
 // Pengingat makan untuk semua orang yang menyalakannya, termasuk pemantau.

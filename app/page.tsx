@@ -31,6 +31,7 @@ import {
 import { MaskotBicara, WajahMood } from "@/components/Maskot";
 import { ID_PROGRAM, MAKS_SESI_SEHARI, PROGRAMS, programKedua, programTanggal, type ProgramId } from "@/lib/program";
 import { teksKalori } from "@/lib/kalori";
+import { KartuBolos } from "@/components/KartuBolos";
 
 export default function Beranda() {
   const akun = useAkun();
@@ -286,6 +287,15 @@ export default function Beranda() {
                 : "Rest days keep your streak. Training is still welcome."}
           </p>
 
+          {!berjalan && (
+            <KartuBolos
+              sesi={sesi}
+              jadwal={jadwal}
+              demo={akun.demo}
+              temanId={akun.profil?.id}
+              sejak={akun.profil?.created_at ? new Date(akun.profil.created_at) : null}
+            />
+          )}
           {!berjalan && <RencanaMinggu minggu={minggu} jadwal={jadwal} sesi={sesi} hariIni={hariIni} />}
 
           {!akun.demo && !akun.rekan && (

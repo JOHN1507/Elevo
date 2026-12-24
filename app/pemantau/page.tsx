@@ -1,5 +1,6 @@
 "use client";
-import { WajahMood } from "@/components/Maskot";
+import { Maskot, WajahMood } from "@/components/Maskot";
+import { bolosDemo, labelAlasan, type Bolos } from "@/lib/bolos";
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -282,6 +283,8 @@ export default function Pemantau() {
           )}
         </Kartu>
 
+        <AlasanBolos demo={akun.demo} temanId={akun.rekan?.id} nama={nama} />
+
         {/* Sebelum dan sesudah */}
         <Kartu judul="Before and after" id="judul-banding" className="lg:col-span-4 lg:row-span-2">
           <SebelumSesudah
@@ -409,5 +412,34 @@ function KartuCek({ s, onUbah }: { s: Sesi; onUbah: (id: string, st: "disetujui"
         </button>
       </div>
     </li>
+  );
+}
+
+/** Alasan temanmu tidak latihan, dua minggu terakhir. Kosong: kartunya tidak muncul. */
+function AlasanBolos({ demo, temanId, nama }: { demo: boolean; temanId?: string; nama: string }) {
+  const [daftar, setDaftar] = useState<Bolos[]>([]);
+  useEffect(() => {
+    if (demo) setDaftar(bolosDemo());
+    else if (temanId) repo.daftarBolos(temanId).then(setDaftar).catch(() => setDaftar([]));
+  }, [demo, temanId]);
+  if (daftar.length === 0) return null;
+  return (
+    <Kartu judul="Missed days" id="judul-bolos" aksi={<Pil warna="bata">{daftar.length} in 2 weeks</Pil>} className="lg:col-span-8">
+      <div className="flex items-start gap-4">
+        <Maskot ekspresi="sedih" className="h-16 w-auto shrink-0" />
+        <ul className="min-w-0 flex-1 divide-y divide-garis">
+          {daftar.map((b) => (
+            <li key={b.tanggal} className="flex flex-wrap items-baseline gap-x-3 py-2.5 first:pt-0">
+              <span className="w-28 shrink-0 text-sm text-tinta-2">
+                {new Date(`${b.tanggal}T12:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}
+              </span>
+              <span className="font-bold">{labelAlasan(b.alasan)}</span>
+              {b.catatan && <span className="text-tinta-2">&ldquo;{b.catatan}&rdquo;</span>}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="mt-3 text-sm text-tinta-2">Diisi {nama} sendiri. Kirim semangat, jangan dimarahi.</p>
+    </Kartu>
   );
 }

@@ -1,5 +1,5 @@
 // Service worker Elevo: cache aset, halaman offline, dan push notification.
-const CACHE = "elevo-v26";
+const CACHE = "elevo-v27";
 const HALAMAN = ["/", "/menu", "/progres", "/riwayat", "/saran", "/pemantau", "/atur", "/masuk"];
 
 self.addEventListener("install", (e) => {
@@ -49,14 +49,16 @@ self.addEventListener("fetch", (e) => {
 });
 
 self.addEventListener("push", (e) => {
-  let data = { judul: "Elevo", isi: "", url: "/" };
+  let data = { judul: "Elevo", isi: "", url: "/", ikon: "/icon-192.png", gambar: undefined };
   try {
     data = { ...data, ...e.data.json() };
   } catch {}
   e.waitUntil(
     self.registration.showNotification(data.judul, {
       body: data.isi,
-      icon: "/icon-192.png",
+      icon: data.ikon,
+      // Gambar lebar hanya tampil di Android; iPhone dan iPad memakai ikon aplikasi.
+      image: data.gambar,
       badge: "/icon-192.png",
       data: { url: data.url },
     }),
