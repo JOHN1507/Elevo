@@ -85,6 +85,13 @@ const IKON: Record<string, React.ReactNode> = {
     </>
   ),
   "/saran": <path d="M4 5h16v11H9l-5 4z" />,
+  "/makan": (
+    <>
+      <circle cx="13" cy="13" r="7.5" />
+      <circle cx="13" cy="13" r="3.5" />
+      <path d="M3.5 3v5.5a1.5 1.5 0 0 0 3 0V3M5 9.5V21" />
+    </>
+  ),
   "/progres": (
     <>
       <path d="M4 20V4M4 20h16" />
@@ -134,6 +141,7 @@ function Sidebar() {
   const lain = [
     { href: "/progres", label: "Progress" },
     { href: "/riwayat", label: "History" },
+    { href: "/makan", label: "Food" },
     { href: "/menu", label: "Menu" },
     { href: "/atur", label: "Settings" },
     { href: "/saran", label: "Feedback" },
@@ -209,7 +217,7 @@ function BottomNav() {
   const path = usePathname();
   const items = [...useTabUtama(), { href: "/menu", label: "Menu" }];
   // Halaman yang dibuka dari Menu tetap menandai tab Menu.
-  const bagianMenu = ["/menu", "/atur", "/riwayat", "/progres", "/tentang", "/saran"];
+  const bagianMenu = ["/menu", "/atur", "/riwayat", "/progres", "/tentang", "/saran", "/makan"];
   return (
     <nav
       aria-label="Navigasi utama"

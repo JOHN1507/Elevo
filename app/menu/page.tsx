@@ -5,6 +5,7 @@ import { ApiStreak } from "@/components/ApiStreak";
 import Link from "next/link";
 import { useAkun, useWajibMasuk } from "@/components/Akun";
 import { MaskotBicara, type Ekspresi } from "@/components/Maskot";
+import { tipsHariIni } from "@/lib/makan";
 import { Memuat, PilihTema, Shell } from "@/components/ui";
 import { useRiwayat } from "@/components/useRiwayat";
 import { HARI_JADWAL, JAM_JADWAL, NAMA_HARI, STATUS_SAH, hitungStreak, sameDay } from "@/lib/data";
@@ -14,6 +15,13 @@ type Pintasan = { href: string; judul: string; isi: string; ikon: React.ReactNod
 
 const IKON = {
   mulai: <path d="M8 5.5v13l10.5-6.5z" />,
+  makan: (
+    <>
+      <circle cx="13" cy="13" r="7.5" />
+      <circle cx="13" cy="13" r="3.5" />
+      <path d="M3.5 3v5.5a1.5 1.5 0 0 0 3 0V3M5 9.5V21" />
+    </>
+  ),
   riwayat: (
     <>
       <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" />
@@ -186,6 +194,7 @@ export default function Menu() {
       : []),
     { href: "/progres", judul: "Progress", isi: "Weight, minutes, and photos", ikon: IKON.progres },
     { href: "/riwayat", judul: "History", isi: "Every session and its status", ikon: IKON.riwayat },
+    { href: "/makan", judul: "Food", isi: "Your plate, swaps, and things to avoid", ikon: IKON.makan },
     ...(peran === "teman"
       ? [
           { href: "/atur#jadwal", judul: "Schedule", isi: jam ? `Starts at ${jam}` : "Days and time", ikon: IKON.jadwal },
@@ -302,6 +311,18 @@ export default function Menu() {
           </dd>
         </div>
       </dl>
+
+      {/* Tips makan hari ini */}
+      <Link href="/makan" className="group mt-4 flex items-start gap-4 rounded-3xl bg-sah-lembut p-5">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sah text-kertas" aria-hidden="true">
+          <Ikon className="h-6 w-6">{IKON.makan}</Ikon>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm text-tinta-2">Food tip of the day</span>
+          <span className="mt-0.5 block font-bold">{tipsHariIni()}</span>
+          <span className="mt-2 block text-sm font-bold text-sah group-hover:underline">Open the food guide</span>
+        </span>
+      </Link>
 
       <div className="mt-4 rounded-3xl bg-kertas p-5">
         <p className="mb-3 font-bold">Appearance</p>
