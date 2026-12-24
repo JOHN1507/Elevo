@@ -176,13 +176,22 @@ export async function hapusSemuaFoto(temanId: string) {
 
 // Notifikasi ke pasangan, dikirim lewat app/api/notif.
 export async function beriTahu(jenis: "mulai" | "selesai" | "dicek", sesiId: string) {
+  await panggilNotif({ jenis, sesiId });
+}
+
+/** Notifikasi kotak saran: saran baru ke pembuat Elevo, atau status baru ke pengirimnya. */
+export async function beriTahuSaran(jenis: "saran" | "status-saran", saranId: string) {
+  await panggilNotif({ jenis, saranId });
+}
+
+async function panggilNotif(isi: Record<string, string>) {
   const { data } = await sb().auth.getSession();
   const token = data.session?.access_token;
   if (!token) return;
   fetch("/api/notif", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-    body: JSON.stringify({ jenis, sesiId }),
+    body: JSON.stringify(isi),
   }).catch(() => {});
 }
 
@@ -224,4 +233,21 @@ export async function daftarBolos(temanId: string): Promise<Bolos[]> {
 
 export async function isiBolos(temanId: string, b: Bolos) {
   await cek(sb().from("bolos").upsert({ teman_id: temanId, ...b }));
+}
+
+// Kotak masuk saran, hanya untuk pembuat Elevo (migrasi 0012).
+
+export type SaranMasuk = Saran & { nama: string | null; peran: "teman" | "pemantau" | null };
+
+export async function sayaPengembang(): Promise<boolean> {
+  const { data, error } = await sb().rpc("saya_pengembang");
+  return !error && data === true;
+}
+
+export async function kotakMasukSaran(): Promise<SaranMasuk[]> {
+  return (await cek(sb().rpc("kotak_masuk_saran"))) as SaranMasuk[];
+}
+
+export async function ubahStatusSaran(id: string, status: Saran["status"]) {
+  await cek(sb().rpc("ubah_status_saran", { p_id: id, p_status: status }));
 }

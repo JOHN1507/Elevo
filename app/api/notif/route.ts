@@ -1,9 +1,10 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import * as webpush from "web-push";
 import { artiMood } from "@/lib/data";
 
 // Notifikasi antar pasangan (docs/03 Reminder.md):
 // teman mulai -> pemantau, teman kirim -> pemantau, pemantau cek -> teman.
+// Kotak saran: saran baru -> pembuat Elevo, status saran berubah -> pengirimnya.
 
 const URL_SB = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -16,8 +17,13 @@ export async function POST(req: Request) {
     return Response.json({ ok: false, alasan: "Notifikasi belum dikonfigurasi." }, { status: 503 });
   }
   const token = req.headers.get("authorization")?.replace(/^Bearer /, "");
-  const { jenis, sesiId } = (await req.json().catch(() => ({}))) as { jenis?: string; sesiId?: string };
-  if (!token || !sesiId || !["mulai", "selesai", "dicek"].includes(jenis ?? "")) {
+  const { jenis, sesiId, saranId } = (await req.json().catch(() => ({}))) as {
+    jenis?: string;
+    sesiId?: string;
+    saranId?: string;
+  };
+  const jenisSaran = jenis === "saran" || jenis === "status-saran";
+  if (!token || (jenisSaran ? !saranId : !sesiId || !["mulai", "selesai", "dicek"].includes(jenis ?? ""))) {
     return Response.json({ ok: false }, { status: 400 });
   }
 
@@ -25,6 +31,31 @@ export async function POST(req: Request) {
   if (!u.user) return Response.json({ ok: false }, { status: 401 });
 
   const admin = createClient(URL_SB, SERVICE);
+  webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? "mailto:admin@example.com", VAPID_PUB, VAPID_PRIV);
+
+  if (jenisSaran) {
+    const { data: saran } = await admin.from("saran").select("user_id, jenis, isi, status").eq("id", saranId).single();
+    if (!saran) return Response.json({ ok: false }, { status: 404 });
+    const { data: dev } = await admin.from("pengembang").select("user_id");
+    const pengembang = (dev ?? []).map((d) => d.user_id as string);
+    if (jenis === "saran") {
+      if (u.user.id !== saran.user_id) return Response.json({ ok: false }, { status: 403 });
+      const { data: p } = await admin.from("profiles").select("nama").eq("id", saran.user_id).maybeSingle();
+      const label = saran.jenis === "masalah" ? "Laporan masalah" : saran.jenis === "ide" ? "Ide fitur" : "Saran";
+      const isi = saran.isi.length > 120 ? `${saran.isi.slice(0, 117)}…` : saran.isi;
+      const pesan = { judul: `${label} dari ${p?.nama ?? "pengguna"}`, isi, url: "/saran#kotak-masuk" };
+      return Response.json({ ok: true, terkirim: await kirimKe(admin, pengembang, pesan) });
+    }
+    if (!pengembang.includes(u.user.id)) return Response.json({ ok: false }, { status: 403 });
+    const teks: Record<string, string> = {
+      dibaca: "Saranmu sudah dibaca pembuat Elevo.",
+      dikerjakan: "Saranmu sedang dikerjakan.",
+      selesai: "Saranmu sudah ada di Elevo. Coba buka lagi aplikasinya.",
+    };
+    if (!teks[saran.status]) return Response.json({ ok: true, terkirim: 0 });
+    const pesan = { judul: "Kabar dari kotak saran", isi: teks[saran.status], url: "/saran" };
+    return Response.json({ ok: true, terkirim: await kirimKe(admin, [saran.user_id], pesan) });
+  }
   const { data: sesi } = await admin.from("sesi").select("teman_id, status, mood_awal, mood_akhir").eq("id", sesiId).single();
   if (!sesi) return Response.json({ ok: false }, { status: 404 });
   const { data: pas } = await admin.from("pasangan").select("pemantau_id").eq("teman_id", sesi.teman_id).single();
@@ -48,9 +79,12 @@ export async function POST(req: Request) {
         : { judul: "Pemantau minta ulang", isi: "Sesi ini tidak dihitung di streak.", url: "/" };
   }
   if (!tujuan) return Response.json({ ok: true, terkirim: 0 });
+  return Response.json({ ok: true, terkirim: await kirimKe(admin, [tujuan], pesan) });
+}
 
-  webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? "mailto:admin@example.com", VAPID_PUB, VAPID_PRIV);
-  const { data: subs } = await admin.from("push_sub").select("*").eq("user_id", tujuan);
+async function kirimKe(admin: SupabaseClient, tujuan: string[], pesan: { judul: string; isi: string; url: string }) {
+  if (tujuan.length === 0) return 0;
+  const { data: subs } = await admin.from("push_sub").select("*").in("user_id", tujuan);
   let terkirim = 0;
   for (const s of subs ?? []) {
     try {
@@ -61,5 +95,5 @@ export async function POST(req: Request) {
       if (code === 404 || code === 410) await admin.from("push_sub").delete().eq("endpoint", s.endpoint);
     }
   }
-  return Response.json({ ok: true, terkirim });
+  return terkirim;
 }

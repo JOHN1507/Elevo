@@ -49,6 +49,14 @@ export default function KotakSaran() {
   const [sibuk, setSibuk] = useState(false);
   const [galat, setGalat] = useState("");
   const [baruId, setBaruId] = useState<string | null>(null);
+  const [pengembang, setPengembang] = useState(false);
+
+  useEffect(() => {
+    if (!boleh) return;
+    // Mode demo: kotak masuk hanya untuk pratinjau, dinyalakan dengan localStorage "elevo.pratinjau-pengembang".
+    if (a.demo) setPengembang(localStorage.getItem("elevo.pratinjau-pengembang") === "1");
+    else repo.sayaPengembang().then(setPengembang);
+  }, [a.demo, boleh]);
 
   useEffect(() => {
     if (!boleh) return;
@@ -86,6 +94,7 @@ export default function KotakSaran() {
         localStorage.setItem(KUNCI_DEMO, JSON.stringify([s, ...daftar]));
       } else {
         s = await repo.kirimSaran(jenis, bersih);
+        repo.beriTahuSaran("saran", s.id);
       }
       setDaftar([s, ...daftar]);
       setBaruId(s.id);
@@ -98,7 +107,8 @@ export default function KotakSaran() {
 
   return (
     <Shell lebar>
-      <h1 className="angka text-5xl font-extrabold">Feedback</h1>
+      {pengembang && <KotakMasuk demo={a.demo} />}
+      <h1 className={`angka text-5xl font-extrabold ${pengembang ? "mt-12" : ""}`}>Feedback</h1>
       <p className="mt-2 max-w-prose text-tinta-2">
         Ada ide fitur, atau ada yang tidak jalan? Tulis di sini. Pembuat Elevo
         membaca setiap saran, dan statusnya ikut berubah.
@@ -284,3 +294,129 @@ export default function KotakSaran() {
     </Shell>
   );
 }
+
+/** Kotak masuk pembuat Elevo: semua saran dari semua pengguna, dan tombol untuk mengubah statusnya. */
+function KotakMasuk({ demo }: { demo: boolean }) {
+  const [daftar, setDaftar] = useState<repo.SaranMasuk[] | null>(null);
+  const [filter, setFilter] = useState<"aktif" | "semua">("aktif");
+  const [galat, setGalat] = useState("");
+
+  useEffect(() => {
+    if (demo) {
+      const lokal = JSON.parse(localStorage.getItem(KUNCI_DEMO) ?? "[]") as Saran[];
+      return setDaftar(lokal.map((s) => ({ ...s, nama: "Demo guest", peran: "teman" })));
+    }
+    repo.kotakMasukSaran().then(setDaftar).catch((e) => setGalat(pesanError(e)));
+  }, [demo]);
+
+  const ubah = async (id: string, status: Saran["status"]) => {
+    setGalat("");
+    const lama = daftar;
+    setDaftar((d) => d!.map((s) => (s.id === id ? { ...s, status } : s)));
+    if (demo) {
+      const lokal = JSON.parse(localStorage.getItem(KUNCI_DEMO) ?? "[]") as Saran[];
+      localStorage.setItem(KUNCI_DEMO, JSON.stringify(lokal.map((s) => (s.id === id ? { ...s, status } : s))));
+      return;
+    }
+    try {
+      await repo.ubahStatusSaran(id, status);
+      repo.beriTahuSaran("status-saran", id);
+    } catch (e) {
+      setDaftar(lama);
+      setGalat(pesanError(e));
+    }
+  };
+
+  const baru = (daftar ?? []).filter((s) => s.status === "baru").length;
+  const tampil = (daftar ?? []).filter((s) => filter === "semua" || s.status !== "selesai");
+
+  return (
+    <section id="kotak-masuk" aria-labelledby="judul-kotak-masuk" className="matras-garis scroll-mt-6 rounded-3xl p-5 text-kertas md:p-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-sm font-bold text-api">Hanya terlihat olehmu, pembuat Elevo</p>
+          <h2 id="judul-kotak-masuk" className="angka mt-1 text-4xl font-extrabold">
+            Inbox
+            {baru > 0 && (
+              <span className="ml-3 rounded-full bg-api px-3 py-0.5 align-middle font-sans text-base font-bold text-tinta not-italic">
+                {baru} new
+              </span>
+            )}
+          </h2>
+        </div>
+        <div role="radiogroup" aria-label="Saring saran" className="flex gap-1 rounded-full bg-white/10 p-1 text-sm font-bold">
+          {(
+            [
+              ["aktif", "Open"],
+              ["semua", "All"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={filter === id}
+              onClick={() => setFilter(id)}
+              className={`rounded-full px-4 py-1.5 ${filter === id ? "bg-kertas text-tinta" : "text-kertas/75"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {galat && (
+        <p className="mt-3 rounded-2xl bg-bata px-4 py-2" role="alert">
+          {galat}
+        </p>
+      )}
+      {!daftar ? (
+        <p className="mt-4 text-kertas/70">Memuat…</p>
+      ) : tampil.length === 0 ? (
+        <p className="mt-4 text-kertas/70">{filter === "aktif" ? "Tidak ada saran yang perlu ditindaklanjuti." : "Belum ada saran masuk."}</p>
+      ) : (
+        <ul className="mt-4 grid gap-3 md:grid-cols-2">
+          {tampil.map((s) => {
+            const j = JENIS.find((x) => x.id === s.jenis);
+            return (
+              <li key={s.id} className="tetap-terang rounded-2xl bg-kertas p-4 text-tinta">
+                <div className="flex items-center gap-2">
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold">
+                      {s.nama ?? "Tanpa nama"}
+                      <span className="font-normal text-tinta-2">
+                        {" "}
+                        · {s.peran === "pemantau" ? "pemantau" : "yang latihan"}
+                      </span>
+                    </span>
+                    <span className="block text-xs text-tinta-2">
+                      {j?.label} ·{" "}
+                      {new Date(s.dibuat_at).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                    </span>
+                  </span>
+                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${STATUS[s.status].gaya}`}>{STATUS[s.status].teks}</span>
+                </div>
+                <p className="mt-2 whitespace-pre-line">{s.isi}</p>
+                <div role="group" aria-label="Ubah status" className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-matras p-1 text-xs font-bold">
+                  {(["dibaca", "dikerjakan", "selesai"] as const).map((st) => (
+                    <button
+                      key={st}
+                      type="button"
+                      aria-pressed={s.status === st}
+                      onClick={() => ubah(s.id, st)}
+                      className={`rounded-lg px-1 py-2 ${s.status === st ? "bg-tinta text-kertas" : "text-tinta-2 hover:text-tinta"}`}
+                    >
+                      {STATUS[st].teks}
+                    </button>
+                  ))}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <p className="mt-3 text-xs text-kertas/60">Mengubah status mengirim notifikasi ke pengirimnya.</p>
+    </section>
+  );
+}
+
