@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import * as webpush from "web-push";
 import { isiPengingatMakan, makanJatuhTempo } from "@/lib/makan";
+import { PROGRAMS, programHari } from "@/lib/program";
 
 // Pengingat terjadwal (docs/03 Reminder.md) dan hapus foto lama (docs/08 Kamera dan Upload.md).
 // Dipanggil Supabase Cron tiap 5 menit dengan header Authorization: Bearer CRON_SECRET.
@@ -70,7 +71,10 @@ async function pengingat(db: SupabaseClient) {
     const jam = p.jadwal_jam.slice(0, 5).replace(":", ".");
 
     if (!sudahMulai && now.menit >= jadwal - 30 && now.menit < jadwal) {
-      terkirim += await kirim(db, p.id, "jadwal", now.tanggal, "Waktunya WO", `Jadwalmu jam ${jam}.`, "/");
+      const [th, bl, tg] = now.tanggal.split("-").map(Number);
+      const id = programHari(p.jadwal_hari, th, bl - 1, tg);
+      const rencana = id ? ` Hari ini Program ${id}: ${PROGRAMS[id].judul}.` : "";
+      terkirim += await kirim(db, p.id, "jadwal", now.tanggal, "Waktunya WO", `Jadwalmu jam ${jam}.${rencana}`, "/");
     }
     if (!sudahMulai && now.menit >= jadwal + 60 && now.menit < 22 * 60) {
       terkirim += await kirim(db, p.id, "telat", now.tanggal, "Belum mulai WO", `Sudah lewat 1 jam dari jadwal ${jam}.`, "/");

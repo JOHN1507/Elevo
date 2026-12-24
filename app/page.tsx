@@ -29,7 +29,7 @@ import {
   artiMood,
 } from "@/lib/data";
 import { MaskotBicara, WajahMood } from "@/components/Maskot";
-import { ID_PROGRAM, PROGRAMS, programDisarankan, type ProgramId } from "@/lib/program";
+import { ID_PROGRAM, PROGRAMS, programTanggal, type ProgramId } from "@/lib/program";
 import { teksKalori } from "@/lib/kalori";
 
 export default function Beranda() {
@@ -43,15 +43,10 @@ export default function Beranda() {
   const [lihatGerakan, setLihatGerakan] = useState(false);
   const uid = akun.profil?.id;
   const sudahMemilih = useRef(false);
-  const disarankan = sesi
-    ? programDisarankan(
-        [...sesi]
-          .filter((s) => STATUS_SAH.includes(s.status))
-          .sort((a, b) => b.tanggal.localeCompare(a.tanggal))
-          .map((s) => s.program),
-      )
-    : "A";
-  // Pilih program yang disarankan, selama pengguna belum memilih sendiri.
+  // Program hari ini dari rencana mingguan. Rest day: Program D, supaya kaki tetap istirahat.
+  const jadwalAkun = akun.demo ? HARI_JADWAL : (akun.profil?.jadwal_hari ?? HARI_JADWAL);
+  const disarankan: ProgramId = programTanggal(jadwalAkun, new Date()) ?? "D";
+  // Pilih program hari ini, selama pengguna belum memilih sendiri.
   useEffect(() => {
     if (!sudahMemilih.current) setPilih(disarankan);
   }, [disarankan]);
@@ -282,6 +277,8 @@ export default function Beranda() {
                 : "Rest days keep your streak. Training is still welcome."}
           </p>
 
+          {!berjalan && <RencanaMinggu minggu={minggu} jadwal={jadwal} sesi={sesi} hariIni={hariIni} />}
+
           {!akun.demo && !akun.rekan && (
             <p className="mt-4 border-l-4 border-api pl-4">
               Belum ada pemantau. <Link href="/atur" className="font-bold underline">Bagikan kodemu</Link> supaya sesimu ada yang cek.
@@ -338,7 +335,7 @@ export default function Beranda() {
                     </span>
                     {id === disarankan && (
                       <span className="mt-1 mb-0.5 inline-block rounded-full bg-sah px-2 py-0.5 text-xs font-bold text-kertas">
-                        Recommended today
+                        {jadwalHariIni ? "Today's plan" : "Rest-day pick, easy on the legs"}
                       </span>
                     )}
                     <span className={`block text-tinta-2`}>{p.ringkas}</span>
@@ -363,9 +360,6 @@ export default function Beranda() {
               );
             })}
           </fieldset>
-          <p className="mt-2 px-1 text-sm text-tinta-2">
-            Suggested order: A, D, B, D, C. Arms days sit between leg days so your legs get time to recover.
-          </p>
           <p className="mt-1 px-1 text-sm text-tinta-2">
             Calories are estimates for {beratAkhir ? `your last weight, ${beratAkhir.toFixed(1)} kg` : "65 kg"}, and
             can be off by 20 to 30 percent.
@@ -470,6 +464,56 @@ export default function Beranda() {
         </Kartu>
       </div>
     </Shell>
+  );
+}
+
+/** Rencana latihan minggu ini: huruf program tiap hari, hari ini ditandai, yang sudah selesai dicentang. */
+function RencanaMinggu({ minggu, jadwal, sesi, hariIni }: { minggu: Date[]; jadwal: number[]; sesi: Sesi[]; hariIni: Date }) {
+  const besok = new Date(hariIni);
+  besok.setDate(besok.getDate() + 1);
+  const pHariIni = programTanggal(jadwal, hariIni);
+  const pBesok = programTanggal(jadwal, besok);
+  const sebut = (id: ProgramId | null) => (id ? `Program ${id}, ${PROGRAMS[id].judul}` : "rest day");
+  return (
+    <section aria-label="This week's plan" className="mt-5">
+      <ol className="grid grid-cols-7 gap-1.5">
+        {minggu.map((d) => {
+          const ini = sameDay(d, hariIni);
+          // Hari yang sudah selesai menampilkan program yang benar-benar dikerjakan.
+          const sah = sesi.find((s) => sameDay(new Date(s.tanggal), d) && STATUS_SAH.includes(s.status));
+          const selesai = !!sah;
+          const id = sah?.program ?? programTanggal(jadwal, d);
+          return (
+            <li key={d.toISOString()} className="text-center">
+              <span className={`block text-[11px] ${ini ? "font-bold text-api-teks" : "text-tinta-2"}`}>{NAMA_HARI[d.getDay()]}</span>
+              <span
+                className={`angka mt-1 grid aspect-square place-items-center rounded-xl text-2xl font-extrabold ${
+                  !id
+                    ? "border-2 border-dashed border-garis text-anatomi"
+                    : selesai
+                      ? "bg-sah text-kertas"
+                      : ini
+                        ? "bg-api text-tinta ring-2 ring-tinta"
+                        : id === "D"
+                          ? "bg-matras text-tinta"
+                          : "bg-api-lembut text-tinta"
+                }`}
+              >
+                {id ?? "–"}
+              </span>
+              <span className="sr-only">
+                {id ? `Program ${id}, ${PROGRAMS[id].judul}` : "rest day"}
+                {selesai ? ", selesai" : ""}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="mt-2 text-sm text-tinta-2">
+        Today: <strong className="text-tinta">{sebut(pHariIni)}</strong>. Tomorrow: {sebut(pBesok)}. Leg days and arm days
+        take turns, and the leg programs rotate every week.
+      </p>
+    </section>
   );
 }
 

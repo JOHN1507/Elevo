@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useAkun, useWajibMasuk } from "@/components/Akun";
 import { MaskotBicara, type Ekspresi } from "@/components/Maskot";
 import { tipsHariIni } from "@/lib/makan";
+import { PROGRAMS, programTanggal } from "@/lib/program";
 import { Memuat, PilihTema, Shell } from "@/components/ui";
 import { useRiwayat } from "@/components/useRiwayat";
 import { HARI_JADWAL, JAM_JADWAL, NAMA_HARI, STATUS_SAH, hitungStreak, sameDay } from "@/lib/data";
@@ -115,6 +116,7 @@ export default function Menu() {
   const teman = peran === "teman" ? a.profil : a.rekan;
   const tersambung = a.demo || !!a.rekan;
   const jadwal = a.demo ? HARI_JADWAL : (teman?.jadwal_hari ?? HARI_JADWAL);
+  const rencanaHariIni = programTanggal(jadwal, new Date()) ?? "D";
   const jam = a.demo ? JAM_JADWAL : (teman?.jadwal_jam?.slice(0, 5).replace(":", ".") ?? "");
   const hariIni = new Date();
   const nama = a.demo ? "Demo guest" : a.profil!.nama;
@@ -166,7 +168,13 @@ export default function Menu() {
         : sudahHariIni
           ? { href: "/riwayat", kecil: "Today", judul: "Workout done", isi: "Your session has been sent to your monitor.", terang: false }
           : jadwalHariIni
-            ? { href: "/", kecil: `Scheduled today, ${jam}`, judul: "Start workout", isi: "Full Body, Fat Burn, Legs & Glutes, or Arms.", terang: true }
+            ? {
+                href: "/",
+                kecil: `Scheduled today, ${jam}`,
+                judul: "Start workout",
+                isi: `Today's plan: Program ${rencanaHariIni}, ${PROGRAMS[rencanaHariIni].judul}.`,
+                terang: true,
+              }
             : { href: "/", kecil: "Rest day", judul: "Feel like training?", isi: "Rest days keep your streak. Training is still welcome.", terang: false };
 
   // Maskot Nyala: ekspresi dan kalimat ikut keadaan hari ini.

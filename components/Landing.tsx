@@ -205,8 +205,8 @@ export default function Landing({ tamu = true }: { tamu?: boolean }) {
         </div>
         <p className="mt-4 max-w-prose text-tinta-2">
           Setiap program dibuka dengan pemanasan 3 menit tanpa lompat, dan ditutup dengan peregangan 2 menit. Gerakan yang
-          melompat punya versi tanpa lompatan, dan push-up punya versi bertumpu lutut. Urutan yang disarankan: A, D, B, D,
-          C, supaya kaki sempat pulih.
+          melompat punya versi tanpa lompatan, dan push-up punya versi bertumpu lutut. Elevo mengatur program tiap hari:
+          hari kaki dan hari lengan bergantian, dan urutan program kaki bergeser tiap minggu supaya tidak monoton.
         </p>
       </section>
 

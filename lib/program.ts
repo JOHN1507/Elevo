@@ -243,17 +243,37 @@ export const PROGRAM_D: Program = {
 export const PROGRAMS: Record<ProgramId, Program> = { A: PROGRAM_A, B: PROGRAM_B, C: PROGRAM_C, D: PROGRAM_D };
 export const ID_PROGRAM: ProgramId[] = ["A", "B", "C", "D"];
 
+/** Program yang membebani kaki dengan lompatan. Program D (lengan) diselipkan di antaranya. */
+const PROGRAM_KAKI: ProgramId[] = ["A", "B", "C"];
+const URUT_SENIN = [1, 2, 3, 4, 5, 6, 0];
+const SENIN_PERTAMA = Date.UTC(2026, 0, 5); // Senin, 5 Januari 2026: minggu ke-0
+
+/** Minggu ke berapa (dihitung dari Senin) untuk tanggal kalender ini. Pakai tanggal saja, bebas zona waktu. */
+function mingguKe(tahun: number, bulan: number, tanggal: number) {
+  const hari = Date.UTC(tahun, bulan, tanggal);
+  const senin = hari - ((new Date(hari).getUTCDay() + 6) % 7) * 86400000;
+  return Math.floor((senin - SENIN_PERTAMA) / (7 * 86400000));
+}
+
 /**
- * Urutan yang disarankan: A, D, B, D, C, lalu kembali ke A.
- * Program D (lengan) diselipkan di antara hari kaki, karena A, B, dan C sama-sama membebani kaki dengan lompatan.
- * riwayat: program sesi sah, terbaru dulu.
+ * Rencana latihan per hari. Di hari jadwal, urut dari Senin: hari kaki, Program D, hari kaki, Program D, dan seterusnya.
+ * Program kaki (A, B, C) bergiliran, dan urutannya bergeser satu tiap minggu supaya tidak monoton.
+ * Contoh jadwal Sen, Sel, Rab, Jum, Sab: minggu ini A, D, B, D, C; minggu depan B, D, C, D, A.
+ * Hari di luar jadwal (rest day) mengembalikan null.
  */
-export function programDisarankan(riwayat: ProgramId[]): ProgramId {
-  const [akhir, sebelum] = riwayat;
-  if (!akhir) return "A";
-  if (akhir === "A" || akhir === "B") return "D";
-  if (akhir === "C") return "A";
-  return sebelum === "B" ? "C" : "B";
+export function programHari(jadwal: number[], tahun: number, bulan: number, tanggal: number): ProgramId | null {
+  const hari = new Date(Date.UTC(tahun, bulan, tanggal)).getUTCDay();
+  const urut = URUT_SENIN.filter((h) => jadwal.includes(h));
+  const ke = urut.indexOf(hari);
+  if (ke < 0) return null;
+  if (ke % 2 === 1) return "D";
+  const w = mingguKe(tahun, bulan, tanggal);
+  return PROGRAM_KAKI[(((w + ke / 2) % 3) + 3) % 3];
+}
+
+/** programHari untuk objek Date, memakai tanggal lokal perangkat. */
+export function programTanggal(jadwal: number[], d: Date) {
+  return programHari(jadwal, d.getFullYear(), d.getMonth(), d.getDate());
 }
 
 export function getProgram(id?: string): Program {
