@@ -3,9 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAkun } from "./Akun";
 import { Tombol } from "./ui";
+import { CropFoto, type Potongan } from "./CropFoto";
 
 // Foto diambil langsung dari kamera, bukan dari galeri (docs/08 Kamera dan Upload.md).
 // Hasil: WebP maks 1080px dengan timestamp tercetak di foto.
+// Foto mentah (tanpa timestamp) dan jam ambilnya disimpan, supaya setelah di-crop timestamp dicetak ulang
+// dengan jam yang sama, bukan jam saat crop.
 
 type Posisi = "awal" | "depan" | "kiri" | "kanan";
 
@@ -16,9 +19,17 @@ const PANDUAN: Record<Posisi, string> = {
   kanan: "Putar badan, sisi kanan menghadap kamera.",
 };
 
-function cetakTimestamp(ctx: CanvasRenderingContext2D, w: number, h: number, posisi: Posisi) {
-  const teks = `Elevo  ${posisi}  ${new Date().toLocaleString("en-GB")}`;
-  const ukuran = Math.round(w / 28);
+function cetakTimestamp(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  posisi: Posisi,
+  waktu = new Date(),
+  dicrop = false,
+) {
+  // Foto yang di-crop diberi tanda, supaya pemantau tahu fotonya sudah dipotong.
+  const teks = `Elevo  ${posisi}  ${waktu.toLocaleString("en-GB")}${dicrop ? "  crop" : ""}`;
+  const ukuran = Math.max(14, Math.round(w / 28));
   ctx.font = `700 ${ukuran}px sans-serif`;
   ctx.fillStyle = "rgba(23,42,58,0.75)";
   ctx.fillRect(0, h - ukuran * 2, w, ukuran * 2);
@@ -41,7 +52,31 @@ function fotoContoh(posisi: Posisi) {
   ctx.font = "700 44px sans-serif";
   ctx.fillStyle = "#172a3a";
   ctx.fillText("Foto contoh (mode demo)", 160, 900);
-  cetakTimestamp(ctx, c.width, c.height, posisi);
+  return c;
+}
+
+type Mentah = { url: string; waktu: Date };
+
+/** Dari kanvas mentah: simpan versi tanpa timestamp, dan buat hasil bertimestamp. */
+function jadikan(c: HTMLCanvasElement, posisi: Posisi): { mentah: Mentah; hasil: string } {
+  const waktu = new Date();
+  const mentah = { url: c.toDataURL("image/webp", 0.92), waktu };
+  cetakTimestamp(c.getContext("2d")!, c.width, c.height, posisi, waktu);
+  return { mentah, hasil: c.toDataURL("image/webp", 0.8) };
+}
+
+/** Potong foto mentah, lalu cetak ulang timestamp dengan jam ambil aslinya. */
+async function potong(m: Mentah, p: Potongan, posisi: Posisi) {
+  const img = new Image();
+  img.src = m.url;
+  await img.decode();
+  const skala = Math.min(1, 1080 / Math.max(p.w, p.h));
+  const c = document.createElement("canvas");
+  c.width = Math.round(p.w * skala);
+  c.height = Math.round(p.h * skala);
+  const ctx = c.getContext("2d")!;
+  ctx.drawImage(img, p.x, p.y, p.w, p.h, 0, 0, c.width, c.height);
+  cetakTimestamp(ctx, c.width, c.height, posisi, m.waktu, true);
   return c.toDataURL("image/webp", 0.8);
 }
 
@@ -58,6 +93,15 @@ export function Kamera({ posisi, onPakai }: { posisi: Posisi; onPakai: (dataUrl:
   const [status, setStatus] = useState<"memuat" | "siap" | "gagal">("memuat");
   const [hitung, setHitung] = useState<number | null>(null);
   const [hasil, setHasil] = useState<string | null>(null);
+  const [mentah, setMentah] = useState<Mentah | null>(null);
+  const [crop, setCrop] = useState(false);
+  const [dicrop, setDicrop] = useState(false);
+  const pakaiKanvas = (c: HTMLCanvasElement) => {
+    const j = jadikan(c, posisi);
+    setMentah(j.mentah);
+    setHasil(j.hasil);
+    setDicrop(false);
+  };
   const [arah, setArah] = useState<Arah>("user");
   const [bisaGanti, setBisaGanti] = useState(false);
   const [adaSenter, setAdaSenter] = useState(false);
@@ -124,8 +168,8 @@ export function Kamera({ posisi, onPakai }: { posisi: Posisi; onPakai: (dataUrl:
     }
     ctx.drawImage(v, 0, 0, c.width, c.height);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    cetakTimestamp(ctx, c.width, c.height, posisi);
-    setHasil(c.toDataURL("image/webp", 0.8));
+    pakaiKanvas(c);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [posisi, cermin]);
 
   const jepret = useCallback(async () => {
@@ -165,6 +209,22 @@ export function Kamera({ posisi, onPakai }: { posisi: Posisi; onPakai: (dataUrl:
 
   return (
     <div>
+      {crop && mentah && (
+        <div>
+          <p className="mb-4 text-tinta-2">Crop foto {posisi === "awal" ? "awal" : `bagian ${posisi}`}.</p>
+          <CropFoto
+            src={mentah.url}
+            onBatal={() => setCrop(false)}
+            onTerapkan={async (p) => {
+              setHasil(await potong(mentah, p, posisi));
+              setDicrop(true);
+              setCrop(false);
+            }}
+          />
+        </div>
+      )}
+      {/* Kamera tetap terpasang selama crop, supaya video tidak putus saat kembali. */}
+      <div className={crop ? "hidden" : ""}>
       <p className="mb-4 text-tinta-2">{PANDUAN[posisi]}</p>
       <div className="relative aspect-[3/4] overflow-hidden rounded-[28px] bg-tinta">
         <video
@@ -175,6 +235,18 @@ export function Kamera({ posisi, onPakai }: { posisi: Posisi; onPakai: (dataUrl:
         />
         {hasil && (
           <img src={hasil} alt={`Pratinjau foto ${posisi}`} className="h-full w-full object-cover" />
+        )}
+        {hasil && mentah && (
+          <button
+            type="button"
+            onClick={() => setCrop(true)}
+            className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-tinta/80 px-4 py-2 text-sm font-bold text-white backdrop-blur"
+          >
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M6 2v14a2 2 0 0 0 2 2h14M18 22V8a2 2 0 0 0-2-2H2" />
+            </svg>
+            {dicrop ? "Crop lagi" : "Crop"}
+          </button>
         )}
         {!hasil && status === "siap" && <Bingkai posisi={posisi} />}
 
@@ -220,7 +292,7 @@ export function Kamera({ posisi, onPakai }: { posisi: Posisi; onPakai: (dataUrl:
             <div className="flex gap-2">
               <Tombol varian="api" onClick={() => nyalakan(arah)}>Coba lagi</Tombol>
               {demo && (
-                <Tombol varian="kedua" onClick={() => setHasil(fotoContoh(posisi))}>
+                <Tombol varian="kedua" onClick={() => pakaiKanvas(fotoContoh(posisi))}>
                   Foto contoh
                 </Tombol>
               )}
@@ -239,7 +311,16 @@ export function Kamera({ posisi, onPakai }: { posisi: Posisi; onPakai: (dataUrl:
       <div className="mt-4 grid grid-cols-2 gap-3">
         {hasil ? (
           <>
-            <Tombol varian="kedua" onClick={() => setHasil(null)}>Ulang</Tombol>
+            <Tombol
+              varian="kedua"
+              onClick={() => {
+                setHasil(null);
+                setMentah(null);
+                setDicrop(false);
+              }}
+            >
+              Ulang
+            </Tombol>
             <Tombol onClick={() => onPakai(hasil)}>Pakai foto</Tombol>
           </>
         ) : (
@@ -252,6 +333,8 @@ export function Kamera({ posisi, onPakai }: { posisi: Posisi; onPakai: (dataUrl:
             </Tombol>
           </>
         )}
+      </div>
+
       </div>
 
       {layarPutih && <div className="fixed inset-0 z-[100] bg-white" aria-hidden="true" />}
