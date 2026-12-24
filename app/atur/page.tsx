@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAkun } from "@/components/Akun";
-import { PilihTema, Shell, Tombol } from "@/components/ui";
+import { Pil, PilihTema, Shell, Tombol } from "@/components/ui";
+import { bacaDemo, simpanDemo, skriningBerlaku } from "@/lib/kesehatan";
 import { NAMA_HARI } from "@/lib/data";
 import { PENGINGAT_MAKAN, type WaktuMakan } from "@/lib/makan";
 import {
@@ -56,6 +57,11 @@ export default function Atur() {
         </Blok>
         {a.profil.peran === "teman" && (
           <Blok>
+            <BagianKesehatan />
+          </Blok>
+        )}
+        {a.profil.peran === "teman" && (
+          <Blok>
             <BagianFoto />
           </Blok>
         )}
@@ -87,6 +93,67 @@ function Blok({ children }: { children: React.ReactNode }) {
     <div className="break-inside-avoid pt-10 [&>h2:first-child]:mt-0">
       {children}
     </div>
+  );
+}
+
+/** Cek kesehatan PAR-Q+: hasil terakhir, dan tombol untuk mengisi ulang di latihan berikutnya. */
+function BagianKesehatan({ demo = false }: { demo?: boolean }) {
+  const a = useAkun();
+  const [status, setStatus] = useState<{ at: string | null; ya: boolean | null } | null>(null);
+  const [sibuk, setSibuk] = useState(false);
+  const [galat, setGalat] = useState("");
+  useEffect(() => {
+    setStatus(demo ? bacaDemo() : { at: a.profil?.kesehatan_at ?? null, ya: a.profil?.kesehatan_ya ?? null });
+  }, [demo, a.profil]);
+  if (!status) return null;
+  const berlaku = skriningBerlaku(status.at);
+
+  const ulangi = async () => {
+    setSibuk(true);
+    setGalat("");
+    if (demo) {
+      simpanDemo(null);
+      setStatus({ at: null, ya: null });
+    } else {
+      const { error } = await sb().from("profiles").update({ kesehatan_at: null, kesehatan_ya: null }).eq("id", a.profil!.id);
+      if (error) setGalat(pesanError(error));
+      else await a.muatUlang();
+    }
+    setSibuk(false);
+  };
+
+  return (
+    <>
+      <Judul id="kesehatan">Health check</Judul>
+      <p className="mt-1 text-tinta-2">Delapan pertanyaan sebelum latihan pertama, diulang setahun sekali.</p>
+      <div className="mt-3 rounded-3xl bg-kertas p-4">
+        {!berlaku ? (
+          <p>Belum diisi. Pertanyaannya muncul di awal latihan berikutnya.</p>
+        ) : (
+          <>
+            <p className="flex items-center justify-between gap-3">
+              <span className="font-bold">
+                Diisi {new Date(status.at!).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}
+              </span>
+              <Pil warna={status.ya ? "bata" : "sah"}>{status.ya ? "Tanya dokter" : "Siap"}</Pil>
+            </p>
+            <p className="mt-1 text-sm text-tinta-2">
+              {status.ya
+                ? "Latihan selalu dimulai dengan versi tanpa lompat. Kalau dokter sudah mengizinkan, isi ulang."
+                : "Kalau kondisimu berubah, misalnya baru cedera atau hamil, isi ulang."}
+            </p>
+            <Tombol varian="kedua" className="mt-3 w-full" disabled={sibuk} onClick={ulangi}>
+              {sibuk ? "Menyimpan…" : "Isi ulang di latihan berikutnya"}
+            </Tombol>
+          </>
+        )}
+        {galat && (
+          <p className="mt-2 text-bata" role="alert">
+            {galat}
+          </p>
+        )}
+      </div>
+    </>
   );
 }
 
@@ -628,6 +695,9 @@ function AturDemo() {
         </Blok>
         <Blok>
           <BagianMakan demo />
+        </Blok>
+        <Blok>
+          <BagianKesehatan demo />
         </Blok>
       </Kolom>
     </Shell>

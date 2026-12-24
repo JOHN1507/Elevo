@@ -27,6 +27,8 @@ export type Profil = {
   makan_pagi?: string | null;
   makan_siang?: string | null;
   makan_malam?: string | null;
+  kesehatan_at?: string | null;
+  kesehatan_ya?: boolean | null;
 };
 
 export type Pasangan = { teman_id: string; pemantau_id: string | null; kode: string };

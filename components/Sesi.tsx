@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getProgram } from "@/lib/program";
+import { CekKesehatan } from "@/components/CekKesehatan";
 import { kaloriProgram } from "@/lib/kalori";
 import { bicara, buka, fanfare } from "@/lib/suara";
 import { hapusLiveDemo, laporLive, type Tahap } from "@/lib/live";
@@ -18,9 +19,10 @@ import { Kemenangan } from "./Kemenangan";
 import { hapusProgres, Player } from "./Player";
 import { Memuat, MoodPicker, Shell, Tombol } from "./ui";
 
-type Langkah = "mood-awal" | "foto-awal" | "gerak" | "berat" | "foto-bukti" | "mood-akhir" | "kirim" | "terkirim";
-const URUTAN: Langkah[] = ["mood-awal", "berat", "foto-awal", "gerak", "foto-bukti", "mood-akhir", "kirim"];
+type Langkah = "cek" | "mood-awal" | "foto-awal" | "gerak" | "berat" | "foto-bukti" | "mood-akhir" | "kirim" | "terkirim";
+const URUTAN: Langkah[] = ["cek", "mood-awal", "berat", "foto-awal", "gerak", "foto-bukti", "mood-akhir", "kirim"];
 const JUDUL: Record<Langkah, string> = {
+  cek: "Cek kondisi dulu",
   "mood-awal": "Gimana rasanya sebelum mulai?",
   "foto-awal": "Foto awal",
   gerak: "",
@@ -43,7 +45,9 @@ export function Sesi({ programId }: { programId?: string }) {
   const [programAktif, setProgramAktif] = useState(programId);
   const program = getProgram(programAktif);
   const [siap, setSiap] = useState(demo);
-  const [langkah, setLangkah] = useState<Langkah>("mood-awal");
+  const [langkah, setLangkah] = useState<Langkah>("cek");
+  // Hasil cek kesehatan: mulai dengan versi tanpa lompat.
+  const [ringan, setRingan] = useState(false);
   const [sesiId, setSesiId] = useState<string | null>(null);
   const [moodAwal, setMoodAwal] = useState<Mood>();
   const [moodAkhir, setMoodAkhir] = useState<Mood>();
@@ -186,6 +190,7 @@ export function Sesi({ programId }: { programId?: string }) {
           program={program}
           sesiId={sesiId}
           demo={demo}
+          awalRingan={ringan}
           onSelesai={selesaiGerak}
           onKeluar={keluar}
           onLive={(l) => laporLive(sesiId, l, demo)}
@@ -420,6 +425,15 @@ export function Sesi({ programId }: { programId?: string }) {
         </p>
       )}
       <main className="mt-6 flex flex-1 flex-col">
+        {langkah === "cek" && (
+          <CekKesehatan
+            onKeluar={keluar}
+            onLanjut={(r) => {
+              setRingan(r);
+              setLangkah("mood-awal");
+            }}
+          />
+        )}
         {langkah === "mood-awal" && (
           <>
             <p className="mb-6 text-tinta-2">

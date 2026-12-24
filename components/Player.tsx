@@ -73,6 +73,7 @@ export function Player({
   onSelesai,
   onKeluar,
   onLive,
+  awalRingan = false,
 }: {
   program: Program;
   sesiId: string;
@@ -81,6 +82,8 @@ export function Player({
   onKeluar: () => void;
   /** Laporan posisi untuk pemantau live. */
   onLive?: (l: Live) => void;
+  /** Mulai dengan versi tanpa lompat, dari hasil cek kesehatan. */
+  awalRingan?: boolean;
 }) {
   const [s, dispatch] = useReducer(reducer(program), undefined, () => {
     // Keluar di tengah jalan: lanjutkan dari gerakan terakhir, dalam keadaan pause.
@@ -97,7 +100,7 @@ export function Player({
   useEffect(() => {
     localStorage.setItem(kunciProgres(sesiId), JSON.stringify(s));
   }, [s, sesiId]);
-  const [lowImpact, setLowImpact] = useState(false);
+  const [lowImpact, setLowImpact] = useState(awalRingan);
   const lowImpactRef = useRef(lowImpact);
   lowImpactRef.current = lowImpact;
   const [cepat, setCepat] = useState(false);
