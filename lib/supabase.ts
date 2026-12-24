@@ -23,6 +23,10 @@ export type Profil = {
   jadwal_hari: number[];
   jadwal_jam: string;
   zona: string;
+  /** Jam pengingat makan ("07:00:00"), null kalau mati. */
+  makan_pagi?: string | null;
+  makan_siang?: string | null;
+  makan_malam?: string | null;
 };
 
 export type Pasangan = { teman_id: string; pemantau_id: string | null; kode: string };

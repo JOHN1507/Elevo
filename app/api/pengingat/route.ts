@@ -1,12 +1,22 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import * as webpush from "web-push";
+import { isiPengingatMakan, makanJatuhTempo } from "@/lib/makan";
 
 // Pengingat terjadwal (docs/03 Reminder.md) dan hapus foto lama (docs/08 Kamera dan Upload.md).
 // Dipanggil Supabase Cron tiap 5 menit dengan header Authorization: Bearer CRON_SECRET.
 
 export const dynamic = "force-dynamic";
 
-type Profil = { id: string; nama: string; jadwal_hari: number[]; jadwal_jam: string; zona: string };
+type Profil = {
+  id: string;
+  nama: string;
+  jadwal_hari: number[];
+  jadwal_jam: string;
+  zona: string;
+  makan_pagi: string | null;
+  makan_siang: string | null;
+  makan_malam: string | null;
+};
 
 function waktuLokal(zona: string) {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -76,6 +86,25 @@ async function pengingat(db: SupabaseClient) {
   return terkirim;
 }
 
+// Pengingat makan untuk semua orang yang menyalakannya, termasuk pemantau.
+// Dikirim dalam 20 menit pertama setelah jam yang dipilih; notif_log menjaga supaya hanya sekali sehari.
+async function pengingatMakan(db: SupabaseClient) {
+  let terkirim = 0;
+  const { data } = await db
+    .from("profiles")
+    .select("id, zona, makan_pagi, makan_siang, makan_malam")
+    .or("makan_pagi.not.is.null,makan_siang.not.is.null,makan_malam.not.is.null");
+  for (const p of (data ?? []) as Profil[]) {
+    const now = waktuLokal(p.zona);
+    const jatuhTempo = makanJatuhTempo({ pagi: p.makan_pagi, siang: p.makan_siang, malam: p.makan_malam }, now.menit);
+    for (const id of jatuhTempo) {
+      const { judul, isi } = isiPengingatMakan(id, new Date(`${now.tanggal}T12:00:00`));
+      terkirim += await kirim(db, p.id, `makan-${id}`, now.tanggal, judul, isi, "/makan");
+    }
+  }
+  return terkirim;
+}
+
 async function hapusFotoLama(db: SupabaseClient) {
   const batas = new Date();
   batas.setMonth(batas.getMonth() - 6);
@@ -100,7 +129,7 @@ export async function POST(req: Request) {
   }
   webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? "https://elevo.app", pub, priv);
   const db = createClient(url, service);
-  const terkirim = await pengingat(db);
+  const terkirim = (await pengingat(db)) + (await pengingatMakan(db));
   const dihapus = await hapusFotoLama(db);
   return Response.json({ ok: true, terkirim, dihapus });
 }

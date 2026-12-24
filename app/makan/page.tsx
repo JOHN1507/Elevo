@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useWajibMasuk } from "@/components/Akun";
 import { MaskotBicara } from "@/components/Maskot";
 import { Memuat, Shell } from "@/components/ui";
@@ -70,6 +71,17 @@ export default function Makan() {
           </p>
         </div>
         <MaskotBicara ekspresi="senang" kalimat={[tipsHariIni(), "Tukar pelan-pelan. Satu kebiasaan dulu minggu ini."]} />
+        <Link
+          href="/atur#makan"
+          className="group flex items-center gap-3 rounded-2xl bg-sah-lembut px-4 py-3 font-bold"
+        >
+          <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0 text-sah" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z" />
+            <path d="M10 20.5a2 2 0 0 0 4 0" />
+          </svg>
+          <span className="flex-1">Set meal reminders</span>
+          <span className="hidden text-sm font-normal text-tinta-2 group-hover:text-tinta sm:inline">Breakfast, lunch, dinner</span>
+        </Link>
       </header>
 
       {/* Piring */}

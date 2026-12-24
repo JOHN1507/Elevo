@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useAkun } from "@/components/Akun";
 import { PilihTema, Shell, Tombol } from "@/components/ui";
 import { NAMA_HARI } from "@/lib/data";
+import { PENGINGAT_MAKAN, type WaktuMakan } from "@/lib/makan";
 import { matikanPush, nyalakanPush, statusPush, type StatusPush } from "@/lib/push";
 import { hapusSemuaFoto } from "@/lib/repo";
 import { pesanError, sb } from "@/lib/supabase";
@@ -31,6 +32,7 @@ export default function Atur() {
       </p>
       {a.profil.peran === "teman" ? <BagianTeman /> : <BagianPemantau />}
       <BagianNotif />
+      <BagianMakan />
       <BagianTampilan />
       {a.profil.peran === "teman" && <BagianFoto />}
       <section className="mt-10">
@@ -337,6 +339,126 @@ function BagianFoto() {
   );
 }
 
+const KUNCI_MAKAN_DEMO = "elevo.makan";
+type JamMakan = Record<WaktuMakan, string | null>;
+
+/** Pengingat makan: tiga saklar dengan jamnya. Di mode demo hanya disimpan di browser. */
+function BagianMakan({ demo = false }: { demo?: boolean }) {
+  const a = useAkun();
+  const p = a.profil;
+  const [jam, setJam] = useState<JamMakan>(() => ({
+    pagi: p?.makan_pagi?.slice(0, 5) ?? null,
+    siang: p?.makan_siang?.slice(0, 5) ?? null,
+    malam: p?.makan_malam?.slice(0, 5) ?? null,
+  }));
+  // Jam terakhir yang dipilih tetap diingat saat saklar dimatikan, supaya tidak balik ke bawaan.
+  const [ingat, setIngat] = useState<Record<WaktuMakan, string>>(() =>
+    Object.fromEntries(PENGINGAT_MAKAN.map((m) => [m.id, jam[m.id] ?? m.bawaan])) as Record<WaktuMakan, string>,
+  );
+  const [st, setSt] = useState<StatusPush | null>(null);
+  const [info, setInfo] = useState("");
+  const [sibuk, setSibuk] = useState(false);
+
+  useEffect(() => {
+    if (demo) {
+      const simpanan = JSON.parse(localStorage.getItem(KUNCI_MAKAN_DEMO) ?? "null") as JamMakan | null;
+      if (simpanan) setJam(simpanan);
+      return;
+    }
+    statusPush().then(setSt).catch(() => setSt("tidak-didukung"));
+  }, [demo]);
+
+  const simpan = async () => {
+    setSibuk(true);
+    if (demo) {
+      localStorage.setItem(KUNCI_MAKAN_DEMO, JSON.stringify(jam));
+      setInfo("Tersimpan di browser ini.");
+    } else {
+      const { error } = await sb()
+        .from("profiles")
+        .update({ makan_pagi: jam.pagi, makan_siang: jam.siang, makan_malam: jam.malam })
+        .eq("id", p!.id);
+      setInfo(error ? pesanError(error) : "Pengingat makan tersimpan.");
+      if (!error) a.muatUlang();
+    }
+    setSibuk(false);
+  };
+
+  const adaYangNyala = Object.values(jam).some(Boolean);
+
+  return (
+    <>
+      <Judul id="makan">Meal reminders</Judul>
+      <p className="mt-1 text-tinta-2">Notifikasi kecil di jam makan, isinya satu tips dari halaman Food.</p>
+      <ul className="mt-3 divide-y divide-garis rounded-3xl bg-kertas px-4">
+        {PENGINGAT_MAKAN.map((m) => {
+          const nyala = jam[m.id] !== null;
+          return (
+            <li key={m.id} className="flex items-center gap-3 py-3">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={nyala}
+                aria-label={`Pengingat ${m.nama}`}
+                onClick={() => {
+                  setInfo("");
+                  setJam((j) => ({ ...j, [m.id]: nyala ? null : ingat[m.id] }));
+                }}
+                className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${nyala ? "bg-sah" : "bg-anatomi/40"}`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`absolute top-1 left-1 h-6 w-6 rounded-full bg-white shadow transition-transform ${nyala ? "translate-x-6" : ""}`}
+                />
+              </button>
+              <span className="min-w-0 flex-1">
+                <span className="block font-bold">{m.nama}</span>
+                <span className="block text-sm text-tinta-2">{nyala ? "On" : "Off"}</span>
+              </span>
+              <input
+                type="time"
+                aria-label={`Jam ${m.nama}`}
+                value={jam[m.id] ?? ingat[m.id]}
+                disabled={!nyala}
+                onChange={(e) => {
+                  setInfo("");
+                  const v = e.target.value;
+                  setIngat((x) => ({ ...x, [m.id]: v }));
+                  setJam((j) => ({ ...j, [m.id]: v }));
+                }}
+                className="angka bg-transparent text-right text-2xl font-bold disabled:opacity-35"
+              />
+            </li>
+          );
+        })}
+      </ul>
+      {demo ? (
+        <p className="mt-2 text-sm text-tinta-2">Di mode demo, pengingat hanya disimpan di browser ini dan tidak dikirim.</p>
+      ) : (
+        adaYangNyala &&
+        st &&
+        st !== "aktif" && (
+          <p className="mt-2 rounded-2xl bg-api-lembut p-3 text-sm">
+            Notifikasi di perangkat ini belum menyala, jadi pengingat belum bisa masuk. Nyalakan dulu di bagian{" "}
+            <a href="#notif" className="font-bold underline">
+              Notifications
+            </a>
+            .
+          </p>
+        )
+      )}
+      <Tombol className="mt-3 w-full" onClick={simpan} disabled={sibuk}>
+        Simpan pengingat makan
+      </Tombol>
+      {info && (
+        <p className="mt-2 text-tinta-2" role="status">
+          {info}
+        </p>
+      )}
+    </>
+  );
+}
+
 function AturDemo() {
   return (
     <Shell sempit>
@@ -360,6 +482,7 @@ function AturDemo() {
       >
         Hapus data demo
       </Tombol>
+      <BagianMakan demo />
       <BagianTampilan />
     </Shell>
   );
