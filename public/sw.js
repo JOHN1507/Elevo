@@ -1,5 +1,5 @@
 // Service worker Elevo: cache aset, halaman offline, dan push notification.
-const CACHE = "elevo-v29";
+const CACHE = "elevo-v30";
 const HALAMAN = ["/", "/menu", "/progres", "/riwayat", "/saran", "/pemantau", "/atur", "/masuk"];
 
 self.addEventListener("install", (e) => {
@@ -19,7 +19,8 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api/")) return;
 
   // Aset build tidak pernah berubah isinya: ambil dari cache dulu.
-  if (url.pathname.startsWith("/_next/static/") || /\.(png|svg|woff2?)$/.test(url.pathname)) {
+  // Pendeteksi badan Nyala Beat (/mediapipe/<versi>/) juga tidak berubah: cukup diunduh sekali.
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/mediapipe/") || /\.(png|svg|woff2?)$/.test(url.pathname)) {
     e.respondWith(
       caches.match(req).then(
         (hit) =>

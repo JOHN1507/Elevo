@@ -16,6 +16,7 @@ type Pintasan = { href: string; judul: string; isi: string; ikon: React.ReactNod
 
 const IKON = {
   mulai: <path d="M8 5.5v13l10.5-6.5z" />,
+  beat: <path d="M9 18.5a2.5 2.5 0 1 1-2.5-2.5c.4 0 .7.1 1 .2V5.6l11-2.1v12.9a2.5 2.5 0 1 1-1.5-2.3V7.2l-8 1.5z" />,
   makan: (
     <>
       <circle cx="13" cy="13" r="7.5" />
@@ -203,6 +204,7 @@ export default function Menu() {
     { href: "/progres", judul: "Progress", isi: "Weight, minutes, and photos", ikon: IKON.progres },
     { href: "/riwayat", judul: "History", isi: "Every session and its status", ikon: IKON.riwayat },
     { href: "/makan", judul: "Food", isi: "Your plate, swaps, and things to avoid", ikon: IKON.makan },
+    { href: "/beat", judul: "Nyala Beat", isi: "Dance game with your camera (beta)", ikon: IKON.beat },
     ...(peran === "teman"
       ? [
           { href: "/atur#jadwal", judul: "Schedule", isi: jam ? `Starts at ${jam}` : "Days and time", ikon: IKON.jadwal },

@@ -8,6 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "^1.5.0",
     "@supabase/supabase-js": "^2.120.1",
     "browser-image-compression": "^2.0.2",
     "idb-keyval": "^6.3.0",
