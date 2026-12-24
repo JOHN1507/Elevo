@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getProgram } from "@/lib/program";
+import { kaloriProgram } from "@/lib/kalori";
 import { bicara, buka, fanfare } from "@/lib/suara";
 import { hapusLiveDemo, laporLive, type Tahap } from "@/lib/live";
 import { MaskotBicara, WajahMood } from "@/components/Maskot";
@@ -324,6 +325,18 @@ export function Sesi({ programId }: { programId?: string }) {
               {formatDurasi(durasi ?? 0)} latihan{berat !== null && `, ${sumberBerat === "kira" ? "≈" : ""}${berat.toFixed(1)} kg`}
             </span>
           </div>
+          {(() => {
+            const k = kaloriProgram(program, berat ?? undefined);
+            return (
+              <p className="mt-4 flex items-baseline gap-2 rounded-2xl bg-api-lembut px-4 py-3">
+                <span className="angka text-4xl font-extrabold">≈{k.tengah}</span>
+                <span className="font-bold">kkal terbakar</span>
+                <span className="ml-auto text-sm text-tinta-2">
+                  {k.bawah} sampai {k.atas}
+                </span>
+              </p>
+            );
+          })()}
 
           <section aria-labelledby="judul-saran" className="mt-7 rounded-3xl bg-kertas p-5">
             <h2 id="judul-saran" className="font-bold">

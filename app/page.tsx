@@ -30,6 +30,7 @@ import {
 } from "@/lib/data";
 import { MaskotBicara, WajahMood } from "@/components/Maskot";
 import { ID_PROGRAM, PROGRAMS, programDisarankan, type ProgramId } from "@/lib/program";
+import { teksKalori } from "@/lib/kalori";
 
 export default function Beranda() {
   const akun = useAkun();
@@ -119,6 +120,10 @@ export default function Beranda() {
   const berjalan = hariIniSemua.find((s) => s.status === "berjalan");
   const jadwalHariIni = jadwal.includes(hariIni.getDay());
   const selesai = sesi.filter((s) => s.status !== "berjalan" && s.status !== "tidak_sah");
+  // Berat terakhir yang dicatat, untuk perkiraan kalori di kartu program.
+  const beratAkhir = [...sesi]
+    .filter((s) => s.berat !== null)
+    .sort((a, b) => b.tanggal.localeCompare(a.tanggal))[0]?.berat ?? undefined;
 
   // Minggu berjalan, Senin sampai Minggu.
   const senin = new Date(hariIni);
@@ -337,6 +342,7 @@ export default function Beranda() {
                       </span>
                     )}
                     <span className={`block text-tinta-2`}>{p.ringkas}</span>
+                    <span className="mt-0.5 block text-sm font-bold">≈ {teksKalori(p, beratAkhir)}</span>
                     <span className={`mt-1 block truncate text-sm ${aktif ? "text-api-teks" : "text-tinta-2"}`}>
                       {[...new Set(p.gerakan.filter((g) => !g.bagian).map((g) => g.nama))].slice(0, 4).join(", ")}
                     </span>
@@ -359,6 +365,10 @@ export default function Beranda() {
           </fieldset>
           <p className="mt-2 px-1 text-sm text-tinta-2">
             Suggested order: A, D, B, D, C. Arms days sit between leg days so your legs get time to recover.
+          </p>
+          <p className="mt-1 px-1 text-sm text-tinta-2">
+            Calories are estimates for {beratAkhir ? `your last weight, ${beratAkhir.toFixed(1)} kg` : "65 kg"}, and
+            can be off by 20 to 30 percent.
           </p>
 
           <button

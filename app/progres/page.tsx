@@ -9,7 +9,8 @@ import { Kartu, Memuat, Pil, Shell } from "@/components/ui";
 import { useRiwayat } from "@/components/useRiwayat";
 import { HARI_JADWAL, MOODS, STATUS_SAH, beratMingguan, hitungStreak, type Sesi } from "@/lib/data";
 import * as repo from "@/lib/repo";
-import { ID_PROGRAM } from "@/lib/program";
+import { ID_PROGRAM, getProgram } from "@/lib/program";
+import { BERAT_BAWAAN, kaloriProgram } from "@/lib/kalori";
 
 const MAKS_GALERI = 12;
 
@@ -62,6 +63,8 @@ export default function Progres() {
   const { streak } = hitungStreak(sesi, jadwal);
   const terpanjang = Math.max(streak, streakTerpanjang(sesi, jadwal));
   const totalMenit = Math.round(sah.reduce((t, s) => t + s.durasi, 0) / 60);
+  // Perkiraan kalori: tiap sesi dihitung dengan berat badan di sesi itu.
+  const totalKalori = sah.reduce((t, s) => t + kaloriProgram(getProgram(s.program), s.berat ?? BERAT_BAWAAN).tengah, 0);
   const menit = menitMingguan(sesi, 8);
   const berat = beratMingguan(sesi).slice(-8);
   const selisih = berat.length > 1 ? berat[berat.length - 1].rata - berat[0].rata : null;
@@ -111,6 +114,7 @@ export default function Progres() {
             <span className="text-2xl"> min</span>
           </dd>
           <dd className="mt-1 text-sm text-tinta-2">about {(totalMenit / 60).toFixed(1)} hours</dd>
+          <dd className="mt-1 text-sm font-bold text-tinta">≈ {totalKalori.toLocaleString("en-GB")} kcal burned</dd>
         </div>
       </dl>
 

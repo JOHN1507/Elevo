@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Api } from "@/components/ui";
 import { ID_PROGRAM, PROGRAMS } from "@/lib/program";
+import { teksKalori } from "@/lib/kalori";
 
 const LANGKAH = [
   { judul: "Timbang badan", isi: "Berat badan wajib diisi sebelum latihan. Tidak ada timbangan? Isi perkiraanmu." },
@@ -188,6 +189,7 @@ export default function Landing({ tamu = true }: { tamu?: boolean }) {
                       Program {id}: {p.judul}
                     </h3>
                     <p className="text-tinta-2">{p.ringkas}</p>
+                    <p className="text-sm font-bold">≈ {teksKalori(p)} untuk berat 65 kg</p>
                   </div>
                 </div>
                 <ul className="mt-3 columns-2 gap-6 text-sm">
