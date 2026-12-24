@@ -26,10 +26,13 @@ export function Shell({
   children,
   nav = true,
   sempit = false,
+  lebar = false,
 }: {
   children: React.ReactNode;
   nav?: boolean;
   sempit?: boolean;
+  /** Pakai lebar tablet (iPad tegak) juga, bukan cuma kolom HP sampai layar besar. */
+  lebar?: boolean;
 }) {
   if (!nav) {
     return (
@@ -45,7 +48,7 @@ export function Shell({
         <div
           className={`mx-auto flex min-h-dvh w-full max-w-[460px] flex-col px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-28 lg:px-8 lg:pt-8 lg:pb-12 ${
             sempit ? "lg:max-w-2xl" : "lg:max-w-[76rem]"
-          }`}
+          } ${lebar ? "md:max-w-3xl md:px-6" : ""}`}
         >
           {children}
         </div>

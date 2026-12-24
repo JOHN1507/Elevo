@@ -15,6 +15,16 @@ export const TUKAR: Tukar[] = [
   { dari: "Minuman sachet atau sirup", ke: "Air putih, bisa ditambah irisan lemon", kenapa: "Kalori dari minuman tidak bikin kenyang, jadi tetap makan seperti biasa." },
 ];
 
+/** Ceklis makan harian di halaman Food. Disimpan di perangkat ini saja. */
+export const CEKLIS_MAKAN = [
+  { id: "sayur", judul: "Separuh piring sayur dan buah", isi: "Minimal di satu kali makan." },
+  { id: "protein", judul: "Ada protein tiap makan", isi: "Telur, tempe, tahu, ayam, atau ikan." },
+  { id: "manis", judul: "Tanpa minuman manis", isi: "Teh tawar, kopi hitam, atau air putih." },
+  { id: "air", judul: "Minum air putih 8 gelas", isi: "Lebih banyak kalau habis latihan." },
+  { id: "goreng", judul: "Gorengan paling banyak satu", isi: "Pilih yang dikukus, dibakar, atau dibacem." },
+  { id: "jalan", judul: "Jalan kaki 20 menit", isi: "Habis makan malam juga boleh." },
+] as const;
+
 /** Batas harian per orang dari Kemenkes (G4 G1 L5). */
 export const BATAS = [
   { angka: "4", satuan: "sendok makan", nama: "Gula", gram: "50 gram" },
