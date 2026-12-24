@@ -29,7 +29,7 @@ import {
   artiMood,
 } from "@/lib/data";
 import { MaskotBicara, WajahMood } from "@/components/Maskot";
-import { ID_PROGRAM, PROGRAMS, programTanggal, type ProgramId } from "@/lib/program";
+import { ID_PROGRAM, MAKS_SESI_SEHARI, PROGRAMS, programKedua, programTanggal, type ProgramId } from "@/lib/program";
 import { teksKalori } from "@/lib/kalori";
 
 export default function Beranda() {
@@ -41,11 +41,18 @@ export default function Beranda() {
   const [membatalkan, setMembatalkan] = useState(false);
   const [hariDipilih, setHariDipilih] = useState<Date | null>(null);
   const [lihatGerakan, setLihatGerakan] = useState(false);
+  const [sesiKedua, setSesiKedua] = useState(false);
   const uid = akun.profil?.id;
   const sudahMemilih = useRef(false);
   // Program hari ini dari rencana mingguan. Rest day: Program D, supaya kaki tetap istirahat.
   const jadwalAkun = akun.demo ? HARI_JADWAL : (akun.profil?.jadwal_hari ?? HARI_JADWAL);
-  const disarankan: ProgramId = programTanggal(jadwalAkun, new Date()) ?? "D";
+  // Sudah latihan hari ini: sesi kedua disarankan ganti bagian tubuh.
+  const pertamaHariIni = (sesi ?? []).find(
+    (s) => !s.demo && sameDay(new Date(s.tanggal), new Date()) && STATUS_SAH.includes(s.status),
+  )?.program;
+  const disarankan: ProgramId = pertamaHariIni
+    ? programKedua(pertamaHariIni, jadwalAkun, new Date())
+    : (programTanggal(jadwalAkun, new Date()) ?? "D");
   // Pilih program hari ini, selama pengguna belum memilih sendiri.
   useEffect(() => {
     if (!sudahMemilih.current) setPilih(disarankan);
@@ -113,6 +120,8 @@ export default function Beranda() {
   const sudahHariIni = hariIniSemua.find((s) => STATUS_SAH.includes(s.status));
   const diulangHariIni = !sudahHariIni && hariIniSemua.some((s) => s.status === "diulang");
   const berjalan = hariIniSemua.find((s) => s.status === "berjalan");
+  const sahHariIni = hariIniSemua.filter((s) => STATUS_SAH.includes(s.status));
+  const bolehTambah = akun.demo || sahHariIni.length < MAKS_SESI_SEHARI;
   const jadwalHariIni = jadwal.includes(hariIni.getDay());
   const selesai = sesi.filter((s) => s.status !== "berjalan" && s.status !== "tidak_sah");
   // Berat terakhir yang dicatat, untuk perkiraan kalori di kartu program.
@@ -303,7 +312,29 @@ export default function Beranda() {
               {membatalkan ? "Cancelling…" : "Cancel this session"}
             </button>
           )}
-          {berjalan ? null : !sudahHariIni || akun.demo ? (
+          {!berjalan && sudahHariIni && !sesiKedua && (
+            bolehTambah ? (
+              <div className="mt-5 rounded-3xl border-2 border-dashed border-garis p-4">
+                <p className="font-bold">Want a second session?</p>
+                <p className="mt-1 text-sm text-tinta-2">
+                  Up to two a day. Program {disarankan}, {PROGRAMS[disarankan].judul}, works a different part of your body, so
+                  it&apos;s picked for you. Wait a few hours, eat something first, and skip it if anything hurts.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSesiKedua(true)}
+                  className="mt-3 w-full rounded-2xl bg-tinta py-3 font-bold text-kertas"
+                >
+                  Add a second session
+                </button>
+              </div>
+            ) : (
+              <p className="mt-5 rounded-2xl bg-sah-lembut px-4 py-3 text-sm">
+                <strong>Two sessions today.</strong> That&apos;s the daily limit. Rest up, your body builds back while you sleep.
+              </p>
+            )
+          )}
+          {berjalan ? null : !sudahHariIni || (sesiKedua && bolehTambah) ? (
           <>
           <fieldset className="mt-5 grid min-w-0 gap-3">
             <legend className="sr-only">Pilih program</legend>
@@ -335,7 +366,7 @@ export default function Beranda() {
                     </span>
                     {id === disarankan && (
                       <span className="mt-1 mb-0.5 inline-block rounded-full bg-sah px-2 py-0.5 text-xs font-bold text-kertas">
-                        {jadwalHariIni ? "Today's plan" : "Rest-day pick, easy on the legs"}
+                        {sudahHariIni ? "Second session pick" : jadwalHariIni ? "Today's plan" : "Rest-day pick, easy on the legs"}
                       </span>
                     )}
                     <span className={`block text-tinta-2`}>{p.ringkas}</span>
@@ -427,7 +458,11 @@ export default function Beranda() {
           id="judul-alur"
           aksi={
             <Pil warna={hariIniSemua.length ? "api" : "abu"}>
-              {hariIniSemua.length ? `Program ${hariIniSemua[0].program}` : "Not started"}
+              {sahHariIni.length > 1
+                ? `Program ${sahHariIni.map((s) => s.program).join(" + ")}`
+                : hariIniSemua.length
+                  ? `Program ${hariIniSemua[0].program}`
+                  : "Not started"}
             </Pil>
           }
           className="lg:col-span-12"
@@ -480,14 +515,16 @@ function RencanaMinggu({ minggu, jadwal, sesi, hariIni }: { minggu: Date[]; jadw
         {minggu.map((d) => {
           const ini = sameDay(d, hariIni);
           // Hari yang sudah selesai menampilkan program yang benar-benar dikerjakan.
-          const sah = sesi.find((s) => sameDay(new Date(s.tanggal), d) && STATUS_SAH.includes(s.status));
-          const selesai = !!sah;
-          const id = sah?.program ?? programTanggal(jadwal, d);
+          const sah = sesi.filter((s) => sameDay(new Date(s.tanggal), d) && STATUS_SAH.includes(s.status));
+          const selesai = sah.length > 0;
+          const id = sah.length ? sah.map((s) => s.program).reverse().join("") : programTanggal(jadwal, d);
           return (
             <li key={d.toISOString()} className="text-center">
               <span className={`block text-[11px] ${ini ? "font-bold text-api-teks" : "text-tinta-2"}`}>{NAMA_HARI[d.getDay()]}</span>
               <span
-                className={`angka mt-1 grid aspect-square place-items-center rounded-xl text-2xl font-extrabold ${
+                className={`angka mt-1 grid aspect-square place-items-center rounded-xl font-extrabold ${
+                  (id?.length ?? 0) > 1 ? "text-base" : "text-2xl"
+                } ${
                   !id
                     ? "border-2 border-dashed border-garis text-anatomi"
                     : selesai
@@ -502,7 +539,7 @@ function RencanaMinggu({ minggu, jadwal, sesi, hariIni }: { minggu: Date[]; jadw
                 {id ?? "–"}
               </span>
               <span className="sr-only">
-                {id ? `Program ${id}, ${PROGRAMS[id].judul}` : "rest day"}
+                {id ? `Program ${id.split("").join(" dan ")}` : "rest day"}
                 {selesai ? ", selesai" : ""}
               </span>
             </li>

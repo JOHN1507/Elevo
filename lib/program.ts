@@ -276,6 +276,24 @@ export function programTanggal(jadwal: number[], d: Date) {
   return programHari(jadwal, d.getFullYear(), d.getMonth(), d.getDate());
 }
 
+/** Batas sesi sah per hari. Server menolak sesi ketiga (migrasi 0009). */
+export const MAKS_SESI_SEHARI = 2;
+
+/**
+ * Saran untuk sesi kedua di hari yang sama: ganti bagian tubuh.
+ * Sesi pertama kaki (A, B, C): Program D. Sesi pertama D: program kaki terdekat di rencana, mulai hari ini.
+ */
+export function programKedua(pertama: ProgramId, jadwal: number[], hariIni: Date): ProgramId {
+  if (pertama !== "D") return "D";
+  for (let i = 0; i < 14; i++) {
+    const d = new Date(hariIni);
+    d.setDate(d.getDate() + i);
+    const id = programTanggal(jadwal, d);
+    if (id && id !== "D") return id;
+  }
+  return "A";
+}
+
 export function getProgram(id?: string): Program {
   return PROGRAMS[id as ProgramId] ?? PROGRAM_A;
 }
