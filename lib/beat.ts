@@ -84,7 +84,7 @@ type Pola =
 type RencanaBagian = { nama: string; birama: number; energi: Bagian["energi"]; petunjuk: string; pola: Pola[] };
 
 // ============================================================================
-// 1. POP NYALA — Synth Pop ceria (116 BPM), tangga nada C Mayor (C - G - Am - F)
+// 1. POP NYALA — Synth Pop ceria (116 BPM), ~3:43 (108 birama), C - G - Am - F
 // ============================================================================
 const POP_NYALA: RencanaBagian[] = [
   { nama: "Intro", birama: 4, energi: 1, petunjuk: "Step touch kiri kanan, ikuti ketukan", pola: [{ jenis: "kosong" }] },
@@ -96,7 +96,7 @@ const POP_NYALA: RencanaBagian[] = [
     pola: [{ jenis: "target", tiap: 2, urutan: ["kiri", "kanan"] }],
   },
   {
-    nama: "Verse",
+    nama: "Verse 1",
     birama: 8,
     energi: 2,
     petunjuk: "Raih atas, lalu samping",
@@ -104,59 +104,88 @@ const POP_NYALA: RencanaBagian[] = [
   },
   {
     nama: "Naik",
-    birama: 4,
+    birama: 8,
     energi: 2,
-    petunjuk: "Tekuk lutut, sentuh yang bawah",
-    pola: [{ jenis: "target", tiap: 1, urutan: ["kiriBawah", "kananBawah", "kiriBawah", "kananBawah", "kiri", "kanan", "kiriAtas", "kananAtas"] }],
+    petunjuk: "Tekuk lutut, sentuh bawah lalu naik",
+    pola: [{ jenis: "target", tiap: 1, urutan: ["kiriBawah", "kananBawah", "kiri", "kanan", "kiriAtas", "kananAtas", "atas", "atas"] }],
   },
   {
-    nama: "Chorus",
-    birama: 8,
+    nama: "Chorus 1",
+    birama: 12,
     energi: 3,
     petunjuk: "Tangan ke atas, ikut ramai!",
     pola: [{ jenis: "target", tiap: 1, urutan: ["kiriAtas", "kananAtas", "kiriAtas", "kananAtas", "kiri", "kanan", "kiri", "atas"] }],
   },
   {
-    nama: "Tahan",
-    birama: 4,
+    nama: "Tahan 1",
+    birama: 6,
     energi: 2,
-    petunjuk: "Tahan posenya",
+    petunjuk: "Atur napas, tahan posenya",
     pola: [
       {
         jenis: "pose",
         urutan: [
-          { jenis: "squat", birama: 2 },
-          { jenis: "tanganAtas", birama: 2 },
+          { jenis: "squat", birama: 3 },
+          { jenis: "tanganAtas", birama: 3 },
         ],
       },
     ],
   },
   {
     nama: "Verse 2",
-    birama: 8,
+    birama: 10,
     energi: 2,
-    petunjuk: "Samping, lalu tekuk lutut",
-    pola: [{ jenis: "target", tiap: 2, urutan: ["kiri", "kananBawah", "kanan", "kiriBawah"] }],
+    petunjuk: "Samping lalu tekuk lutut bergantian",
+    pola: [{ jenis: "target", tiap: 1, urutan: ["kiri", "kananBawah", "kanan", "kiriBawah", "kiriAtas", "kananAtas", "kiri", "kanan"] }],
+  },
+  {
+    nama: "Chorus 2",
+    birama: 12,
+    energi: 3,
+    petunjuk: "Makin panas! Raih atas dan bawah!",
+    pola: [{ jenis: "target", tiap: 1, urutan: ["kiriAtas", "kananAtas", "kiriBawah", "kananBawah", "kiri", "kanan", "atas", "atas"] }],
+  },
+  {
+    nama: "Burnout",
+    birama: 10,
+    energi: 3,
+    petunjuk: "Bakar kalori! Jangan berhenti gerak!",
+    pola: [{ jenis: "target", tiap: 1, urutan: ["kiriBawah", "kananAtas", "kananBawah", "kiriAtas", "kiri", "kanan", "kiriBawah", "atas"] }],
+  },
+  {
+    nama: "Bridge",
+    birama: 6,
+    energi: 2,
+    petunjuk: "Squat dalam, lalu angkat tangan tinggi",
+    pola: [
+      {
+        jenis: "pose",
+        urutan: [
+          { jenis: "squat", birama: 3 },
+          { jenis: "tanganAtas", birama: 3 },
+        ],
+      },
+    ],
   },
   {
     nama: "Chorus akhir",
-    birama: 8,
+    birama: 14,
     energi: 3,
-    petunjuk: "Terakhir, habiskan tenagamu!",
+    petunjuk: "Putaran terakhir, habiskan tenagamu!",
     pola: [{ jenis: "target", tiap: 1, urutan: ["kiriAtas", "kananAtas", "kiriBawah", "kananBawah", "kiri", "kanan", "atas", "atas"] }],
   },
   {
     nama: "Pendinginan",
-    birama: 6,
+    birama: 8,
     energi: 0,
     petunjuk: "Pelan-pelan, atur napas",
     pola: [{ jenis: "target", tiap: 4, urutan: ["kiri", "kanan"] }],
   },
-  { nama: "Selesai", birama: 2, energi: 0, petunjuk: "Mantap!", pola: [{ jenis: "kosong" }] },
+  { nama: "Selesai", birama: 2, energi: 0, petunjuk: "Mantap, keringat keluar!", pola: [{ jenis: "kosong" }] },
 ];
 
 // ============================================================================
-// 2. SAMBA PAGI — Latin Tropis (108 BPM), ketukan dembow & marimba, banyak silang
+// 2. SAMBA PAGI — Latin Tropis (108 BPM), ~3:46 (102 birama), dembow & marimba
 // ============================================================================
 const SAMBA_PAGI: RencanaBagian[] = [
   { nama: "Intro", birama: 4, energi: 1, petunjuk: "Ayunkan bahu, rasakan irama latinnya", pola: [{ jenis: "kosong" }] },
@@ -168,11 +197,11 @@ const SAMBA_PAGI: RencanaBagian[] = [
     pola: [{ jenis: "target", tiap: 2, urutan: ["kiri", "kananAtas", "kanan", "kiriAtas"] }],
   },
   {
-    nama: "Groove",
-    birama: 8,
+    nama: "Groove 1",
+    birama: 10,
     energi: 2,
     petunjuk: "Bawah lalu naik menyilang",
-    pola: [{ jenis: "target", tiap: 2, urutan: ["kiriBawah", "kananAtas", "kananBawah", "kiriAtas"] }],
+    pola: [{ jenis: "target", tiap: 1, urutan: ["kiriBawah", "kananAtas", "kananBawah", "kiriAtas", "kiri", "kanan", "kiriAtas", "kananAtas"] }],
   },
   {
     nama: "Tahan squat",
@@ -182,14 +211,14 @@ const SAMBA_PAGI: RencanaBagian[] = [
     pola: [{ jenis: "pose", urutan: [{ jenis: "squat", birama: 4 }] }],
   },
   {
-    nama: "Karnaval",
-    birama: 8,
+    nama: "Karnaval 1",
+    birama: 12,
     energi: 3,
     petunjuk: "Karnaval! Silang atas bawah bergantian",
     pola: [{ jenis: "target", tiap: 1, urutan: ["kiriBawah", "kananAtas", "kanan", "kiri", "kananBawah", "kiriAtas", "atas", "atas"] }],
   },
   {
-    nama: "Jeda santai",
+    nama: "Jeda tropis",
     birama: 4,
     energi: 1,
     petunjuk: "Angkat tangan, tarik napas",
@@ -197,30 +226,59 @@ const SAMBA_PAGI: RencanaBagian[] = [
   },
   {
     nama: "Groove 2",
-    birama: 8,
+    birama: 10,
     energi: 2,
     petunjuk: "Putar badan ringan, sentuh samping dan bawah",
-    pola: [{ jenis: "target", tiap: 2, urutan: ["kiri", "kiriBawah", "kanan", "kananBawah"] }],
+    pola: [{ jenis: "target", tiap: 1, urutan: ["kiri", "kiriBawah", "kanan", "kananBawah", "kiriAtas", "kanan", "kananAtas", "kiri"] }],
   },
   {
-    nama: "Karnaval akhir",
-    birama: 8,
+    nama: "Karnaval 2",
+    birama: 12,
     energi: 3,
-    petunjuk: "Pesta terakhir, jangan berhenti goyang!",
+    petunjuk: "Makin kencang! Goyang pinggul dan raih tinggi!",
     pola: [{ jenis: "target", tiap: 1, urutan: ["kiriAtas", "kananBawah", "kananAtas", "kiriBawah", "kiri", "kanan", "atas", "kananAtas"] }],
   },
   {
-    nama: "Pendinginan",
+    nama: "Squat burn",
+    birama: 8,
+    energi: 3,
+    petunjuk: "Rendah lalu tinggi terus-terusan!",
+    pola: [{ jenis: "target", tiap: 1, urutan: ["kiriBawah", "kananBawah", "atas", "atas", "kananBawah", "kiriBawah", "kiriAtas", "kananAtas"] }],
+  },
+  {
+    nama: "Tahan akhir",
     birama: 6,
+    energi: 2,
+    petunjuk: "Tahan squat lalu rentangkan ke atas",
+    pola: [
+      {
+        jenis: "pose",
+        urutan: [
+          { jenis: "squat", birama: 3 },
+          { jenis: "tanganAtas", birama: 3 },
+        ],
+      },
+    ],
+  },
+  {
+    nama: "Karnaval akhir",
+    birama: 14,
+    energi: 3,
+    petunjuk: "Pesta terakhir, jangan berhenti goyang!",
+    pola: [{ jenis: "target", tiap: 1, urutan: ["kiriAtas", "kananBawah", "kananAtas", "kiriBawah", "kiri", "kanan", "atas", "atas"] }],
+  },
+  {
+    nama: "Pendinginan",
+    birama: 8,
     energi: 0,
     petunjuk: "Melambat, ayun santai",
     pola: [{ jenis: "target", tiap: 4, urutan: ["kiri", "kanan"] }],
   },
-  { nama: "Selesai", birama: 2, energi: 0, petunjuk: "Segar banget!", pola: [{ jenis: "kosong" }] },
+  { nama: "Selesai", birama: 2, energi: 0, petunjuk: "Segar dan berkeringat!", pola: [{ jenis: "kosong" }] },
 ];
 
 // ============================================================================
-// 3. DISKO FUNK — Nu-Disco Funk (122 BPM), bass funky & stabs, banyak pose atas
+// 3. DISKO FUNK — Nu-Disco Funk (122 BPM), ~3:48 (116 birama), bass funky & stabs
 // ============================================================================
 const DISKO_FUNK: RencanaBagian[] = [
   { nama: "Intro", birama: 4, energi: 1, petunjuk: "Ketuk kaki, masuk ke groove disko", pola: [{ jenis: "kosong" }] },
@@ -232,51 +290,80 @@ const DISKO_FUNK: RencanaBagian[] = [
     pola: [{ jenis: "target", tiap: 2, urutan: ["kiriAtas", "kananBawah", "kananAtas", "kiriBawah"] }],
   },
   {
-    nama: "Funk groove",
-    birama: 8,
+    nama: "Funk groove 1",
+    birama: 10,
     energi: 2,
     petunjuk: "Kombinasi samping dan puncak atas",
-    pola: [{ jenis: "target", tiap: 2, urutan: ["kiri", "atas", "kanan", "atas"] }],
+    pola: [{ jenis: "target", tiap: 1, urutan: ["kiri", "atas", "kanan", "atas", "kiriBawah", "kananAtas", "kananBawah", "kiriAtas"] }],
   },
   {
-    nama: "Disco fever",
-    birama: 8,
+    nama: "Disco fever 1",
+    birama: 12,
     energi: 3,
     petunjuk: "Lampu sorot nyala! Raih diagonal cepat",
     pola: [{ jenis: "target", tiap: 1, urutan: ["kiriBawah", "kananAtas", "kiriBawah", "kananAtas", "kananBawah", "kiriAtas", "atas", "atas"] }],
   },
   {
-    nama: "Pose bintang",
-    birama: 4,
+    nama: "Pose bintang 1",
+    birama: 6,
     energi: 2,
     petunjuk: "Tahan gaya bintang disko!",
     pola: [
       {
         jenis: "pose",
         urutan: [
-          { jenis: "tanganAtas", birama: 2 },
-          { jenis: "squat", birama: 2 },
+          { jenis: "tanganAtas", birama: 3 },
+          { jenis: "squat", birama: 3 },
         ],
       },
     ],
   },
   {
     nama: "Funk break",
-    birama: 8,
+    birama: 12,
     energi: 2,
     petunjuk: "Mainkan bass-nya, rendah lalu tinggi",
-    pola: [{ jenis: "target", tiap: 2, urutan: ["kiriBawah", "kananBawah", "kiriAtas", "kananAtas"] }],
+    pola: [{ jenis: "target", tiap: 1, urutan: ["kiriBawah", "kananBawah", "kiriAtas", "kananAtas", "kiri", "kanan", "atas", "kiriBawah"] }],
+  },
+  {
+    nama: "Disco fever 2",
+    birama: 14,
+    energi: 3,
+    petunjuk: "Cowbell masuk! Tangan jangan turun!",
+    pola: [{ jenis: "target", tiap: 1, urutan: ["kiriAtas", "atas", "kananAtas", "atas", "kiriBawah", "kananBawah", "kiri", "kanan"] }],
+  },
+  {
+    nama: "Boogie sprint",
+    birama: 12,
+    energi: 3,
+    petunjuk: "Sprint lantai dansa, kiri kanan rapat!",
+    pola: [{ jenis: "target", tiap: 1, urutan: ["kiri", "kanan", "kiriAtas", "kananAtas", "kiriBawah", "kananBawah", "atas", "atas"] }],
+  },
+  {
+    nama: "Pose bintang 2",
+    birama: 6,
+    energi: 2,
+    petunjuk: "Tahan squat lalu angkat tangan tinggi!",
+    pola: [
+      {
+        jenis: "pose",
+        urutan: [
+          { jenis: "squat", birama: 3 },
+          { jenis: "tanganAtas", birama: 3 },
+        ],
+      },
+    ],
   },
   {
     nama: "Disco finale",
-    birama: 8,
+    birama: 22,
     energi: 3,
-    petunjuk: "Semua tangan ke atas, habiskan energi!",
-    pola: [{ jenis: "target", tiap: 1, urutan: ["kiriAtas", "atas", "kananAtas", "atas", "kiri", "kanan", "kiriBawah", "kananBawah"] }],
+    petunjuk: "Finale panjang! Habiskan semua energimu!",
+    pola: [{ jenis: "target", tiap: 1, urutan: ["kiriBawah", "kananAtas", "kananBawah", "kiriAtas", "kiriAtas", "atas", "kananAtas", "atas"] }],
   },
   {
     nama: "Pendinginan",
-    birama: 6,
+    birama: 8,
     energi: 0,
     petunjuk: "Pelan-pelan, turunkan bahu",
     pola: [{ jenis: "target", tiap: 4, urutan: ["kiri", "kanan"] }],
@@ -285,62 +372,83 @@ const DISKO_FUNK: RencanaBagian[] = [
 ];
 
 // ============================================================================
-// 4. RETRO 8-BIT — Chiptune Arkade (136 BPM), tangga nada cerah & kombo tangga
+// 4. RETRO 8-BIT — Chiptune Arkade (136 BPM), ~3:52 (132 birama), kombo tangga
 // ============================================================================
 const RETRO_8BIT: RencanaBagian[] = [
   { nama: "Start", birama: 4, energi: 1, petunjuk: "Siap masuk arena arkade!", pola: [{ jenis: "kosong" }] },
   {
     nama: "Level 1",
-    birama: 8,
+    birama: 10,
     energi: 1,
     petunjuk: "Pola kiri, tengah, kanan",
     pola: [{ jenis: "target", tiap: 2, urutan: ["kiri", "atas", "kanan", "atas"] }],
   },
   {
-    nama: "Naik tangga",
-    birama: 8,
+    nama: "Naik tangga 1",
+    birama: 12,
     energi: 2,
     petunjuk: "Naik dari bawah ke atas seperti tangga",
     pola: [{ jenis: "target", tiap: 2, urutan: ["kiriBawah", "kiri", "kiriAtas", "atas", "kananAtas", "kanan", "kananBawah", "atas"] }],
   },
   {
-    nama: "Power up",
-    birama: 4,
-    energi: 2,
-    petunjuk: "Isi tenaga! Tahan posenya",
-    pola: [{ jenis: "pose", urutan: [{ jenis: "squat", birama: 2 }, { jenis: "tanganAtas", birama: 2 }] }],
+    nama: "Boss stage 1",
+    birama: 14,
+    energi: 3,
+    petunjuk: "Boss pertama! Sapu semua arah!",
+    pola: [{ jenis: "target", tiap: 1, urutan: ["kiriAtas", "kananAtas", "kiri", "kanan", "kiriBawah", "kananBawah", "atas", "atas"] }],
   },
   {
-    nama: "Boss stage",
-    birama: 8,
-    energi: 3,
-    petunjuk: "Boss stage! Sapu semua arah!",
-    pola: [{ jenis: "target", tiap: 2, urutan: ["kiriAtas", "kananAtas", "kiri", "kanan", "kiriBawah", "kananBawah", "atas", "atas"] }],
+    nama: "Power up 1",
+    birama: 6,
+    energi: 2,
+    petunjuk: "Isi tenaga! Tahan posenya",
+    pola: [{ jenis: "pose", urutan: [{ jenis: "squat", birama: 3 }, { jenis: "tanganAtas", birama: 3 }] }],
+  },
+  {
+    nama: "Level 2",
+    birama: 12,
+    energi: 2,
+    petunjuk: "Kumpulkan koin di atas dan bawah",
+    pola: [{ jenis: "target", tiap: 2, urutan: ["atas", "kiriBawah", "atas", "kananBawah", "kiri", "kanan", "kiriAtas", "kananAtas"] }],
   },
   {
     nama: "Kombo kilat",
-    birama: 4,
+    birama: 10,
     energi: 3,
-    petunjuk: "Kombo kiri kanan rapat!",
-    pola: [{ jenis: "target", tiap: 1, mulaiKetuk: 4, urutan: ["kiri", "kanan", "kiriAtas", "kananAtas"] }],
+    petunjuk: "Kombo kiri kanan super rapat!",
+    pola: [{ jenis: "target", tiap: 1, urutan: ["kiri", "kanan", "kiriAtas", "kananAtas", "kiri", "kanan", "atas", "atas"] }],
   },
   {
-    nama: "Bonus round",
-    birama: 8,
+    nama: "Naik tangga 2",
+    birama: 12,
     energi: 2,
-    petunjuk: "Kumpulkan koin di atas dan bawah",
-    pola: [{ jenis: "target", tiap: 2, urutan: ["atas", "kiriBawah", "atas", "kananBawah"] }],
+    petunjuk: "Tekuk lutut lalu lompatkan tangan ke atas",
+    pola: [{ jenis: "target", tiap: 2, urutan: ["kiriBawah", "kananBawah", "kiri", "kanan", "kiriAtas", "kananAtas", "atas", "atas"] }],
+  },
+  {
+    nama: "Boss stage 2",
+    birama: 16,
+    energi: 3,
+    petunjuk: "Boss kedua! Jangan kasih kendor!",
+    pola: [{ jenis: "target", tiap: 1, urutan: ["kiriBawah", "kananAtas", "kananBawah", "kiriAtas", "kiri", "kanan", "atas", "atas"] }],
+  },
+  {
+    nama: "Power up 2",
+    birama: 6,
+    energi: 2,
+    petunjuk: "Charge energi buat ronde terakhir!",
+    pola: [{ jenis: "pose", urutan: [{ jenis: "squat", birama: 3 }, { jenis: "tanganAtas", birama: 3 }] }],
   },
   {
     nama: "Final boss",
-    birama: 8,
+    birama: 20,
     energi: 3,
-    petunjuk: "Ronde terakhir, kejar skor tertinggi!",
-    pola: [{ jenis: "target", tiap: 2, urutan: ["kiriBawah", "kiriAtas", "kananBawah", "kananAtas", "kiri", "kanan", "atas", "atas"] }],
+    petunjuk: "Final boss! Kejar skor tertinggi!",
+    pola: [{ jenis: "target", tiap: 1, urutan: ["kiriBawah", "kiriAtas", "kananBawah", "kananAtas", "kiri", "kanan", "atas", "atas"] }],
   },
   {
     nama: "Victory",
-    birama: 6,
+    birama: 8,
     energi: 0,
     petunjuk: "Menang! Tarik napas pelan",
     pola: [{ jenis: "target", tiap: 4, urutan: ["kiri", "kanan"] }],
@@ -349,67 +457,81 @@ const RETRO_8BIT: RencanaBagian[] = [
 ];
 
 // ============================================================================
-// 5. KILAT 168 — Liquid Drum & Bass (168 BPM), breakbeat cepat & melodi melayang
+// 5. KILAT 168 — Liquid Drum & Bass (168 BPM), ~3:54 (164 birama), breakbeat
 // ============================================================================
 const KILAT_168: RencanaBagian[] = [
-  { nama: "Intro", birama: 4, energi: 1, petunjuk: "Dengarkan breakbeat dan melodi melayangnya", pola: [{ jenis: "kosong" }] },
+  { nama: "Intro", birama: 6, energi: 1, petunjuk: "Dengarkan breakbeat dan melodi melayangnya", pola: [{ jenis: "kosong" }] },
   {
     nama: "Masuk",
-    birama: 8,
+    birama: 12,
     energi: 1,
     petunjuk: "Raih kiri kanan, atur ritme dulu",
-    pola: [{ jenis: "target", tiap: 4, urutan: ["kiri", "kanan"] }],
+    pola: [{ jenis: "target", tiap: 4, urutan: ["kiri", "kanan", "kiriAtas", "kananAtas"] }],
   },
   {
-    nama: "Liquid roll",
-    birama: 8,
+    nama: "Liquid roll 1",
+    birama: 16,
     energi: 2,
     petunjuk: "Mengalir dari samping ke atas",
     pola: [{ jenis: "target", tiap: 2, urutan: ["kiri", "kiriAtas", "atas", "kananAtas", "kanan", "atas"] }],
   },
   {
-    nama: "Drop",
-    birama: 8,
+    nama: "Drop 1",
+    birama: 20,
     energi: 3,
     petunjuk: "Kilat! Ikuti ketukan breakbeat!",
     pola: [{ jenis: "target", tiap: 2, urutan: ["kiriAtas", "kananAtas", "kiri", "kanan", "kiriBawah", "kananBawah", "atas", "atas"] }],
   },
   {
-    nama: "Tahan",
-    birama: 4,
-    energi: 2,
-    petunjuk: "Jeda cepat, tahan squat",
-    pola: [{ jenis: "pose", urutan: [{ jenis: "squat", birama: 4 }] }],
-  },
-  {
-    nama: "Roll 2",
+    nama: "Tahan 1",
     birama: 8,
     energi: 2,
+    petunjuk: "Jeda cepat, tahan squat lalu angkat tangan",
+    pola: [{ jenis: "pose", urutan: [{ jenis: "squat", birama: 4 }, { jenis: "tanganAtas", birama: 4 }] }],
+  },
+  {
+    nama: "Liquid roll 2",
+    birama: 16,
+    energi: 2,
     petunjuk: "Rendah lalu tinggi, tetap stabil",
-    pola: [{ jenis: "target", tiap: 2, urutan: ["kiriBawah", "kananAtas", "kananBawah", "kiriAtas"] }],
+    pola: [{ jenis: "target", tiap: 2, urutan: ["kiriBawah", "kananAtas", "kananBawah", "kiriAtas", "kiri", "kanan", "atas", "atas"] }],
+  },
+  {
+    nama: "Drop 2",
+    birama: 22,
+    energi: 3,
+    petunjuk: "Gas terus! Keringat mulai deras!",
+    pola: [{ jenis: "target", tiap: 2, urutan: ["kiri", "kananAtas", "kanan", "kiriAtas", "kiriBawah", "kananBawah", "atas", "kiri"] }],
+  },
+  {
+    nama: "Overdrive",
+    birama: 16,
+    energi: 3,
+    petunjuk: "Overdrive! Atas bawah tanpa henti!",
+    pola: [{ jenis: "target", tiap: 2, urutan: ["kiriBawah", "kananBawah", "kiriAtas", "kananAtas", "kiri", "kanan", "atas", "atas"] }],
   },
   {
     nama: "Break",
-    birama: 6,
+    birama: 8,
     energi: 1,
-    petunjuk: "Tarik napas, tangan ke atas",
-    pola: [{ jenis: "pose", urutan: [{ jenis: "tanganAtas", birama: 4 }] }],
+    petunjuk: "Tarik napas dalam, tahan posenya",
+    pola: [{ jenis: "pose", urutan: [{ jenis: "tanganAtas", birama: 4 }, { jenis: "squat", birama: 4 }] }],
   },
   {
     nama: "Drop akhir",
-    birama: 12,
+    birama: 26,
     energi: 3,
     petunjuk: "Sprint terakhir, tetap tanpa lompatan!",
     pola: [{ jenis: "target", tiap: 2, urutan: ["kiriAtas", "kananAtas", "kiriBawah", "kananBawah", "kiri", "kanan", "atas", "atas"] }],
   },
   {
     nama: "Pendinginan",
-    birama: 8,
+    birama: 10,
     energi: 0,
     petunjuk: "Pelan-pelan, atur napas",
     pola: [{ jenis: "target", tiap: 8, urutan: ["kiri", "kanan"] }],
   },
-  { nama: "Selesai", birama: 4, energi: 0, petunjuk: "Luar biasa!", pola: [{ jenis: "kosong" }] },
+  { nama: "Selesai", birama: 4, energi: 0, petunjuk: "Luar biasa, cardio tuntas!", pola: [{ jenis: "kosong" }] },
 ];
 
 // ============================================================================
