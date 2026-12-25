@@ -187,9 +187,16 @@ function Pita() {
   );
 }
 
+const POSE_HERO = [
+  { id: "lari", label: "Lari" },
+  { id: "jack", label: "Jumping Jack" },
+  { id: "barbel", label: "Barbel" },
+] as const;
+
 export default function Landing({ tamu = true }: { tamu?: boolean }) {
   const [filterProgram, setFilterProgram] = useState<"semua" | (typeof ID_PROGRAM)[number]>("semua");
   const [platformHp, setPlatformHp] = useState<"android" | "iphone">("android");
+  const [poseHero, setPoseHero] = useState<(typeof POSE_HERO)[number]["id"]>("lari");
 
   const programTampil = filterProgram === "semua" ? ID_PROGRAM : [filterProgram];
 
@@ -308,8 +315,34 @@ export default function Landing({ tamu = true }: { tamu?: boolean }) {
                 )}
               </div>
             </div>
-            <div className="relative flex items-end justify-center md:justify-end">
-              <ApiStreak streak={30} pose="sapa" className="h-44 w-auto drop-shadow-[0_14px_24px_rgba(0,0,0,0.35)] md:h-60" />
+            <div className="relative flex flex-col items-center justify-end gap-3 md:items-end">
+              <ApiStreak
+                streak={30}
+                pose={poseHero}
+                className="h-48 w-auto drop-shadow-[0_16px_26px_rgba(0,0,0,0.4)] md:h-64"
+              />
+              <div
+                className="inline-flex gap-1 rounded-full bg-black/45 p-1 ring-1 ring-white/15 backdrop-blur-sm"
+                role="group"
+                aria-label="Pilih gaya olahraga Nyala"
+              >
+                {POSE_HERO.map((p) => {
+                  const aktif = poseHero === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setPoseHero(p.id)}
+                      aria-pressed={aktif}
+                      className={`cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition ${
+                        aktif ? "bg-api text-tinta" : "text-kertas/75 hover:text-kertas"
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 

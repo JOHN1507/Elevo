@@ -316,8 +316,115 @@ html.gelap .matras-garis {
 .apistreak-juara { transform-origin: 32px 76px; animation: apistreak-juara 1s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .apistreak-lengan, .apistreak-jubah, .apistreak-z, .apistreak-juara { animation: none !important; }
+  .apistreak-lengan, .apistreak-jubah, .apistreak-z, .apistreak-juara,
+  .apistreak-olahraga, .apistreak-kaki-l, .apistreak-kaki-r, .apistreak-barbel,
+  .apistreak-angin, .apistreak-debu, .apistreak-bayangan, .apistreak-keringat, .apistreak-pita { animation: none !important; }
 }
+
+/* Pose olahraga Nyala: lari sprint, jumping jack, dan angkat barbel. */
+@keyframes apistreak-lari-badan {
+  0%, 100% { transform: translateY(0) rotate(8deg); }
+  50% { transform: translateY(-6px) rotate(11deg); }
+}
+@keyframes apistreak-lari-kaki-a {
+  from { transform: rotate(36deg); }
+  to { transform: rotate(-30deg); }
+}
+@keyframes apistreak-lari-kaki-b {
+  from { transform: rotate(-30deg); }
+  to { transform: rotate(36deg); }
+}
+@keyframes apistreak-lari-lengan-a {
+  from { transform: rotate(-28deg); }
+  to { transform: rotate(30deg); }
+}
+@keyframes apistreak-lari-lengan-b {
+  from { transform: rotate(28deg); }
+  to { transform: rotate(-28deg); }
+}
+@keyframes apistreak-angin {
+  0% { transform: translateX(6px); opacity: 0.2; }
+  50% { transform: translateX(-4px); opacity: 0.9; }
+  100% { transform: translateX(-12px); opacity: 0.1; }
+}
+@keyframes apistreak-debu {
+  0% { transform: translate(0, 0) scale(0.7); opacity: 0.7; }
+  100% { transform: translate(-16px, -6px) scale(1.4); opacity: 0; }
+}
+@keyframes apistreak-bayangan {
+  0%, 100% { transform: scaleX(1); opacity: 0.38; }
+  50% { transform: scaleX(0.76); opacity: 0.22; }
+}
+@keyframes apistreak-keringat {
+  0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+  25% { opacity: 0.95; }
+  100% { transform: translate(6px, -9px) scale(1.05); opacity: 0; }
+}
+@keyframes apistreak-pita-lari {
+  0%, 100% { transform: rotate(0deg) scaleX(1); }
+  50% { transform: rotate(12deg) scaleX(1.18); }
+}
+
+@keyframes apistreak-jack-badan {
+  0%, 100% { transform: translateY(0) scale(1.04, 0.96); }
+  50% { transform: translateY(-10px) scale(0.96, 1.05); }
+}
+@keyframes apistreak-jack-kaki-l {
+  0%, 100% { transform: rotate(4deg); }
+  50% { transform: rotate(26deg); }
+}
+@keyframes apistreak-jack-kaki-r {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(-26deg); }
+}
+@keyframes apistreak-jack-lengan-l {
+  0%, 100% { transform: rotate(-72deg); }
+  50% { transform: rotate(10deg); }
+}
+@keyframes apistreak-jack-lengan-r {
+  0%, 100% { transform: rotate(72deg); }
+  50% { transform: rotate(-10deg); }
+}
+
+@keyframes apistreak-barbel-press {
+  0%, 100% { transform: translateY(9px); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes apistreak-barbel-badan {
+  0%, 100% { transform: translateY(2px) scale(1.04, 0.95); }
+  50% { transform: translateY(-2px) scale(0.98, 1.03); }
+}
+
+.apistreak-kaki-l { transform-origin: 26.5px 58.5px; }
+.apistreak-kaki-r { transform-origin: 37.5px 58.5px; }
+.apistreak-bayangan { transform-origin: 32px 78px; animation: apistreak-bayangan 0.34s ease-in-out infinite; }
+.apistreak-keringat { transform-box: fill-box; transform-origin: center; animation: apistreak-keringat 1.15s ease-out infinite; }
+
+/* Mode lari sprint */
+.apistreak-mode-lari { transform-origin: 32px 66px; animation: apistreak-lari-badan 0.34s ease-in-out infinite; }
+.apistreak[data-pose="lari"] .apistreak-kaki-l { animation: apistreak-lari-kaki-a 0.34s ease-in-out infinite alternate; }
+.apistreak[data-pose="lari"] .apistreak-kaki-r { animation: apistreak-lari-kaki-b 0.34s ease-in-out infinite alternate; }
+.apistreak[data-pose="lari"] .apistreak-lengan-l { animation: apistreak-lari-lengan-a 0.34s ease-in-out infinite alternate; }
+.apistreak[data-pose="lari"] .apistreak-lengan-r { animation: apistreak-lari-lengan-b 0.34s ease-in-out infinite alternate; }
+.apistreak[data-pose="lari"] .apistreak-jubah { animation-duration: 0.45s; transform: skewX(10deg); }
+.apistreak[data-pose="lari"] .apistreak-pita { transform-origin: 14px 36px; animation: apistreak-pita-lari 0.28s ease-in-out infinite; }
+.apistreak-angin { animation: apistreak-angin 0.55s linear infinite; }
+.apistreak-debu { transform-box: fill-box; animation: apistreak-debu 0.48s ease-out infinite; }
+.apistreak-debu-2 { animation-delay: 0.24s; }
+
+/* Mode jumping jack */
+.apistreak-mode-jack { transform-origin: 32px 74px; animation: apistreak-jack-badan 0.56s ease-in-out infinite; }
+.apistreak[data-pose="jack"] .apistreak-bayangan { animation-duration: 0.56s; }
+.apistreak[data-pose="jack"] .apistreak-kaki-l { animation: apistreak-jack-kaki-l 0.56s ease-in-out infinite; }
+.apistreak[data-pose="jack"] .apistreak-kaki-r { animation: apistreak-jack-kaki-r 0.56s ease-in-out infinite; }
+.apistreak[data-pose="jack"] .apistreak-lengan-l { animation: apistreak-jack-lengan-l 0.56s ease-in-out infinite; }
+.apistreak[data-pose="jack"] .apistreak-lengan-r { animation: apistreak-jack-lengan-r 0.56s ease-in-out infinite; }
+
+/* Mode angkat barbel */
+.apistreak-mode-barbel { transform-origin: 32px 74px; animation: apistreak-barbel-badan 1.1s ease-in-out infinite; }
+.apistreak[data-pose="barbel"] .apistreak-bayangan { animation-duration: 1.1s; }
+.apistreak[data-pose="barbel"] .apistreak-barbel,
+.apistreak[data-pose="barbel"] .apistreak-lengan { animation: apistreak-barbel-press 1.1s ease-in-out infinite; }
 
 /* Layar kemenangan setelah sesi terkirim (components/Kemenangan.tsx). */
 .menang { animation: menang-masuk 0.35s ease-out both; }

@@ -38,7 +38,7 @@ const KULIT = "#c47a00";
 const TEAL = "#0f9b88";
 const TEAL_TUA = "#0a7366";
 
-type Pose = "turun" | "lambai" | "tinju" | "angkat" | "piala" | "sapa";
+type Pose = "turun" | "lambai" | "tinju" | "angkat" | "piala" | "sapa" | "lari" | "jack" | "barbel";
 
 // Lengan: [jalur kiri, tangan kiri, jalur kanan, tangan kanan]
 const LENGAN: Record<Pose, [string, [number, number], string, [number, number]]> = {
@@ -48,6 +48,9 @@ const LENGAN: Record<Pose, [string, [number, number], string, [number, number]]>
   tinju: ["M16 48Q9 52 8 59", [8, 59], "M48 47Q57 41 56 30", [56, 29]],
   angkat: ["M16 47Q4 42 3 24", [3, 23], "M48 47Q60 42 61 24", [61, 23]],
   piala: ["M16 46Q1 26 24 1", [24, 1], "M48 46Q63 26 40 1", [40, 1]],
+  lari: ["M16 48Q7 51 11 57", [11, 57], "M48 47Q58 46 56 38", [56, 38]],
+  jack: ["M16 47Q4 38 6 22", [6, 22], "M48 47Q60 38 58 22", [58, 22]],
+  barbel: ["M16 47Q6 34 10 17", [10, 17], "M48 47Q58 34 54 17", [54, 17]],
 };
 
 function Bintang({ x, y }: { x: number; y: number }) {
@@ -139,6 +142,23 @@ function Piala() {
   );
 }
 
+function Barbel() {
+  return (
+    <g className="apistreak-barbel">
+      {/* Batang besi */}
+      <rect x="-5" y="15" width="74" height="3.6" rx="1.8" fill="#cbd5e1" stroke={TINTA} strokeWidth="0.9" />
+      {/* Pelat beban kiri */}
+      <rect x="-3" y="8" width="5.5" height="17.5" rx="2" fill="#1e293b" stroke={TINTA} strokeWidth="0.8" />
+      <rect x="3" y="10.5" width="4" height="12.5" rx="1.6" fill="#f2a20c" stroke={TINTA} strokeWidth="0.8" />
+      {/* Pelat beban kanan */}
+      <rect x="61.5" y="8" width="5.5" height="17.5" rx="2" fill="#1e293b" stroke={TINTA} strokeWidth="0.8" />
+      <rect x="57" y="10.5" width="4" height="12.5" rx="1.6" fill="#f2a20c" stroke={TINTA} strokeWidth="0.8" />
+      {/* Kilau kecil */}
+      <path d="M18 16.2h28" stroke="#ffffff" strokeWidth="1" strokeLinecap="round" opacity="0.7" />
+    </g>
+  );
+}
+
 export function ApiStreak({
   streak,
   className = "h-36 w-auto",
@@ -148,13 +168,14 @@ export function ApiStreak({
   streak: number;
   className?: string;
   kecil?: boolean;
-  /** "juara": mengangkat piala untuk layar kemenangan. "sapa": melambai tinggi untuk layar sambutan. */
-  pose?: "juara" | "sapa";
+  /** "juara": mengangkat piala. "sapa": melambai tinggi. "lari" | "jack" | "barbel": sedang olahraga. */
+  pose?: "juara" | "sapa" | "lari" | "jack" | "barbel";
 }) {
   const juara = pose === "juara";
   const sapa = pose === "sapa";
+  const olahraga = pose === "lari" || pose === "jack" || pose === "barbel";
   const tingkatAsli = tingkatApi(streak);
-  const tingkat = juara ? Math.max(tingkatAsli, 4) : sapa ? Math.max(tingkatAsli, 3) : tingkatAsli;
+  const tingkat = juara ? Math.max(tingkatAsli, 4) : sapa || olahraga ? Math.max(tingkatAsli, 3) : tingkatAsli;
   const [gebu, setGebu] = useState(false);
   const id = useId().replace(/:/g, "");
   const waktu = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -167,7 +188,7 @@ export function ApiStreak({
 
   // Menggebu sendiri sesekali, makin sering kalau streak makin panjang.
   useEffect(() => {
-    if (tingkat === 0 || juara || sapa) return;
+    if (tingkat === 0 || juara || sapa || olahraga) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const [min, rentang] = JEDA[tingkat];
     let t: ReturnType<typeof setTimeout>;
@@ -180,7 +201,7 @@ export function ApiStreak({
     };
     jadwal(true);
     return () => clearTimeout(t);
-  }, [tingkat, juara, sapa, semburkan]);
+  }, [tingkat, juara, sapa, olahraga, semburkan]);
 
   useEffect(
     () => () => {
@@ -190,10 +211,23 @@ export function ApiStreak({
   );
 
   const percik = tingkat >= 4 ? 6 : tingkat >= 2 ? 3 : 0;
-  const pose_: Pose = juara ? "piala" : sapa && !gebu ? "sapa" : gebu || tingkat >= 4 ? "angkat" : tingkat === 3 ? "tinju" : tingkat === 2 ? "lambai" : "turun";
+  const pose_: Pose = juara
+    ? "piala"
+    : olahraga
+      ? pose
+      : sapa && !gebu
+        ? "sapa"
+        : gebu || tingkat >= 4
+          ? "angkat"
+          : tingkat === 3
+            ? "tinju"
+            : tingkat === 2
+              ? "lambai"
+              : "turun";
   const [jalurL, tanganL, jalurR, tanganR] = LENGAN[pose_];
   const kostum = tingkat >= 1;
   const jubah = tingkat >= 5 || juara;
+  const viewBox = juara ? "-12 -32 88 112" : olahraga ? "-18 -16 100 100" : "-8 -14 80 94";
 
   return (
     <button
@@ -203,15 +237,21 @@ export function ApiStreak({
       aria-label={
         juara
           ? "Api juara mengangkat piala. Ketuk untuk menyemburkan api"
-          : tingkat === 0
-            ? "Api streak masih tidur. Ketuk untuk membangunkan"
-            : "Api streak. Ketuk untuk menyemburkan api"
+          : pose === "lari"
+            ? "Nyala sedang berlari kencang. Ketuk untuk menyemburkan api"
+            : pose === "jack"
+              ? "Nyala sedang jumping jack. Ketuk untuk menyemburkan api"
+              : pose === "barbel"
+                ? "Nyala sedang angkat barbel. Ketuk untuk menyemburkan api"
+                : tingkat === 0
+                  ? "Api streak masih tidur. Ketuk untuk membangunkan"
+                  : "Api streak. Ketuk untuk menyemburkan api"
       }
       data-tingkat={tingkat}
       data-gebu={gebu}
       data-pose={pose_}
     >
-      <svg viewBox={juara ? "-12 -32 88 112" : "-8 -14 80 94"} className="h-full w-auto overflow-visible" aria-hidden="true">
+      <svg viewBox={viewBox} className="h-full w-auto overflow-visible" aria-hidden="true">
         <defs>
           <radialGradient id={`cahaya-${id}`}>
             <stop offset="0" stopColor="#ffc24a" stopOpacity="0.55" />
@@ -222,8 +262,20 @@ export function ApiStreak({
           </clipPath>
         </defs>
 
+        {/* Bayangan dinamis di lantai & garis kecepatan saat olahraga */}
+        {olahraga && <ellipse className="apistreak-bayangan" cx="32" cy="78" rx="18" ry="3.5" fill="#000" opacity="0.35" />}
+        {pose === "lari" && (
+          <g className="apistreak-angin" stroke="#ffd67a" strokeLinecap="round">
+            <line x1="-14" y1="28" x2="2" y2="28" strokeWidth="2.2" opacity="0.7" />
+            <line x1="-18" y1="42" x2="-1" y2="42" strokeWidth="2.6" opacity="0.85" />
+            <line x1="-11" y1="56" x2="4" y2="56" strokeWidth="1.8" opacity="0.55" />
+            <circle className="apistreak-debu" cx="8" cy="73" r="3" fill="#ffd67a" opacity="0.55" />
+            <circle className="apistreak-debu apistreak-debu-2" cx="2" cy="70" r="2.2" fill="#f2a20c" opacity="0.5" />
+          </g>
+        )}
+
         <g style={{ transform: `scale(${UKURAN[tingkat]})`, transformOrigin: "32px 76px" }}>
-        <g className={juara ? "apistreak-juara" : undefined}>
+        <g className={juara ? "apistreak-juara" : olahraga ? `apistreak-olahraga apistreak-mode-${pose}` : undefined}>
           {/* Cahaya di belakang api */}
           {(tingkat >= 4 || gebu) && <circle className="apistreak-cahaya" cx="32" cy="40" r="40" fill={`url(#cahaya-${id})`} />}
 
@@ -235,24 +287,26 @@ export function ApiStreak({
             </g>
           )}
 
-          {/* Kaki dan sepatu */}
+          {/* Kaki dan sepatu (dipisah kiri/kanan supaya bisa lari & jumping jack) */}
           <g className="apistreak-kaki">
-            <path d="M26.5 58.5 25.5 71" stroke={KULIT} strokeWidth="3.6" strokeLinecap="round" />
-            <path d="M37.5 58.5 38.5 71" stroke={KULIT} strokeWidth="3.6" strokeLinecap="round" />
-            {kostum ? (
-              <>
-                <Sepatu x={23.5} />
+            <g className="apistreak-kaki-l">
+              <path d="M26.5 58.5 25.5 71" stroke={KULIT} strokeWidth="3.6" strokeLinecap="round" />
+              {kostum ? <Sepatu x={23.5} /> : <ellipse cx="24" cy="72.5" rx="4.6" ry="2.4" fill={KULIT} />}
+            </g>
+            <g className="apistreak-kaki-r">
+              <path d="M37.5 58.5 38.5 71" stroke={KULIT} strokeWidth="3.6" strokeLinecap="round" />
+              {kostum ? (
                 <g style={{ transform: "scaleX(-1)", transformOrigin: "32px 0" }}>
                   <Sepatu x={23.5} />
                 </g>
-              </>
-            ) : (
-              <>
-                <ellipse cx="24" cy="72.5" rx="4.6" ry="2.4" fill={KULIT} />
+              ) : (
                 <ellipse cx="40" cy="72.5" rx="4.6" ry="2.4" fill={KULIT} />
-              </>
-            )}
+              )}
+            </g>
           </g>
+
+          {/* Barbel di atas kepala saat pose barbel */}
+          {pose === "barbel" && <Barbel />}
 
           {/* Lengan (di belakang badan supaya bahu tertutup) */}
           <g className="apistreak-lengan apistreak-lengan-l">
@@ -302,6 +356,17 @@ export function ApiStreak({
           </g>
 
           {juara && <Piala />}
+
+          {/* Tetes keringat saat olahraga */}
+          {olahraga && (
+            <path
+              className="apistreak-keringat"
+              d="M52 29c1.8 2.6 2.8 4.4 2.8 5.6a2.8 2.8 0 1 1-5.6 0c0-1.2 1-3 2.8-5.6z"
+              fill="#7dd3fc"
+              stroke="#0284c7"
+              strokeWidth="0.6"
+            />
+          )}
 
           {/* Tidur: huruf z melayang */}
           {tingkat === 0 && (
