@@ -414,4 +414,15 @@ html.sambut-pergi .sambutan-isi { animation: sambut-isi-keluar 0.45s ease-in for
 @media (prefers-reduced-motion: reduce) {
   .sambutan-maskot, .sambutan-sapa, .sambutan-sub, html.sambut-pergi .sambutan-isi { animation: none; }
   .apistreak[data-pose="sapa"] .apistreak-lengan-r { animation: none !important; }
+  .eq-bar { animation: none !important; }
+}
+
+/* Equalizer kecil saat cuplikan lagu Nyala Beat diputar. */
+@keyframes eq-gerak {
+  0%, 100% { transform: scaleY(0.32); }
+  50% { transform: scaleY(1); }
+}
+.eq-bar {
+  transform-origin: bottom;
+  animation: eq-gerak 0.55s ease-in-out infinite;
 }

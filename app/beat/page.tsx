@@ -31,18 +31,55 @@ export default function NyalaBeat() {
   const [idLagu, setIdLagu] = useState(LAGU[0].id);
   const [semuaRekor, setSemuaRekor] = useState<Record<string, number>>({});
   const [rekorBaru, setRekorBaru] = useState(false);
+  const [idCuplikan, setIdCuplikan] = useState<string | null>(null);
+  const cuplikanRef = useRef<MusikBeat | null>(null);
   const lagu = LAGU.find((l) => l.id === idLagu) ?? LAGU[0];
   const rekor = semuaRekor[lagu.id] ?? 0;
+
+  const stopCuplikan = useCallback(() => {
+    cuplikanRef.current?.berhenti();
+    cuplikanRef.current = null;
+    setIdCuplikan(null);
+  }, []);
+
+  const putarCuplikan = useCallback(
+    (targetLagu: Lagu) => {
+      if (idCuplikan === targetLagu.id) {
+        stopCuplikan();
+        return;
+      }
+      cuplikanRef.current?.berhenti();
+      const m = new MusikBeat(targetLagu);
+      cuplikanRef.current = m;
+      setIdCuplikan(targetLagu.id);
+      m.mulaiCuplikan(8, () => {
+        if (cuplikanRef.current === m) {
+          m.berhenti();
+          cuplikanRef.current = null;
+          setIdCuplikan(null);
+        }
+      });
+    },
+    [idCuplikan, stopCuplikan],
+  );
 
   useEffect(() => {
     setSemuaRekor(Object.fromEntries(LAGU.map((l) => [l.id, Number(localStorage.getItem(kunciRekor(l.id)) ?? 0)])));
     const simpan = localStorage.getItem(KUNCI_LAGU);
     if (simpan && LAGU.some((l) => l.id === simpan)) setIdLagu(simpan);
+    return () => {
+      cuplikanRef.current?.berhenti();
+      cuplikanRef.current = null;
+    };
   }, []);
 
   const pilihLagu = (id: string) => {
     setIdLagu(id);
     localStorage.setItem(KUNCI_LAGU, id);
+    if (idCuplikan && idCuplikan !== id) {
+      const baru = LAGU.find((l) => l.id === id);
+      if (baru) putarCuplikan(baru);
+    }
   };
 
   const selesai = useCallback(
@@ -77,85 +114,195 @@ export default function NyalaBeat() {
   }
 
   const mulai = (m: Mode) => {
+    stopCuplikan();
     setMode(m);
     setLayar("main");
   };
 
+  const sedangPutar = idCuplikan === lagu.id;
+
   return (
     <Shell lebar>
-      <div className="md:grid md:grid-cols-[1.1fr_1fr] md:gap-8">
+      <div className="md:grid md:grid-cols-[1.15fr_0.85fr] md:gap-8">
         <div>
           <div className="flex items-center gap-2">
             <h1 className="angka text-5xl font-extrabold">Nyala Beat</h1>
             <Pil warna="api">Beta</Pil>
           </div>
           <p className="mt-2 text-tinta-2">
-            Dance cardio seperti main game. Kamera membaca gerak badanmu, dan kamu menyentuh bola api tepat di ketukan musik.
+            Dance cardio dengan kamera. Pilih irama favoritmu dan sentuh bola api tepat di ketukan musik.
           </p>
 
-          <div className="matras-garis mt-6 overflow-hidden rounded-3xl p-5 text-kertas">
-            <div className="flex items-center gap-4">
-              <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-api">
-                <svg viewBox="0 0 24 24" className="h-8 w-8 text-tinta" fill="currentColor" aria-hidden="true">
-                  <path d="M9 18.5a2.5 2.5 0 1 1-2.5-2.5c.4 0 .7.1 1 .2V5.6l11-2.1v12.9a2.5 2.5 0 1 1-1.5-2.3V7.2l-8 1.5z" />
-                </svg>
-              </div>
+          <div
+            className="matras-garis relative mt-6 overflow-hidden rounded-3xl p-5 text-kertas transition-[box-shadow]"
+            style={{
+              backgroundImage: `radial-gradient(95% 110% at 0% 0%, ${lagu.warna}33, transparent 62%), repeating-linear-gradient(0deg, rgb(255 255 255 / 0.028) 0 1px, transparent 1px 7px)`,
+            }}
+          >
+            <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
-                <p className="angka text-3xl font-extrabold">{lagu.judul}</p>
-                <p className="text-sm text-kertas/75">
-                  {lagu.gaya}, {menit(lagu.durasi)} menit, {lagu.target.length} bola api
-                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className="inline-block rounded-full px-2.5 py-0.5 text-xs font-bold text-tinta"
+                    style={{ backgroundColor: lagu.warna }}
+                  >
+                    {lagu.genre}
+                  </span>
+                  <span className="text-xs font-semibold text-kertas/75">
+                    {lagu.bpm} BPM, {menit(lagu.durasi)} menit
+                  </span>
+                </div>
+                <p className="angka mt-2 text-4xl font-extrabold tracking-tight">{lagu.judul}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => putarCuplikan(lagu)}
+                aria-pressed={sedangPutar}
+                className="flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2.5 text-sm font-bold text-tinta transition active:scale-95"
+                style={{ backgroundColor: sedangPutar ? lagu.warnaMuda : lagu.warna }}
+              >
+                {sedangPutar ? (
+                  <>
+                    <span className="flex h-4 items-end gap-0.5" aria-hidden="true">
+                      <span className="eq-bar h-full w-1 rounded-full bg-tinta" style={{ animationDelay: "0ms" }} />
+                      <span className="eq-bar h-full w-1 rounded-full bg-tinta" style={{ animationDelay: "140ms" }} />
+                      <span className="eq-bar h-full w-1 rounded-full bg-tinta" style={{ animationDelay: "280ms" }} />
+                    </span>
+                    <span>Stop</span>
+                  </>
+                ) : (
+                  <>
+                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5.5v13l11-6.5z" />
+                    </svg>
+                    <span>Dengar</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            <div className="mt-4 grid gap-2 rounded-2xl bg-kertas/8 p-3.5 text-sm sm:grid-cols-2">
+              <div>
+                <p className="text-xs text-kertas/60">Karakter musik</p>
+                <p className="mt-0.5 font-semibold text-kertas">{lagu.karakter}</p>
+              </div>
+              <div>
+                <p className="text-xs text-kertas/60">Pola gerak</p>
+                <p className="mt-0.5 font-semibold text-kertas">{lagu.gerak}</p>
               </div>
             </div>
-            <ol className="mt-5 flex gap-1" aria-label="Bagian lagu">
+
+            <ol className="mt-4 flex gap-1" aria-label="Peta energi lagu">
               {lagu.bagian.map((b, i) => (
                 <li
                   key={i}
                   title={b.nama}
-                  className={`h-2 rounded-full ${["bg-kertas/30", "bg-api/60", "bg-api", "bg-[#ffd36b]"][b.energi]}`}
-                  style={{ flexGrow: b.selesai - b.mulai }}
+                  className="h-2 rounded-full transition-colors"
+                  style={{
+                    flexGrow: b.selesai - b.mulai,
+                    backgroundColor:
+                      b.energi === 0
+                        ? "rgb(255 255 255 / 0.22)"
+                        : b.energi === 1
+                          ? `${lagu.warna}70`
+                          : b.energi === 2
+                            ? lagu.warna
+                            : lagu.warnaMuda,
+                  }}
                 />
               ))}
             </ol>
-            <p className="mt-2 text-xs text-kertas/60">Warna makin terang, bagian makin ramai. Musiknya dibuat Elevo sendiri.</p>
-            {rekor > 0 && <p className="mt-3 text-sm font-bold text-api">Rekormu: {rekor.toLocaleString("id-ID")}</p>}
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-kertas/65">
+              <span>{lagu.target.length} bola api, warna terang berarti bagian paling ramai</span>
+              {rekor > 0 && (
+                <span className="font-bold" style={{ color: lagu.warnaMuda }}>
+                  Rekor {rekor.toLocaleString("id-ID")}
+                </span>
+              )}
+            </div>
           </div>
 
-          <h2 className="mt-6 text-lg font-bold" id="judul-pilih-lagu">
-            Pilih lagu
-          </h2>
-          <p className="text-sm text-tinta-2">Makin ke bawah, BPM makin tinggi dan bola apinya makin rapat.</p>
+          <div className="mt-6 flex items-baseline justify-between gap-2">
+            <h2 className="text-lg font-bold" id="judul-pilih-lagu">
+              Pilih lagu
+            </h2>
+            <p className="text-xs text-tinta-2">5 genre, beda melodi dan gerak</p>
+          </div>
           <ul className="mt-3 grid gap-2" role="radiogroup" aria-labelledby="judul-pilih-lagu">
             {LAGU.map((l) => {
               const dipilih = l.id === lagu.id;
               const r = semuaRekor[l.id] ?? 0;
+              const sedangCuplikan = idCuplikan === l.id;
               return (
-                <li key={l.id}>
+                <li key={l.id} className="relative flex items-stretch gap-1.5">
                   <button
                     type="button"
                     role="radio"
                     aria-checked={dipilih}
                     onClick={() => pilihLagu(l.id)}
-                    className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left transition ${
+                    className={`group flex min-w-0 flex-1 items-center gap-3 overflow-hidden rounded-2xl p-3 text-left transition ${
                       dipilih ? "bg-tinta text-kertas" : "bg-kertas hover:bg-api-lembut"
                     }`}
                   >
                     <span
-                      className={`angka grid h-12 w-14 shrink-0 place-items-center rounded-xl leading-none font-extrabold ${
-                        dipilih ? "bg-api text-tinta" : "bg-api-lembut"
-                      }`}
-                    >
-                      <span className="text-xl">{l.bpm}</span>
-                      <span className="text-[0.6rem]">BPM</span>
-                    </span>
+                      className="h-11 w-1.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: l.warna }}
+                      aria-hidden="true"
+                    />
                     <span className="min-w-0 flex-1">
-                      <span className="block font-bold">{l.judul}</span>
-                      <span className={`block truncate text-sm ${dipilih ? "text-kertas/75" : "text-tinta-2"}`}>
-                        {l.gaya.split(" · ")[0]}, {menit(l.durasi)}
-                        {r > 0 ? `, rekor ${r.toLocaleString("id-ID")}` : ""}
+                      <span className="flex items-center gap-2">
+                        <span className="truncate font-bold">{l.judul}</span>
+                        <span
+                          className={`shrink-0 rounded-full px-2 py-0.5 text-[0.7rem] font-semibold ${
+                            dipilih ? "bg-kertas/15 text-kertas" : "bg-matras text-tinta-2"
+                          }`}
+                        >
+                          {l.genre}
+                        </span>
+                      </span>
+                      <span className={`mt-0.5 block truncate text-xs ${dipilih ? "text-kertas/75" : "text-tinta-2"}`}>
+                        {l.gerak}
+                        {r > 0 ? ` — rekor ${r.toLocaleString("id-ID")}` : ""}
                       </span>
                     </span>
-                    <Pil warna="api">{l.tingkat}</Pil>
+                    <span className="shrink-0 text-right">
+                      <span
+                        className="angka block text-xl leading-none font-extrabold"
+                        style={{ color: dipilih ? l.warnaMuda : undefined }}
+                      >
+                        {l.bpm}
+                      </span>
+                      <span className={`block text-[0.65rem] font-semibold ${dipilih ? "text-kertas/65" : "text-tinta-2"}`}>
+                        {l.tingkat}
+                      </span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIdLagu(l.id);
+                      localStorage.setItem(KUNCI_LAGU, l.id);
+                      putarCuplikan(l);
+                    }}
+                    aria-label={sedangCuplikan ? `Hentikan cuplikan ${l.judul}` : `Dengar cuplikan ${l.judul}`}
+                    className={`grid w-11 shrink-0 place-items-center rounded-2xl transition ${
+                      sedangCuplikan
+                        ? "text-tinta"
+                        : dipilih
+                          ? "bg-tinta text-kertas/80 hover:text-kertas"
+                          : "bg-kertas text-tinta-2 hover:bg-api-lembut hover:text-tinta"
+                    }`}
+                    style={sedangCuplikan ? { backgroundColor: l.warna } : undefined}
+                  >
+                    {sedangCuplikan ? (
+                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
+                        <rect x="6" y="6" width="12" height="12" rx="2" />
+                      </svg>
+                    ) : (
+                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
+                        <path d="M8 5.5v13l11-6.5z" />
+                      </svg>
+                    )}
                   </button>
                 </li>
               );

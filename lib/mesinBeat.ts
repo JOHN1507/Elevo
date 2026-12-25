@@ -334,8 +334,8 @@ export class MesinBeat {
           if (n.label === "Perfect") this.rekap.perfect++;
           else this.rekap.good++;
           this.musik.kena(n.label === "Perfect");
-          this.ledak(tp.x, tp.y, n.label === "Perfect" ? API_MUDA : "#ffffff");
-          this.teks.push({ x: tp.x, y: tp.y - tp.r, teks: n.label, warna: n.label === "Perfect" ? API_MUDA : "#ffffff", lahir: performance.now() });
+          this.ledak(tp.x, tp.y, n.label === "Perfect" ? this.lagu.warnaMuda : "#ffffff");
+          this.teks.push({ x: tp.x, y: tp.y - tp.r, teks: n.label, warna: n.label === "Perfect" ? this.lagu.warnaMuda : "#ffffff", lahir: performance.now() });
           this.tutup(tp);
           continue;
         }
@@ -385,7 +385,9 @@ export class MesinBeat {
   private lantai(w: number, h: number, now: number) {
     const c = this.ctx;
     const denyut = Number.isFinite(now) && now > 0 ? 1 - ((now / this.lagu.ketuk) % 1) : 0;
-    c.strokeStyle = `rgba(242,162,12,${0.12 + denyut * 0.18})`;
+    c.save();
+    c.strokeStyle = this.lagu.warna;
+    c.globalAlpha = 0.14 + denyut * 0.22;
     c.lineWidth = 1;
     for (let i = -8; i <= 8; i++) {
       c.beginPath();
@@ -400,6 +402,7 @@ export class MesinBeat {
       c.lineTo(w, y);
       c.stroke();
     }
+    c.restore();
   }
 
   private rangka() {
@@ -422,14 +425,14 @@ export class MesinBeat {
   }
 
   /** Bola api: lingkaran dengan ujung nyala di atas, seperti Nyala. */
-  private bolaApi(x: number, y: number, r: number, warna: string, alfa: number) {
+  private bolaApi(x: number, y: number, r: number, warna: string, warnaMuda: string, alfa: number) {
     const c = this.ctx;
     c.save();
     c.globalAlpha = alfa;
     c.shadowColor = warna;
     c.shadowBlur = r * 0.6;
     const g = c.createRadialGradient(x - r * 0.25, y - r * 0.2, r * 0.1, x, y, r * 1.1);
-    g.addColorStop(0, API_MUDA);
+    g.addColorStop(0, warna === SAH ? "#8af2e0" : warnaMuda);
     g.addColorStop(0.6, warna);
     g.addColorStop(1, warna === SAH ? "#0b5b50" : BATA);
     c.fillStyle = g;
@@ -454,7 +457,7 @@ export class MesinBeat {
     for (const tp of this.tampil.values()) {
       const sisa = tp.t - now;
       const muncul = Math.min(1, (MUNCUL - sisa) / 0.25);
-      this.bolaApi(tp.x, tp.y, tp.r * (0.6 + 0.4 * muncul), tp.bawah ? SAH : API, muncul);
+      this.bolaApi(tp.x, tp.y, tp.r * (0.6 + 0.4 * muncul), tp.bawah ? SAH : this.lagu.warna, this.lagu.warnaMuda, muncul);
       // Cincin yang menyusut: saat menempel di bola, itu ketukannya.
       const k = Math.max(0, sisa / MUNCUL);
       c.save();
@@ -475,7 +478,7 @@ export class MesinBeat {
     for (const p of this.tangan(now)) {
       c.save();
       c.fillStyle = "rgba(255,255,255,0.9)";
-      c.strokeStyle = API;
+      c.strokeStyle = this.lagu.warna;
       c.lineWidth = 4;
       c.beginPath();
       c.arc(p.x, p.y, r, 0, Math.PI * 2);
