@@ -1,16 +1,8 @@
 // Musik Nyala Beat, disintesis langsung di HP dengan Web Audio: tanpa file lagu, tanpa hak cipta.
 // Waktu game diambil dari jam audio (ctx.currentTime), jadi target selalu pas dengan ketukan.
 
-import { KETUK, bagianPada, type Lagu } from "./beat";
+import { bagianPada, type Lagu } from "./beat";
 
-// Am - F - C - G, satu akor per birama.
-const AKOR = [
-  [57, 60, 64],
-  [53, 57, 60],
-  [48, 52, 55],
-  [55, 59, 62],
-];
-const BASS = [45, 41, 48, 43];
 const hz = (n: number) => 440 * Math.pow(2, (n - 69) / 12);
 
 export class MusikBeat {
@@ -78,7 +70,7 @@ export class MusikBeat {
   }
 
   private jadwalkan() {
-    const per16 = KETUK / 4;
+    const per16 = this.lagu.ketuk / 4;
     const batas = this.ctx.currentTime + 0.15;
     while (this.t0 + this.langkah * per16 < batas) {
       const t = this.t0 + this.langkah * per16;
@@ -94,27 +86,67 @@ export class MusikBeat {
   }
 
   private langkahMusik(s: number, t: number, energi: number) {
+    const KETUK = this.lagu.ketuk;
+    const { akor: semuaAkor, bass: semuaBass, pola } = this.lagu.musik;
     const dalamKetuk = s % 4;
     const ketuk = Math.floor(s / 4) % 4;
     const birama = Math.floor(s / 16);
-    const akor = AKOR[birama % 4];
-    if (energi >= 1 && dalamKetuk === 0) this.kick(t);
-    if (energi >= 1 && dalamKetuk === 2) this.hat(t, 0.12);
-    if (energi >= 3 && dalamKetuk % 2 === 1) this.hat(t, 0.05);
-    if (energi >= 2 && dalamKetuk === 0 && ketuk % 2 === 1) this.clap(t);
-    if (energi >= 1 && dalamKetuk % 2 === 0) this.bass(t, BASS[birama % 4] + (dalamKetuk === 2 && ketuk === 3 ? 12 : 0), KETUK / 2.2);
-    if (s % 16 === 0) this.pad(t, akor, KETUK * 4, energi === 0 ? 0.07 : 0.035);
-    if (energi >= 3 && s % 2 === 0) this.arp(t, akor[(s / 2) % 3] + 12 + (s % 8 === 6 ? 12 : 0));
+    const akor = semuaAkor[birama % semuaAkor.length];
+    const dasar = semuaBass[birama % semuaBass.length];
+    const s16 = s % 16;
+
+    if (pola === "pop") {
+      if (energi >= 1 && dalamKetuk === 0) this.kick(t);
+      if (energi >= 1 && dalamKetuk === 2) this.hat(t, 0.12);
+      if (energi >= 3 && dalamKetuk % 2 === 1) this.hat(t, 0.05);
+      if (energi >= 2 && dalamKetuk === 0 && ketuk % 2 === 1) this.clap(t);
+      if (energi >= 1 && dalamKetuk % 2 === 0) this.bass(t, dasar + (dalamKetuk === 2 && ketuk === 3 ? 12 : 0), KETUK / 2.2);
+    } else if (pola === "house") {
+      // Four-on-the-floor, open hat dan bass di offbeat.
+      if (energi >= 1 && dalamKetuk === 0) this.kick(t);
+      if (energi >= 1 && dalamKetuk === 2) this.hat(t, 0.14, 0.11);
+      if (energi >= 3 && dalamKetuk % 2 === 1) this.hat(t, 0.05);
+      if (energi >= 2 && dalamKetuk === 0 && ketuk % 2 === 1) this.clap(t);
+      if (energi >= 1 && dalamKetuk === 2) this.bass(t, dasar + 12 * (ketuk === 3 ? 1 : 0), KETUK / 2.5, 700);
+      if (energi >= 2 && dalamKetuk === 2 && ketuk % 2 === 0) this.pad(t, akor.map((n) => n + 12), KETUK / 2.5, 0.03);
+    } else if (pola === "dance") {
+      // Bass oktaf memompa di offbeat, hat 16-an di chorus.
+      if (energi >= 1 && dalamKetuk === 0) this.kick(t);
+      if (energi >= 1 && dalamKetuk === 2) this.hat(t, 0.13);
+      if (energi >= 3 && dalamKetuk !== 2) this.hat(t, 0.04);
+      if (energi >= 2 && dalamKetuk === 0 && ketuk % 2 === 1) this.clap(t);
+      if (energi >= 1 && dalamKetuk === 2) this.bass(t, dasar + 12, KETUK / 2.5, 900);
+      if (energi >= 2 && dalamKetuk === 3 && ketuk === 3) this.bass(t, dasar + 24, KETUK / 5, 1200);
+    } else if (pola === "turbo") {
+      // Kick keras tiap ketukan, rolling bass mengisi sisa ketukan.
+      if (energi >= 1 && dalamKetuk === 0) this.kick(t, true);
+      if (energi >= 1 && dalamKetuk !== 0) this.bass(t, dasar + (energi >= 3 && dalamKetuk === 2 ? 12 : 0), KETUK / 5, 800);
+      if (energi >= 1 && dalamKetuk === 2) this.hat(t, 0.13);
+      if (energi >= 3 && dalamKetuk % 2 === 1) this.hat(t, 0.05);
+      if (energi >= 2 && dalamKetuk === 0 && ketuk % 2 === 1) this.clap(t);
+    } else {
+      // Drum and bass: kick di 1 dan 3-and, snare di 2 dan 4, sub bass panjang.
+      if (energi >= 1 && (s16 === 0 || s16 === 10)) this.kick(t);
+      if (energi >= 1 && (s16 === 4 || s16 === 12)) this.clap(t, 0.55);
+      if (energi >= 3 && s16 === 15) this.clap(t, 0.2);
+      if (energi >= 1 && dalamKetuk % 2 === 0) this.hat(t, 0.08);
+      if (energi >= 3 && dalamKetuk % 2 === 1) this.hat(t, 0.04);
+      if (energi >= 1 && s16 === 0) this.bass(t, dasar, KETUK * 2.4, 380);
+      if (energi >= 2 && s16 === 10) this.bass(t, dasar + 7, KETUK * 1.4, 380);
+    }
+
+    if (s16 === 0) this.pad(t, akor, KETUK * 4, energi === 0 ? 0.07 : 0.035);
+    if (energi >= 3 && s % 2 === 0) this.arp(t, akor[(s / 2) % 3] + 12 + (s % 8 === 6 ? 12 : 0), 0.06, KETUK / 2.5);
     if (energi === 0 && s % 8 === 0) this.arp(t, akor[(s / 8) % 3] + 12, 0.04, KETUK * 1.5);
   }
 
-  private kick(t: number) {
+  private kick(t: number, keras = false) {
     const o = this.ctx.createOscillator();
     const g = this.ctx.createGain();
-    o.frequency.setValueAtTime(150, t);
-    o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
-    g.gain.setValueAtTime(0.9, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+    o.frequency.setValueAtTime(keras ? 220 : 150, t);
+    o.frequency.exponentialRampToValueAtTime(keras ? 50 : 45, t + (keras ? 0.09 : 0.12));
+    g.gain.setValueAtTime(keras ? 1 : 0.9, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (keras ? 0.24 : 0.3));
     o.connect(g).connect(this.master);
     o.start(t);
     o.stop(t + 0.32);
@@ -134,22 +166,22 @@ export class MusikBeat {
     src.stop(t + panjang + 0.02);
   }
 
-  private hat(t: number, kuat: number) {
-    this.bunyiDerau(t, "highpass", 7500, 0.05, kuat);
+  private hat(t: number, kuat: number, panjang = 0.05) {
+    this.bunyiDerau(t, "highpass", 7500, panjang, kuat);
   }
 
-  private clap(t: number) {
-    this.bunyiDerau(t, "bandpass", 1600, 0.16, 0.45);
+  private clap(t: number, kuat = 0.45) {
+    this.bunyiDerau(t, "bandpass", 1600, 0.16, kuat);
   }
 
-  private bass(t: number, nada: number, panjang: number) {
+  private bass(t: number, nada: number, panjang: number, potong = 520) {
     const o = this.ctx.createOscillator();
     const f = this.ctx.createBiquadFilter();
     const g = this.ctx.createGain();
     o.type = "sawtooth";
     o.frequency.value = hz(nada);
     f.type = "lowpass";
-    f.frequency.value = 520;
+    f.frequency.value = potong;
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(0.22, t + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, t + panjang);
@@ -173,13 +205,15 @@ export class MusikBeat {
     }
   }
 
-  private arp(t: number, nada: number, kuat = 0.06, panjang = KETUK / 2.5) {
+  private arp(t: number, nada: number, kuat: number, panjang: number) {
     const o = this.ctx.createOscillator();
     const g = this.ctx.createGain();
-    o.type = "square";
+    o.type = this.lagu.musik.arp;
     o.frequency.value = hz(nada);
+    // Gelombang gergaji lebih tajam, jadi sedikit dipelankan.
+    const puncak = o.type === "sawtooth" ? kuat * 0.7 : o.type === "triangle" ? kuat * 1.4 : kuat;
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(kuat, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(puncak, t + 0.005);
     g.gain.exponentialRampToValueAtTime(0.0001, t + panjang);
     o.connect(g).connect(this.master);
     o.start(t);

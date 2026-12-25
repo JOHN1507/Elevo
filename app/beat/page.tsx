@@ -6,16 +6,18 @@ import { useWajibMasuk } from "@/components/Akun";
 import { Maskot } from "@/components/Maskot";
 import { Memuat, Pil, Shell, Tombol } from "@/components/ui";
 import { BERAT_BAWAAN } from "@/lib/kalori";
-import { LAGU, akurasi, kaloriDance, peringkat, type Rekap } from "@/lib/beat";
+import { LAGU, akurasi, kaloriDance, peringkat, type Lagu, type Rekap } from "@/lib/beat";
 import { MesinBeat, type Deteksi, type Hud, type Mode } from "@/lib/mesinBeat";
 import { MusikBeat } from "@/lib/musikBeat";
 
 // Nyala Beat (prototipe): dance cardio seperti main game. Kamera depan membaca posisi badan
 // langsung di HP (MediaPipe), video tidak direkam dan tidak dikirim ke mana pun.
 
-const KUNCI_REKOR = "elevo.beat.rekor";
+const KUNCI_LAGU = "elevo.beat.lagu";
 const DASAR = "/mediapipe/1.5.0";
-const lagu = LAGU[0];
+
+/** Rekor Pop Nyala tetap di kunci lama supaya rekor yang sudah ada tidak hilang. */
+const kunciRekor = (id: string) => (id === "pop-nyala" ? "elevo.beat.rekor" : `elevo.beat.rekor.${id}`);
 
 type Layar = "petunjuk" | "main" | "hasil";
 
@@ -26,10 +28,22 @@ export default function NyalaBeat() {
   const [layar, setLayar] = useState<Layar>("petunjuk");
   const [mode, setMode] = useState<Mode>("kamera");
   const [rekap, setRekap] = useState<Rekap | null>(null);
-  const [rekor, setRekor] = useState(0);
+  const [idLagu, setIdLagu] = useState(LAGU[0].id);
+  const [semuaRekor, setSemuaRekor] = useState<Record<string, number>>({});
   const [rekorBaru, setRekorBaru] = useState(false);
+  const lagu = LAGU.find((l) => l.id === idLagu) ?? LAGU[0];
+  const rekor = semuaRekor[lagu.id] ?? 0;
 
-  useEffect(() => setRekor(Number(localStorage.getItem(KUNCI_REKOR) ?? 0)), []);
+  useEffect(() => {
+    setSemuaRekor(Object.fromEntries(LAGU.map((l) => [l.id, Number(localStorage.getItem(kunciRekor(l.id)) ?? 0)])));
+    const simpan = localStorage.getItem(KUNCI_LAGU);
+    if (simpan && LAGU.some((l) => l.id === simpan)) setIdLagu(simpan);
+  }, []);
+
+  const pilihLagu = (id: string) => {
+    setIdLagu(id);
+    localStorage.setItem(KUNCI_LAGU, id);
+  };
 
   const selesai = useCallback(
     (r: Rekap) => {
@@ -37,21 +51,22 @@ export default function NyalaBeat() {
       const baru = r.skor > rekor;
       setRekorBaru(baru);
       if (baru) {
-        localStorage.setItem(KUNCI_REKOR, String(r.skor));
-        setRekor(r.skor);
+        localStorage.setItem(kunciRekor(lagu.id), String(r.skor));
+        setSemuaRekor((s) => ({ ...s, [lagu.id]: r.skor }));
       }
       setLayar("hasil");
     },
-    [rekor],
+    [rekor, lagu.id],
   );
 
   if (!boleh) return <Memuat />;
 
-  if (layar === "main") return <Panggung mode={mode} onSelesai={selesai} onKeluar={() => setLayar("petunjuk")} />;
+  if (layar === "main") return <Panggung lagu={lagu} mode={mode} onSelesai={selesai} onKeluar={() => setLayar("petunjuk")} />;
 
   if (layar === "hasil" && rekap) {
     return (
       <Hasil
+        lagu={lagu}
         rekap={rekap}
         rekor={rekor}
         rekorBaru={rekorBaru}
@@ -106,6 +121,47 @@ export default function NyalaBeat() {
             {rekor > 0 && <p className="mt-3 text-sm font-bold text-api">Rekormu: {rekor.toLocaleString("id-ID")}</p>}
           </div>
 
+          <h2 className="mt-6 text-lg font-bold" id="judul-pilih-lagu">
+            Pilih lagu
+          </h2>
+          <p className="text-sm text-tinta-2">Makin ke bawah, BPM makin tinggi dan bola apinya makin rapat.</p>
+          <ul className="mt-3 grid gap-2" role="radiogroup" aria-labelledby="judul-pilih-lagu">
+            {LAGU.map((l) => {
+              const dipilih = l.id === lagu.id;
+              const r = semuaRekor[l.id] ?? 0;
+              return (
+                <li key={l.id}>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={dipilih}
+                    onClick={() => pilihLagu(l.id)}
+                    className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left transition ${
+                      dipilih ? "bg-tinta text-kertas" : "bg-kertas hover:bg-api-lembut"
+                    }`}
+                  >
+                    <span
+                      className={`angka grid h-12 w-14 shrink-0 place-items-center rounded-xl leading-none font-extrabold ${
+                        dipilih ? "bg-api text-tinta" : "bg-api-lembut"
+                      }`}
+                    >
+                      <span className="text-xl">{l.bpm}</span>
+                      <span className="text-[0.6rem]">BPM</span>
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-bold">{l.judul}</span>
+                      <span className={`block truncate text-sm ${dipilih ? "text-kertas/75" : "text-tinta-2"}`}>
+                        {l.gaya.split(" · ")[0]}, {menit(l.durasi)}
+                        {r > 0 ? `, rekor ${r.toLocaleString("id-ID")}` : ""}
+                      </span>
+                    </span>
+                    <Pil warna="api">{l.tingkat}</Pil>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             <Tombol onClick={() => mulai("kamera")}>Mulai dengan kamera</Tombol>
             <Tombol varian="kedua" onClick={() => mulai("sentuh")}>
@@ -152,7 +208,7 @@ export default function NyalaBeat() {
   );
 }
 
-function Panggung({ mode, onSelesai, onKeluar }: { mode: Mode; onSelesai: (r: Rekap) => void; onKeluar: () => void }) {
+function Panggung({ lagu, mode, onSelesai, onKeluar }: { lagu: Lagu; mode: Mode; onSelesai: (r: Rekap) => void; onKeluar: () => void }) {
   const kanvas = useRef<HTMLCanvasElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const mesin = useRef<MesinBeat | null>(null);
@@ -241,7 +297,7 @@ function Panggung({ mode, onSelesai, onKeluar }: { mode: Mode; onSelesai: (r: Re
       stream?.getTracks().forEach((t) => t.stop());
       kunciLayar?.release().catch(() => {});
     };
-  }, [mode]);
+  }, [mode, lagu]);
 
   const aturJeda = async (j: boolean) => {
     setJeda(j);
@@ -390,12 +446,14 @@ function Panggung({ mode, onSelesai, onKeluar }: { mode: Mode; onSelesai: (r: Re
 }
 
 function Hasil({
+  lagu,
   rekap,
   rekor,
   rekorBaru,
   onLagi,
   onPetunjuk,
 }: {
+  lagu: Lagu;
   rekap: Rekap;
   rekor: number;
   rekorBaru: boolean;

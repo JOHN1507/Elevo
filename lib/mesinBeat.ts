@@ -5,7 +5,6 @@
 import {
   AKHIR_KENA,
   AWAL_KENA,
-  KETUK,
   LABEL_POSE,
   MUNCUL,
   OFFSET,
@@ -297,7 +296,7 @@ export class MesinBeat {
         kalibrasi: kal.nilai,
         kalibrasiPesan: kal.pesan,
         // Hitung mundur di 4 ketukan terakhir intro.
-        hitungMundur: this.fase === "main" && now >= 0 && sisaIntro > 0 && sisaIntro <= 4 * KETUK ? Math.ceil(sisaIntro / KETUK) : null,
+        hitungMundur: this.fase === "main" && now >= 0 && sisaIntro > 0 && sisaIntro <= 4 * this.lagu.ketuk ? Math.ceil(sisaIntro / this.lagu.ketuk) : null,
         pose: poseAktif,
       });
     }
@@ -385,7 +384,7 @@ export class MesinBeat {
 
   private lantai(w: number, h: number, now: number) {
     const c = this.ctx;
-    const denyut = Number.isFinite(now) && now > 0 ? 1 - ((now / KETUK) % 1) : 0;
+    const denyut = Number.isFinite(now) && now > 0 ? 1 - ((now / this.lagu.ketuk) % 1) : 0;
     c.strokeStyle = `rgba(242,162,12,${0.12 + denyut * 0.18})`;
     c.lineWidth = 1;
     for (let i = -8; i <= 8; i++) {
