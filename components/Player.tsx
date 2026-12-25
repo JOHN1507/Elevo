@@ -342,12 +342,12 @@ export function Player({
           <p className="angka mt-1 text-[8rem] leading-none font-extrabold text-api">{detik}</p>
           <div className="mt-6 flex items-center gap-4 rounded-3xl bg-white/8 p-4 ring-1 ring-white/10">
             {gif ? (
-              <div className="tetap-terang grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-2xl bg-[#f5f3ee] p-1.5">
+              <div className="tetap-terang flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#f5f3ee] p-1.5">
                 <img
                   src={gif.url}
                   alt={`Contoh gerakan ${g.nama}`}
                   onError={() => setGifGagal((l) => [...l, gif.url])}
-                  className="h-full w-full object-contain mix-blend-multiply"
+                  className="max-h-full max-w-full object-contain mix-blend-multiply"
                 />
               </div>
             ) : (
@@ -362,13 +362,13 @@ export function Player({
       ) : (
         <section className="mt-3 flex flex-1 flex-col gap-4">
           {/* Bingkai animasi gerakan: hangat dan proporsional agar tidak menyilaukan di mode gelap */}
-          <div className="tetap-terang relative grid h-52 w-full place-items-center overflow-hidden rounded-3xl bg-[#f4f2ec] p-3 ring-1 ring-white/10">
+          <div className="tetap-terang relative flex h-52 w-full items-center justify-center overflow-hidden rounded-3xl bg-[#f4f2ec] p-3 ring-1 ring-white/10">
             {gif ? (
               <img
                 src={gif.url}
                 alt={`Contoh gerakan ${g.nama}`}
                 onError={() => setGifGagal((l) => [...l, gif.url])}
-                className="h-full w-full object-contain mix-blend-multiply"
+                className="max-h-full max-w-full object-contain mix-blend-multiply"
               />
             ) : (
               <Figur gerak={s.jalan} className="h-44 w-auto" />
