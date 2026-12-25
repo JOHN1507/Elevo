@@ -398,17 +398,22 @@ export function Sesi({ programId }: { programId?: string }) {
   return (
     <Shell nav={false}>
       <header>
-        <div className="flex items-center justify-between">
-          <button type="button" onClick={keluar} className="-ml-3 rounded-full px-3 py-2 font-bold text-tinta-2 hover:text-tinta">
+        <div className="flex items-center justify-between gap-2">
+          <button type="button" onClick={keluar} className="-ml-3 min-h-10 cursor-pointer rounded-full px-3 py-1.5 text-sm font-bold text-tinta-2 transition hover:text-tinta">
             Keluar
           </button>
-          <p className="text-tinta-2">
-            Langkah {nomor} dari {URUTAN.length}
+          <p className="shrink-0 rounded-full bg-kertas px-3 py-1 text-xs font-bold text-tinta-2">
+            Langkah <span className="text-tinta">{nomor}</span> / {URUTAN.length}
           </p>
         </div>
-        <ol className="mt-2 flex gap-1" aria-hidden="true">
+        <ol className="mt-2.5 flex gap-1.5" aria-hidden="true">
           {URUTAN.map((l, i) => (
-            <li key={l} className={`h-1.5 flex-1 rounded-full ${i < nomor ? "bg-tinta" : "bg-kertas"}`} />
+            <li
+              key={l}
+              className={`h-1.5 flex-1 rounded-full transition-colors ${
+                i === nomor - 1 ? "bg-api" : i < nomor ? "bg-tinta" : "bg-kertas"
+              }`}
+            />
           ))}
         </ol>
         <h1 className="angka mt-6 text-5xl font-extrabold text-balance">{JUDUL[langkah]}</h1>

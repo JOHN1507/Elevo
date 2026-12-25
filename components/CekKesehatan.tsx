@@ -25,24 +25,31 @@ export function CekKesehatan({ onLanjut, onKeluar }: { onLanjut: (ringan: boolea
 
 function YaTidak({ nilai, ubah, label }: { nilai: boolean | undefined; ubah: (v: boolean) => void; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="mt-2 grid grid-cols-2 gap-1 rounded-2xl bg-matras p-1">
+    <div role="radiogroup" aria-label={label} className="mt-3 grid grid-cols-2 gap-2.5">
       {[
         [true, "Ya"],
         [false, "Tidak"],
-      ].map(([v, t]) => (
-        <button
-          key={t as string}
-          type="button"
-          role="radio"
-          aria-checked={nilai === v}
-          onClick={() => ubah(v as boolean)}
-          className={`rounded-xl py-2.5 font-bold transition-colors ${
-            nilai === v ? (v ? "bg-bata text-white" : "bg-tinta text-kertas") : "text-tinta-2 hover:text-tinta"
-          }`}
-        >
-          {t as string}
-        </button>
-      ))}
+      ].map(([v, t]) => {
+        const aktif = nilai === v;
+        return (
+          <button
+            key={t as string}
+            type="button"
+            role="radio"
+            aria-checked={aktif}
+            onClick={() => ubah(v as boolean)}
+            className={`min-h-11 cursor-pointer rounded-2xl py-2.5 text-sm font-bold transition ${
+              aktif
+                ? v
+                  ? "bg-bata text-white ring-2 ring-bata"
+                  : "bg-sah text-white ring-2 ring-sah"
+                : "bg-matras text-tinta-2 ring-1 ring-garis hover:text-tinta"
+            }`}
+          >
+            {t as string}
+          </button>
+        );
+      })}
     </div>
   );
 }

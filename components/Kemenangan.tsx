@@ -123,7 +123,7 @@ export function Kemenangan({
         ref={tombol}
         type="button"
         onClick={onLanjut}
-        className="menang-teks menang-teks-4 relative mt-6 w-full max-w-sm rounded-2xl bg-api px-5 py-4 text-lg font-bold text-tinta shadow-[0_5px_0_var(--color-api-gelap)] transition active:translate-y-1 active:shadow-none"
+        className="menang-teks menang-teks-4 relative mx-auto mt-6 w-full max-w-sm cursor-pointer rounded-2xl bg-api px-6 py-4 text-lg font-bold text-tinta shadow-[0_5px_0_var(--color-api-gelap)] transition hover:brightness-105 active:translate-y-1 active:shadow-none"
       >
         Lihat ringkasan
       </button>
