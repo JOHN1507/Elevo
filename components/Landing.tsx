@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ApiStreak } from "@/components/ApiStreak";
 import { LAGU } from "@/lib/beat";
 import { GIF } from "@/lib/gif";
@@ -125,8 +125,8 @@ const TOMBOL_UTAMA =
 
 const menit = (d: number) => `${String(Math.floor(d / 60)).padStart(2, "0")}:${String(Math.floor(d % 60)).padStart(2, "0")}`;
 
-/** Lintasan lari: lajur melengkung di sudut kanan bawah hero, dengan nomor lajur dan garis start. */
-function Lintasan() {
+/** Lintasan lari: lajur melengkung di sudut kanan bawah hero, ikut melaju saat Nyala berlari. */
+function Lintasan({ berlari }: { berlari: boolean }) {
   const R = [130, 165, 200, 235, 270];
   const cx = 420;
   const cy = 330;
@@ -153,8 +153,23 @@ function Lintasan() {
           opacity="0.28"
         />
         {R.map((r) => (
-          <path key={r} d={`M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx} ${cy - r}`} fill="none" stroke="#fff" strokeOpacity="0.3" strokeWidth="2" />
+          <path key={r} d={`M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx} ${cy - r}`} fill="none" stroke="#fff" strokeOpacity="0.28" strokeWidth="2" />
         ))}
+        {/* Garis putus-putus melaju di sepanjang lintasan saat Nyala sprint */}
+        {berlari &&
+          [148, 183, 218, 253].map((r, idx) => (
+            <path
+              key={r}
+              d={`M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx} ${cy - r}`}
+              fill="none"
+              stroke="#ffd67a"
+              strokeOpacity="0.45"
+              strokeWidth="2.5"
+              strokeDasharray="16 24"
+              className="lintasan-gerak"
+              style={{ animationDuration: `${0.52 + idx * 0.08}s` }}
+            />
+          ))}
         {R.slice(0, -1).map((r, i) => (
           <text
             key={r}
@@ -197,6 +212,17 @@ export default function Landing({ tamu = true }: { tamu?: boolean }) {
   const [filterProgram, setFilterProgram] = useState<"semua" | (typeof ID_PROGRAM)[number]>("semua");
   const [platformHp, setPlatformHp] = useState<"android" | "iphone">("android");
   const [poseHero, setPoseHero] = useState<(typeof POSE_HERO)[number]["id"]>("lari");
+
+  // Ganti gerakan olahraga Nyala secara acak tiap beberapa detik supaya terasa hidup.
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const jeda = 4200 + Math.random() * 2600;
+    const t = setTimeout(() => {
+      const pilihan = POSE_HERO.map((p) => p.id).filter((id) => id !== poseHero);
+      setPoseHero(pilihan[Math.floor(Math.random() * pilihan.length)]);
+    }, jeda);
+    return () => clearTimeout(t);
+  }, [poseHero]);
 
   const programTampil = filterProgram === "semua" ? ID_PROGRAM : [filterProgram];
 
@@ -270,7 +296,7 @@ export default function Landing({ tamu = true }: { tamu?: boolean }) {
           }}
         >
           <div className="relative grid gap-8 px-6 pt-8 pb-6 md:grid-cols-[1.45fr_1fr] md:px-10 md:pt-12 md:pb-8">
-            <Lintasan />
+            <Lintasan berlari={poseHero === "lari"} />
             <div className="relative">
               <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-bold text-api ring-1 ring-white/10">
                 <span aria-hidden="true" className="flex gap-1">
@@ -316,11 +342,15 @@ export default function Landing({ tamu = true }: { tamu?: boolean }) {
               </div>
             </div>
             <div className="relative flex flex-col items-center justify-end gap-3 md:items-end">
-              <ApiStreak
-                streak={30}
-                pose={poseHero}
-                className="h-48 w-auto drop-shadow-[0_16px_26px_rgba(0,0,0,0.4)] md:h-64"
-              />
+              <div key={poseHero} className="nyala-ganti">
+                <div className={poseHero === "lari" ? "nyala-sprint" : undefined}>
+                  <ApiStreak
+                    streak={30}
+                    pose={poseHero}
+                    className="h-48 w-auto drop-shadow-[0_16px_26px_rgba(0,0,0,0.4)] md:h-64"
+                  />
+                </div>
+              </div>
               <div
                 className="inline-flex gap-1 rounded-full bg-black/45 p-1 ring-1 ring-white/15 backdrop-blur-sm"
                 role="group"

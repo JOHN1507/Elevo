@@ -318,8 +318,29 @@ html.gelap .matras-garis {
 @media (prefers-reduced-motion: reduce) {
   .apistreak-lengan, .apistreak-jubah, .apistreak-z, .apistreak-juara,
   .apistreak-olahraga, .apistreak-kaki-l, .apistreak-kaki-r, .apistreak-barbel,
-  .apistreak-angin, .apistreak-debu, .apistreak-bayangan, .apistreak-keringat, .apistreak-pita { animation: none !important; }
+  .apistreak-angin, .apistreak-debu, .apistreak-bayangan, .apistreak-keringat, .apistreak-pita,
+  .lintasan-gerak, .nyala-sprint, .nyala-ganti { animation: none !important; }
 }
+
+/* Lintasan melaju dan Nyala meluncur maju saat mode lari (tidak terkesan lari di tempat). */
+@keyframes lintasan-gerak {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 80; }
+}
+@keyframes nyala-sprint {
+  0% { transform: translate(-28px, 6px); }
+  40% { transform: translate(18px, -10px); }
+  72% { transform: translate(8px, -5px); }
+  100% { transform: translate(-28px, 6px); }
+}
+@keyframes nyala-ganti {
+  0% { transform: scale(0.88); opacity: 0.7; }
+  60% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.lintasan-gerak { animation: lintasan-gerak 0.65s linear infinite; }
+.nyala-sprint { animation: nyala-sprint 3.4s ease-in-out infinite; }
+.nyala-ganti { animation: nyala-ganti 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
 
 /* Pose olahraga Nyala: lari sprint, jumping jack, dan angkat barbel. */
 @keyframes apistreak-lari-badan {
