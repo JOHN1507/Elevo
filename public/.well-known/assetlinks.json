@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.elevo_coral.twa",
+      "sha256_cert_fingerprints": [
+        "54:F9:39:6F:48:0D:75:E3:FE:BF:F3:FC:36:BF:00:00:35:47:29:A1:A9:FF:3A:E3:D0:C0:C9:06:8B:53:3C:44"
+      ]
+    }
+  }
+]
