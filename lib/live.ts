@@ -25,6 +25,8 @@ export type Live = {
   dilewati?: number;
   /** Kecepatan waktu (mode demo ×10). */
   kali?: number;
+  /** Kamera live sedang dibagikan ke pemantau. */
+  kamera?: boolean;
 };
 
 export type LiveDiterima = { live: Live; at: number };

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GIF } from "@/lib/gif";
 import { BATAS_SEPI, sisaSekarang, type LiveDiterima } from "@/lib/live";
+import { PenontonKamera, type StatusPenonton } from "@/lib/kameraLive";
 import { getProgram, type ProgramId } from "@/lib/program";
 import { formatDurasi } from "@/lib/data";
 import { Figur } from "./ui";
@@ -24,11 +25,15 @@ function lalu(ms: number) {
 
 /** Posisi latihan teman secara live: gerakan, set, hitung mundur, istirahat, atau jeda. */
 export function PanelLive({
+  sesiId,
+  demo = false,
   nama,
   program,
   mulai,
   data,
 }: {
+  sesiId: string;
+  demo?: boolean;
   nama: string;
   program: ProgramId;
   /** Jam mulai sesi (ISO). */
@@ -40,6 +45,41 @@ export function PanelLive({
     const id = setInterval(() => setKini(Date.now()), 250);
     return () => clearInterval(id);
   }, []);
+
+  // Kamera live via WebRTC: hanya tersedia kalau yang latihan menyalakannya di layar latihan.
+  const [kameraSiap, setKameraSiap] = useState(false);
+  const [statusCam, setStatusCam] = useState<StatusPenonton>("mati");
+  const [pesanCam, setPesanCam] = useState("");
+  const [streamCam, setStreamCam] = useState<MediaStream | null>(null);
+  const penontonRef = useRef<PenontonKamera | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    setKameraSiap(false);
+    setStatusCam("mati");
+    setPesanCam("");
+    setStreamCam(null);
+    const penonton = new PenontonKamera(sesiId, demo, {
+      onTersedia: (ada) => setKameraSiap(ada),
+      onStatus: (st, msg) => {
+        setStatusCam(st);
+        setPesanCam(msg ?? "");
+      },
+      onStream: (s) => setStreamCam(s),
+    });
+    penontonRef.current = penonton;
+    return () => {
+      penonton.tutup();
+      if (penontonRef.current === penonton) penontonRef.current = null;
+    };
+  }, [sesiId, demo]);
+
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.srcObject = streamCam;
+      if (streamCam) void videoRef.current.play().catch(() => {});
+    }
+  }, [streamCam]);
 
   const p = getProgram(program);
   const l = data?.live;
@@ -54,6 +94,14 @@ export function PanelLive({
   const gerak = latihan ? p.gerakan[l.idx!] : undefined;
   const gif = latihan ? (GIF[l.nama ?? ""] ?? (gerak ? GIF[gerak.nama] : undefined)) : undefined;
   const persenFase = latihan && l.total ? Math.min(100, (sisa / l.total) * 100) : 0;
+  const bolehTonton = latihan && !sepi && (kameraSiap || !!l?.kamera);
+
+  // Tutup video otomatis saat sesi keluar dari tahap gerakan.
+  useEffect(() => {
+    if (!latihan && statusCam !== "mati") {
+      penontonRef.current?.berhentiTonton(true);
+    }
+  }, [latihan, statusCam]);
 
   return (
     <section aria-labelledby="judul-live" className="matras-garis rounded-3xl p-5 text-kertas lg:col-span-12 lg:p-6">
@@ -151,6 +199,93 @@ export function PanelLive({
           }
           gaya={!latihan || sepi || dijeda ? "diam" : istirahat ? "jalan" : "lari"}
         />
+      )}
+
+      {latihan && !sepi && (
+        <div className="mt-4 border-t border-kertas/15 pt-4">
+          {statusCam === "mati" ? (
+            bolehTonton ? (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="flex items-center gap-2 text-sm text-kertas/85">
+                  <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-sah" aria-hidden="true" />
+                  <span>{nama} menyalakan kamera live.</span>
+                </p>
+                <button
+                  type="button"
+                  onClick={() => penontonRef.current?.tonton()}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-api px-4 py-2 text-sm font-extrabold text-tinta transition active:scale-95"
+                >
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="3" y="6.5" width="13" height="11" rx="2.2" />
+                    <path d="m16 10.2 5-2.7v9l-5-2.7z" />
+                  </svg>
+                  Tonton kamera live
+                </button>
+              </div>
+            ) : (
+              <p className="text-xs text-kertas/60">
+                Kamera live belum dinyalakan. {nama} bisa ketuk ikon kamera di layar latihan kalau mau berbagi kamera secara langsung.
+              </p>
+            )
+          ) : (
+            <div className="overflow-hidden rounded-2xl bg-black/70 ring-1 ring-kertas/15">
+              <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
+                <span className="inline-flex items-center gap-2 font-bold">
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      statusCam === "tersambung" ? "animate-pulse bg-bata" : statusCam === "gagal" ? "bg-kertas/40" : "animate-pulse bg-api"
+                    }`}
+                    aria-hidden="true"
+                  />
+                  {statusCam === "tersambung"
+                    ? `Kamera live ${nama} (video saja, tidak direkam)`
+                    : statusCam === "gagal"
+                      ? "Kamera live terputus"
+                      : pesanCam || "Menghubungkan ke kamera…"}
+                </span>
+                <div className="flex items-center gap-2">
+                  {statusCam === "gagal" && bolehTonton && (
+                    <button
+                      type="button"
+                      onClick={() => penontonRef.current?.tonton()}
+                      className="cursor-pointer rounded-full bg-api px-3 py-1 font-bold text-tinta"
+                    >
+                      Coba lagi
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => penontonRef.current?.berhentiTonton(true)}
+                    className="cursor-pointer rounded-full bg-kertas/15 px-3 py-1 font-bold text-kertas hover:bg-kertas/25"
+                  >
+                    Tutup
+                  </button>
+                </div>
+              </div>
+              {statusCam === "gagal" ? (
+                <p className="px-3.5 pb-3.5 text-sm text-kertas/80" role="alert">
+                  {pesanCam}
+                </p>
+              ) : (
+                <div className="relative flex max-h-[26rem] min-h-52 items-center justify-center bg-black">
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    className="max-h-[26rem] w-full object-contain"
+                    aria-label={`Kamera live ${nama}`}
+                  />
+                  {!streamCam && (
+                    <p className="absolute text-sm text-kertas/70" role="status">
+                      {pesanCam || "Menunggu video dari kamera…"}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       )}
     </section>
   );

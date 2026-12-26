@@ -180,11 +180,25 @@ export default function Pemantau() {
 
       <div className="mt-6 grid gap-4 lg:grid-cols-12">
         {sedangLatihan ? (
-          <PanelLive nama={nama} program={sedangLatihan.program} mulai={sedangLatihan.tanggal} data={live[sedangLatihan.id] ?? null} />
+          <PanelLive
+            sesiId={sedangLatihan.id}
+            demo={akun.demo}
+            nama={nama}
+            program={sedangLatihan.program}
+            mulai={sedangLatihan.tanggal}
+            data={live[sedangLatihan.id] ?? null}
+          />
         ) : (
           akun.demo &&
           demoLive && (
-            <PanelLive nama="Teman demo" program={demoLive.live.program ?? "A"} mulai={new Date(demoLive.mulai).toISOString()} data={demoLive} />
+            <PanelLive
+              sesiId={demoLive.sesiId}
+              demo
+              nama="Teman demo"
+              program={demoLive.live.program ?? "A"}
+              mulai={new Date(demoLive.mulai).toISOString()}
+              data={demoLive}
+            />
           )
         )}
 
