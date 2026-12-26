@@ -14,48 +14,73 @@ const CONTOH: Record<
     label: string;
     ekspresi: Ekspresi;
     latar: string;
-    aksen: string;
+    teks: string;
+    subTeks: string;
+    pil: string;
+    hariSah: string;
+    hariIni: string;
+    hariLibur: string;
     judul: string;
     sub: string;
     streak: number;
-    minggu: ("sah" | "hari-ini" | "libur" | "bolos" | "nanti")[];
+    minggu: ("sah" | "hari-ini" | "libur")[];
   }
 > = {
   aman: {
     label: "Sudah WO",
     ekspresi: "bangga",
-    latar: "from-[#0d2226] via-[#123034] to-[#163d3f]",
-    aksen: "text-[#ffd67a]",
+    latar: "from-[#ea580c] via-[#f59e0b] to-[#facc15]",
+    teks: "text-[#132333]",
+    subTeks: "text-[#132333]/80",
+    pil: "bg-[#132333] text-[#ffd67a]",
+    hariSah: "bg-[#132333] text-[#ffd67a]",
+    hariIni: "bg-[#132333] text-[#ffd67a]",
+    hariLibur: "bg-[#132333]/15 text-[#132333]",
     judul: "Aman hari ini!",
-    sub: "Program B: Fat Burn selesai",
+    sub: "Program B selesai · streak menyala",
     streak: 29,
     minggu: ["sah", "sah", "sah", "libur", "sah", "sah", "libur"],
   },
   waktunya: {
     label: "Waktunya WO",
     ekspresi: "semangat",
-    latar: "from-[#101c28] via-[#162738] to-[#1d3347]",
-    aksen: "text-[#f2a20c]",
-    judul: "Waktunya WO 06.30",
-    sub: "Program B: Fat Burn",
+    latar: "from-[#0a7c70] via-[#10a592] to-[#0d6e68]",
+    teks: "text-white",
+    subTeks: "text-white/85",
+    pil: "bg-[#ffd67a] text-[#132333]",
+    hariSah: "bg-[#ffd67a] text-[#132333]",
+    hariIni: "bg-white text-[#0a7c70] ring-2 ring-[#ffd67a]",
+    hariLibur: "bg-white/20 text-white/80",
+    judul: "Waktunya WO!",
+    sub: "Jadwal 06.30 · Program B Fat Burn",
     streak: 28,
     minggu: ["sah", "sah", "sah", "libur", "sah", "hari-ini", "libur"],
   },
   darurat: {
     label: "Hampir padam",
     ekspresi: "sedih",
-    latar: "from-[#281316] via-[#37191d] to-[#451f23]",
-    aksen: "text-[#ff9c7a]",
+    latar: "from-[#991b1b] via-[#dc2626] to-[#7f1d1d]",
+    teks: "text-[#fffbeb]",
+    subTeks: "text-[#fffbeb]/85",
+    pil: "bg-[#fffbeb] text-[#991b1b]",
+    hariSah: "bg-[#ffd67a] text-[#132333]",
+    hariIni: "bg-[#fffbeb] text-[#991b1b]",
+    hariLibur: "bg-white/20 text-white/75",
     judul: "Api hampir padam!",
-    sub: "Yuk WO sebelum 23.59",
+    sub: "Yuk WO sebelum 23.59 · 17 menit aja",
     streak: 28,
     minggu: ["sah", "sah", "sah", "libur", "sah", "hari-ini", "libur"],
   },
   libur: {
     label: "Rest day",
     ekspresi: "tidur",
-    latar: "from-[#111829] via-[#182238] to-[#1e2a45]",
-    aksen: "text-[#cbd5e1]",
+    latar: "from-[#1e1b4b] via-[#312e81] to-[#1e293b]",
+    teks: "text-[#f8fafc]",
+    subTeks: "text-[#cbd5e1]",
+    pil: "bg-white/15 text-[#fef3c7]",
+    hariSah: "bg-[#ffd67a] text-[#132333]",
+    hariIni: "bg-white text-[#1e1b4b]",
+    hariLibur: "bg-white/15 text-[#cbd5e1]",
     judul: "Rest day",
     sub: "Istirahat dulu, streak tetap aman",
     streak: 29,
@@ -65,7 +90,7 @@ const CONTOH: Record<
 
 const HURUF = ["S", "S", "R", "K", "J", "S", "M"];
 
-/** Bagian Pengaturan untuk memasang dan menyambungkan Widget Android ala Duolingo. */
+/** Bagian Pengaturan untuk memasang dan menyambungkan Widget Android full-color ala Duolingo. */
 export function BagianWidget({ demo = false }: { demo?: boolean }) {
   const akun = useAkun();
   const [suasana, setSuasana] = useState<Suasana>("waktunya");
@@ -148,32 +173,28 @@ export function BagianWidget({ demo = false }: { demo?: boolean }) {
       <p className="mt-1 text-tinta-2">
         {pemantau
           ? "Lihat streak dan status latihan pasanganmu langsung dari layar utama HP Android bersama Nyala."
-          : "Tampilkan streak dan ekspresi Nyala langsung di layar utama HP Android, seperti widget Duolingo."}
+          : "Tampilkan streak dan ekspresi Nyala full-color di layar utama HP Android, seperti widget Duolingo."}
       </p>
 
-      {/* Pratinjau interaktif widget 4x2 */}
-      <div className={`mt-4 overflow-hidden rounded-[1.75rem] bg-gradient-to-br ${c.latar} p-4 text-white shadow-lg ring-1 ring-white/10`}>
-        <div className="flex items-center gap-3.5">
-          <div className="relative flex h-24 w-20 shrink-0 items-center justify-center">
-            <Maskot ekspresi={c.ekspresi} className="h-24 w-auto drop-shadow" diam />
+      {/* Pratinjau interaktif widget 4x2 full-color */}
+      <div className={`relative mt-4 overflow-hidden rounded-[1.85rem] bg-gradient-to-br ${c.latar} p-4 shadow-lg ring-1 ring-white/25 ${c.teks}`}>
+        <div className="flex items-center gap-3">
+          <div className="relative flex h-28 w-24 shrink-0 items-center justify-center">
+            <Maskot ekspresi={c.ekspresi} className="h-28 w-auto drop-shadow-md" diam />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="flex items-baseline gap-2">
-              <span className={`angka text-5xl leading-none font-extrabold tabular-nums ${c.aksen}`}>{c.streak}</span>
-              <span className="text-sm font-bold text-white/80">hari</span>
+            <div className={`inline-flex items-baseline gap-1.5 rounded-full px-3 py-1 font-extrabold ${c.pil}`}>
+              <span className="angka text-3xl leading-none tabular-nums">{c.streak}</span>
+              <span className="text-[11px] font-extrabold tracking-wide">HARI</span>
             </div>
-            <p className="mt-1 truncate text-base font-extrabold">{c.judul}</p>
-            <p className="truncate text-xs text-white/75">{c.sub}</p>
+            <p className="mt-2 truncate text-xl leading-tight font-extrabold">{c.judul}</p>
+            <p className={`mt-0.5 truncate text-xs font-semibold ${c.subTeks}`}>{c.sub}</p>
             <div className="mt-2.5 flex items-center gap-1.5" aria-label="Status 7 hari minggu ini">
               {c.minggu.map((st, idx) => (
                 <span
                   key={idx}
                   className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-extrabold ${
-                    st === "sah"
-                      ? "bg-[#f2a20c] text-[#172a3a]"
-                      : st === "hari-ini"
-                        ? "bg-white/15 text-white ring-2 ring-[#14a08d]"
-                        : "bg-white/10 text-white/45"
+                    st === "sah" ? c.hariSah : st === "hari-ini" ? c.hariIni : c.hariLibur
                   }`}
                 >
                   {HURUF[idx]}
@@ -223,7 +244,7 @@ export function BagianWidget({ demo = false }: { demo?: boolean }) {
       )}
 
       <ol className="mt-3 list-decimal space-y-1 pl-5 text-xs text-tinta-2">
-        <li>Pasang <strong>Elevo.apk v1.1</strong> di HP Android.</li>
+        <li>Pasang <strong>Elevo.apk v1.2</strong> di HP Android.</li>
         <li>Tekan lama layar utama HP &gt; pilih <strong>Widget</strong> &gt; cari <strong>Elevo</strong> (ukuran 4×2 atau 2×2).</li>
         <li>Ketuk <strong>Hubungkan ke Widget Android</strong> di atas supaya streak akunmu otomatis tersinkron.</li>
       </ol>
