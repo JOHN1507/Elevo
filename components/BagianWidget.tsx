@@ -102,21 +102,40 @@ export function BagianWidget({ demo = false }: { demo?: boolean }) {
   const c = CONTOH[suasana];
   const pemantau = akun.profil?.peran === "pemantau";
 
-  const ambilToken = async (): Promise<string | null> => {
-    if (token) return token;
-    const { data } = await sb().auth.getSession();
-    const akses = data.session?.access_token;
-    if (!akses) {
-      setGalat("Sesi login tidak ditemukan. Coba masuk ulang.");
-      return null;
-    }
+  const mintaTokenKeServer = async (akses: string) => {
     const res = await fetch("/api/widget/token", {
       method: "POST",
       headers: { Authorization: `Bearer ${akses}` },
     });
     const json = (await res.json().catch(() => ({}))) as { ok?: boolean; token?: string; alasan?: string };
+    return { res, json };
+  };
+
+  const ambilToken = async (): Promise<string | null> => {
+    if (token) return token;
+    const { data } = await sb().auth.getSession();
+    let sesi = data.session;
+    const sekarang = Math.floor(Date.now() / 1000);
+    // Jika token tidak ada atau hampir/sudah kedaluwarsa, segarkan sesi dulu.
+    if (!sesi?.access_token || (sesi.expires_at && sesi.expires_at <= sekarang + 60)) {
+      const refreshed = await sb().auth.refreshSession();
+      sesi = refreshed.data.session ?? sesi;
+    }
+    if (!sesi?.access_token) {
+      setGalat("Sesi login tidak ditemukan. Coba keluar lalu masuk lagi.");
+      return null;
+    }
+
+    let { res, json } = await mintaTokenKeServer(sesi.access_token);
+    if (res.status === 401) {
+      // Coba refresh sesi sekali lagi lalu ulangi permintaan token.
+      const refreshed = await sb().auth.refreshSession();
+      if (refreshed.data.session?.access_token) {
+        ({ res, json } = await mintaTokenKeServer(refreshed.data.session.access_token));
+      }
+    }
     if (!res.ok || !json.token) {
-      setGalat(json.alasan ?? "Gagal membuat kode widget.");
+      setGalat(json.alasan ?? `Gagal membuat kode widget (HTTP ${res.status}).`);
       return null;
     }
     setToken(json.token);
@@ -231,6 +250,19 @@ export function BagianWidget({ demo = false }: { demo?: boolean }) {
           Salin kode widget
         </Tombol>
       </div>
+
+      {token && (
+        <div className="mt-3 rounded-2xl bg-kertas p-3 text-xs">
+          <p className="font-bold text-tinta">Kode widget siap dipakai</p>
+          <p className="mt-1 break-all font-mono text-[11px] text-tinta-2 select-all">{token}</p>
+          <a
+            href={`elevo://widget-connect?t=${encodeURIComponent(token)}`}
+            className="mt-2 inline-block font-bold text-api-teks underline"
+          >
+            Buka langsung di aplikasi Elevo Android
+          </a>
+        </div>
+      )}
 
       {info && (
         <p className="mt-2 text-sm text-tinta-2" role="status">

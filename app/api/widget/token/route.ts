@@ -3,22 +3,37 @@ import { buatTokenWidget } from "@/lib/widgetToken";
 
 export const dynamic = "force-dynamic";
 
-const URL_SB = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
 /** Membuat token pribadi bertanda tangan untuk menyambungkan widget Android. */
 export async function POST(req: Request) {
-  if (!URL_SB || !ANON) {
-    return Response.json({ ok: false, alasan: "Supabase belum dikonfigurasi." }, { status: 503 });
-  }
-  const auth = req.headers.get("authorization")?.replace(/^Bearer /, "");
-  if (!auth) return Response.json({ ok: false }, { status: 401 });
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const service = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-  const { data: u } = await createClient(URL_SB, ANON).auth.getUser(auth);
-  if (!u.user) return Response.json({ ok: false }, { status: 401 });
+  if (!url || (!anon && !service)) {
+    return Response.json({ ok: false, alasan: "Supabase belum dikonfigurasi di server." }, { status: 503 });
+  }
+
+  const header = req.headers.get("authorization") ?? "";
+  const auth = header.replace(/^Bearer\s+/i, "").trim();
+  if (!auth) {
+    return Response.json({ ok: false, alasan: "Sesi login tidak terbawa. Coba muat ulang halaman." }, { status: 401 });
+  }
+
+  const sbServer = createClient(url, service || anon!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: u, error } = await sbServer.auth.getUser(auth);
+  if (error || !u.user) {
+    return Response.json(
+      { ok: false, alasan: "Sesi login kedaluwarsa. Coba muat ulang atau keluar lalu masuk lagi." },
+      { status: 401 },
+    );
+  }
 
   const token = buatTokenWidget(u.user.id);
-  if (!token) return Response.json({ ok: false, alasan: "Kunci server belum tersedia." }, { status: 503 });
+  if (!token) {
+    return Response.json({ ok: false, alasan: "Kunci widget server belum tersedia." }, { status: 503 });
+  }
 
   return Response.json({ ok: true, token }, { headers: { "Cache-Control": "no-store" } });
 }
