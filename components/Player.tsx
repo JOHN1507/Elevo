@@ -7,7 +7,7 @@ import { formatDurasi } from "@/lib/data";
 import { Figur } from "./ui";
 import { Lintasan } from "./Lintasan";
 import { DETAK, type Live } from "@/lib/live";
-import { PengirimKamera, type ArahKamera } from "@/lib/kameraLive";
+import { PengirimKamera } from "@/lib/kameraLive";
 import { aturSuara, bicara, bip, buka, diam, kataSemangat, suaraNyala } from "@/lib/suara";
 
 // Satu gerakan per layar (docs/02 Gerakan dan Referensi.md).
@@ -111,20 +111,13 @@ export function Player({
   // Kamera live (opt-in): pemantau hanya bisa melihat kalau yang latihan menyalakannya.
   const [kameraAktif, setKameraAktif] = useState(false);
   const [kameraMemuat, setKameraMemuat] = useState(false);
-  const [ditonton, setDitonton] = useState(false);
-  const [arahKamera, setArahKamera] = useState<ArahKamera>("user");
   const [galatKamera, setGalatKamera] = useState("");
   const pengirimRef = useRef<PengirimKamera | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const matikanKamera = () => {
     pengirimRef.current?.tutup();
     pengirimRef.current = null;
-    streamRef.current = null;
-    if (videoRef.current) videoRef.current.srcObject = null;
     setKameraAktif(false);
-    setDitonton(false);
     setGalatKamera("");
   };
 
@@ -137,11 +130,12 @@ export function Player({
     }
     setKameraMemuat(true);
     setGalatKamera("");
-    const pengirim = new PengirimKamera(sesiId, demo, (aktif) => setDitonton(aktif));
+    const pengirim = new PengirimKamera(sesiId, demo, (aktif) => {
+      if (aktif) setToast({ teks: "Pemantau sedang menonton kamera live", id: Date.now() });
+    });
     pengirimRef.current = pengirim;
     try {
-      const stream = await pengirim.mulai(arahKamera);
-      streamRef.current = stream;
+      await pengirim.mulai("user");
       setKameraAktif(true);
       setToast({ teks: "Kamera live nyala untuk pemantau", id: Date.now() });
     } catch {
@@ -153,37 +147,11 @@ export function Player({
     }
   };
 
-  const balikKamera = async () => {
-    if (!pengirimRef.current || kameraMemuat) return;
-    setKameraMemuat(true);
-    try {
-      const hasil = await pengirimRef.current.balik();
-      streamRef.current = hasil.stream;
-      setArahKamera(hasil.arah);
-      if (videoRef.current) {
-        videoRef.current.srcObject = hasil.stream;
-        void videoRef.current.play().catch(() => {});
-      }
-    } catch {
-      setGalatKamera("Gagal mengganti kamera.");
-    } finally {
-      setKameraMemuat(false);
-    }
-  };
-
-  useEffect(() => {
-    if (kameraAktif && videoRef.current && streamRef.current) {
-      videoRef.current.srcObject = streamRef.current;
-      void videoRef.current.play().catch(() => {});
-    }
-  }, [kameraAktif]);
-
   // Pastikan kamera selalu dilepas saat keluar dari Player (misalnya lanjut ke Foto bukti).
   useEffect(() => {
     return () => {
       pengirimRef.current?.tutup();
       pengirimRef.current = null;
-      streamRef.current = null;
     };
   }, []);
 
@@ -329,7 +297,6 @@ export function Player({
     // Lepas kamera live dulu agar kamera siap dipakai di tahap Foto bukti.
     pengirimRef.current?.tutup();
     pengirimRef.current = null;
-    streamRef.current = null;
     bip(true);
     bicara("Selesai! Kerja bagus hari ini. Sekarang ambil foto bukti.");
     onSelesai();
@@ -438,48 +405,6 @@ export function Player({
         progres={(s.selesai.length + (istirahat || !s.total ? 0 : 1 - s.sisa / s.total)) / n}
         gaya={!s.jalan ? "diam" : istirahat ? "jalan" : "lari"}
       />
-
-      {kameraAktif && (
-        <div
-          className={`mt-2 flex items-center gap-3 rounded-2xl p-2.5 text-xs ${
-            istirahat ? "bg-white/10 text-kertas ring-1 ring-white/15" : "bg-tinta text-kertas"
-          }`}
-          role="status"
-        >
-          <video
-            ref={videoRef}
-            autoPlay
-            playsInline
-            muted
-            className={`h-14 w-14 shrink-0 rounded-xl bg-black/50 object-cover ${arahKamera === "user" ? "-scale-x-100" : ""}`}
-            aria-label="Pratinjau kamera live"
-          />
-          <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-1.5 font-bold">
-              <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-bata" aria-hidden="true" />
-              <span className="truncate">{ditonton ? "Sedang ditonton pemantau" : "Kamera live siap ditonton"}</span>
-            </p>
-            <p className="mt-0.5 text-[11px] text-kertas/70">Video saja, tidak direkam.</p>
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => void balikKamera()}
-              disabled={kameraMemuat}
-              className="cursor-pointer rounded-xl bg-kertas/15 px-2.5 py-2 font-bold text-kertas transition hover:bg-kertas/25 disabled:opacity-50"
-            >
-              Balik
-            </button>
-            <button
-              type="button"
-              onClick={matikanKamera}
-              className="cursor-pointer rounded-xl bg-bata px-2.5 py-2 font-bold text-white transition hover:opacity-90"
-            >
-              Matikan
-            </button>
-          </div>
-        </div>
-      )}
 
       {galatKamera && (
         <p className="mt-2 rounded-2xl bg-bata/15 px-3.5 py-2 text-xs font-semibold text-bata" role="alert">
