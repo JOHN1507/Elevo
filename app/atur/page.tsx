@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAkun } from "@/components/Akun";
+import { BagianWidget } from "@/components/BagianWidget";
 import { Pil, PilihTema, Shell, Tombol } from "@/components/ui";
 import { bacaDemo, simpanDemo, skriningBerlaku } from "@/lib/kesehatan";
 import { NAMA_HARI } from "@/lib/data";
@@ -48,6 +49,9 @@ export default function Atur() {
         </Blok>
         <Blok>
           <BagianNotif />
+        </Blok>
+        <Blok>
+          <BagianWidget />
         </Blok>
         <Blok>
           <BagianMakan />
@@ -692,6 +696,9 @@ function AturDemo() {
         </Blok>
         <Blok>
           <BagianTampilan />
+        </Blok>
+        <Blok>
+          <BagianWidget demo />
         </Blok>
         <Blok>
           <BagianMakan demo />
