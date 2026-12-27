@@ -25,7 +25,9 @@ import * as repo from "@/lib/repo";
 import { jam, tgl } from "@/components/DaftarRiwayat";
 import { pesanError } from "@/lib/supabase";
 import { PanelLive } from "@/components/PanelLive";
+import { PanelBeatLive } from "@/components/PanelBeatLive";
 import { ambilLive, dengarSesi, liveDemo, type LiveDiterima } from "@/lib/live";
+import { bacaBeatLiveDemo, dengarBeatLive, type LiveBeat } from "@/lib/liveBeat";
 
 export default function Pemantau() {
   const akun = useAkun();
@@ -73,6 +75,7 @@ export default function Pemantau() {
   // Pantau live. Realtime mengabarkan sesi baru, perubahan status, dan posisi latihan.
   const [live, setLive] = useState<Record<string, LiveDiterima>>({});
   const [demoLive, setDemoLive] = useState<ReturnType<typeof liveDemo>>(null);
+  const [beatLive, setBeatLive] = useState<LiveBeat | null>(null);
   useEffect(() => {
     if (!boleh || akun.demo || !temanId) return;
     return dengarSesi(
@@ -81,6 +84,10 @@ export default function Pemantau() {
       () => muat(),
     );
   }, [boleh, akun.demo, temanId, muat]);
+  useEffect(() => {
+    if (!boleh || akun.demo || !temanId) return;
+    return dengarBeatLive(temanId, setBeatLive);
+  }, [boleh, akun.demo, temanId]);
   const idBerjalan = sesi?.find((s) => s.status === "berjalan" && sameDay(new Date(s.tanggal), new Date()))?.id;
   useEffect(() => {
     // Cadangan kalau Realtime terputus: ambil posisi tiap 10 detik selama ada sesi berjalan.
@@ -99,13 +106,15 @@ export default function Pemantau() {
   useEffect(() => {
     // Mode demo: posisi dari tab latihan lain di browser yang sama.
     if (!akun.demo) return;
-    const baca = () =>
+    const baca = () => {
       setDemoLive((lama) => {
         const baru = liveDemo();
         // Sesi demo baru saja dikirim: muat ulang supaya muncul di Perlu dicek.
         if (lama && !baru) muat();
         return baru;
       });
+      setBeatLive(bacaBeatLiveDemo());
+    };
     baca();
     const id = setInterval(baca, 1000);
     window.addEventListener("storage", baca);
@@ -179,6 +188,8 @@ export default function Pemantau() {
       </header>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-12">
+        {beatLive && <PanelBeatLive nama={akun.demo ? "Teman demo" : nama} data={beatLive} />}
+
         {sedangLatihan ? (
           <PanelLive
             sesiId={sedangLatihan.id}

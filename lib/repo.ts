@@ -184,7 +184,12 @@ export async function beriTahuSaran(jenis: "saran" | "status-saran", saranId: st
   await panggilNotif({ jenis, saranId });
 }
 
-async function panggilNotif(isi: Record<string, string>) {
+/** Notifikasi ke pemantau saat teman mulai bermain Nyala Beat. */
+export async function beriTahuBeat(lagu: string, bpm: number) {
+  await panggilNotif({ jenis: "beat", lagu, bpm });
+}
+
+async function panggilNotif(isi: Record<string, string | number>) {
   const { data } = await sb().auth.getSession();
   const token = data.session?.access_token;
   if (!token) return;

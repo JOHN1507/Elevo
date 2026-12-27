@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useWajibMasuk } from "@/components/Akun";
+import { useAkun, useWajibMasuk } from "@/components/Akun";
 import { Maskot } from "@/components/Maskot";
 import { Memuat, Pil, Shell, Tombol } from "@/components/ui";
 import { BERAT_BAWAAN } from "@/lib/kalori";
 import { LAGU, akurasi, kaloriDance, peringkat, type Lagu, type Rekap } from "@/lib/beat";
+import { PengirimBeatLive } from "@/lib/liveBeat";
 import { MesinBeat, type Deteksi, type Hud, type Mode } from "@/lib/mesinBeat";
 import { MusikBeat } from "@/lib/musikBeat";
+import * as repo from "@/lib/repo";
 
 // Nyala Beat (prototipe): dance cardio seperti main game. Kamera depan membaca posisi badan
 // langsung di HP (MediaPipe), video tidak direkam dan tidak dikirim ke mana pun.
@@ -356,16 +358,71 @@ export default function NyalaBeat() {
 }
 
 function Panggung({ lagu, mode, onSelesai, onKeluar }: { lagu: Lagu; mode: Mode; onSelesai: (r: Rekap) => void; onKeluar: () => void }) {
+  const akun = useAkun();
   const kanvas = useRef<HTMLCanvasElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const mesin = useRef<MesinBeat | null>(null);
   const musik = useRef<MusikBeat | null>(null);
+  const pengirimLive = useRef<PengirimBeatLive | null>(null);
   const [hud, setHud] = useState<Hud | null>(null);
   const [memuat, setMemuat] = useState(mode === "kamera" ? "Menyalakan kamera…" : "");
   const [galat, setGalat] = useState("");
   const [jeda, setJeda] = useState(false);
   const selesaiRef = useRef(onSelesai);
   selesaiRef.current = onSelesai;
+
+  // Laporkan permainan Nyala Beat ke pemantau (khusus peran teman atau mode demo).
+  const laporKePemantau = akun.demo || akun.profil?.peran === "teman";
+  const temanId = akun.profil?.id ?? "demo";
+
+  useEffect(() => {
+    if (!laporKePemantau) return;
+    const p = new PengirimBeatLive(temanId, akun.demo);
+    pengirimLive.current = p;
+    p.kirim({
+      lagu: lagu.judul,
+      genre: lagu.genre,
+      bpm: lagu.bpm,
+      warna: lagu.warna,
+      warnaMuda: lagu.warnaMuda,
+      mode,
+      fase: mode === "kamera" ? "kalibrasi" : "main",
+      skor: 0,
+      combo: 0,
+      bagian: lagu.bagian[0]?.nama ?? "Intro",
+      progres: 0,
+      sisa: lagu.durasi,
+      jeda: false,
+      at: Date.now(),
+    });
+    if (!akun.demo) {
+      void repo.beriTahuBeat(lagu.judul, lagu.bpm);
+    }
+    return () => {
+      p.tutup();
+      if (pengirimLive.current === p) pengirimLive.current = null;
+    };
+  }, [laporKePemantau, temanId, akun.demo, lagu, mode]);
+
+  useEffect(() => {
+    if (!hud || !pengirimLive.current) return;
+    pengirimLive.current.kirim({
+      lagu: lagu.judul,
+      genre: lagu.genre,
+      bpm: lagu.bpm,
+      warna: lagu.warna,
+      warnaMuda: lagu.warnaMuda,
+      mode,
+      fase: hud.fase,
+      skor: hud.skor,
+      combo: hud.combo,
+      bagian: hud.bagian,
+      progres: hud.progres,
+      sisa: hud.sisa,
+      jeda,
+      at: Date.now(),
+    });
+  }, [hud, jeda, lagu, mode]);
 
   useEffect(() => {
     let batal = false;
@@ -431,7 +488,28 @@ function Panggung({ lagu, mode, onSelesai, onKeluar }: { lagu: Lagu; mode: Mode;
         palsu ? "palsu" : mode,
         deteksi,
         setHud,
-        (r) => selesaiRef.current(r),
+        (r) => {
+          const persen = akurasi(r);
+          pengirimLive.current?.tutup({
+            lagu: lagu.judul,
+            genre: lagu.genre,
+            bpm: lagu.bpm,
+            warna: lagu.warna,
+            warnaMuda: lagu.warnaMuda,
+            mode,
+            fase: "selesai",
+            skor: r.skor,
+            combo: r.comboMaks,
+            bagian: "Selesai",
+            progres: 1,
+            sisa: 0,
+            jeda: false,
+            hasil: { akurasi: persen, peringkat: peringkat(persen), comboMaks: r.comboMaks },
+            at: Date.now(),
+          });
+          pengirimLive.current = null;
+          selesaiRef.current(r);
+        },
       );
       mesin.current = mesinBaru;
       mesinBaru.jalan();

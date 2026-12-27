@@ -17,13 +17,16 @@ export async function POST(req: Request) {
     return Response.json({ ok: false, alasan: "Notifikasi belum dikonfigurasi." }, { status: 503 });
   }
   const token = req.headers.get("authorization")?.replace(/^Bearer /, "");
-  const { jenis, sesiId, saranId } = (await req.json().catch(() => ({}))) as {
+  const { jenis, sesiId, saranId, lagu, bpm } = (await req.json().catch(() => ({}))) as {
     jenis?: string;
     sesiId?: string;
     saranId?: string;
+    lagu?: string;
+    bpm?: number;
   };
   const jenisSaran = jenis === "saran" || jenis === "status-saran";
-  if (!token || (jenisSaran ? !saranId : !sesiId || !["mulai", "selesai", "dicek"].includes(jenis ?? ""))) {
+  const jenisBeat = jenis === "beat";
+  if (!token || (jenisSaran ? !saranId : jenisBeat ? !lagu : !sesiId || !["mulai", "selesai", "dicek"].includes(jenis ?? ""))) {
     return Response.json({ ok: false }, { status: 400 });
   }
 
@@ -55,6 +58,19 @@ export async function POST(req: Request) {
     if (!teks[saran.status]) return Response.json({ ok: true, terkirim: 0 });
     const pesan = { judul: "Kabar dari kotak saran", isi: teks[saran.status], url: "/saran" };
     return Response.json({ ok: true, terkirim: await kirimKe(admin, [saran.user_id], pesan) });
+  }
+  if (jenisBeat) {
+    const { data: pas } = await admin.from("pasangan").select("pemantau_id").eq("teman_id", u.user.id).maybeSingle();
+    if (!pas?.pemantau_id) return Response.json({ ok: true, terkirim: 0 });
+    const { data: teman } = await admin.from("profiles").select("nama").eq("id", u.user.id).maybeSingle();
+    const judulLagu = String(lagu).slice(0, 60);
+    const infoBpm = typeof bpm === "number" && Number.isFinite(bpm) ? ` (${Math.round(bpm)} BPM)` : "";
+    const pesan = {
+      judul: `${teman?.nama ?? "Temanmu"} lagi main Nyala Beat`,
+      isi: `Lagu: ${judulLagu}${infoBpm}. Buka untuk lihat skor live.`,
+      url: "/pemantau",
+    };
+    return Response.json({ ok: true, terkirim: await kirimKe(admin, [pas.pemantau_id], pesan) });
   }
   const { data: sesi } = await admin.from("sesi").select("teman_id, status, mood_awal, mood_akhir").eq("id", sesiId).single();
   if (!sesi) return Response.json({ ok: false }, { status: 404 });
