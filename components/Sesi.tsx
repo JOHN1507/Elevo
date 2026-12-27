@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getProgram } from "@/lib/program";
+import { intensitasStreak, programDenganStreak } from "@/lib/program";
 import { CekKesehatan } from "@/components/CekKesehatan";
 import { kaloriProgram } from "@/lib/kalori";
 import { bicara, buka, fanfare } from "@/lib/suara";
 import { hapusLiveDemo, laporLive, type Tahap } from "@/lib/live";
 import { MaskotBicara, WajahMood } from "@/components/Maskot";
 import { pesanDeveloper, pesanSelesai, type Saran } from "@/lib/saran";
-import { HARI_JADWAL, formatDurasi, hitungStreak, sameDay, sesiTersimpan, simpanSesi, type Foto, type Mood, type Sesi as TSesi } from "@/lib/data";
+import { HARI_JADWAL, formatDurasi, hitungStreak, sameDay, semuaSesi, sesiTersimpan, simpanSesi, type Foto, type Mood, type Sesi as TSesi } from "@/lib/data";
 import * as repo from "@/lib/repo";
 import { pesanError } from "@/lib/supabase";
 import { useAkun, useWajibMasuk } from "./Akun";
@@ -43,11 +43,15 @@ export function Sesi({ programId }: { programId?: string }) {
   const uid = akun.profil?.id ?? "";
 
   const [programAktif, setProgramAktif] = useState(programId);
-  const program = getProgram(programAktif);
   const [siap, setSiap] = useState(demo);
   const [langkah, setLangkah] = useState<Langkah>("cek");
   // Hasil cek kesehatan: mulai dengan versi tanpa lompat.
   const [ringan, setRingan] = useState(false);
+  const [streakSaatIni, setStreakSaatIni] = useState<number>(() =>
+    demo ? hitungStreak(semuaSesi(), HARI_JADWAL).streak : 0,
+  );
+  const intensitas = intensitasStreak(ringan ? 0 : streakSaatIni);
+  const program = programDenganStreak(programAktif, ringan ? 0 : streakSaatIni);
   const [sesiId, setSesiId] = useState<string | null>(null);
   const [moodAwal, setMoodAwal] = useState<Mood>();
   const [moodAkhir, setMoodAkhir] = useState<Mood>();
@@ -75,6 +79,7 @@ export function Sesi({ programId }: { programId?: string }) {
     (async () => {
       try {
         const semua = await repo.riwayat(uid);
+        setStreakSaatIni(hitungStreak(semua, akun.profil?.jadwal_hari ?? HARI_JADWAL).streak);
         const s = semua.find((x) => x.status === "berjalan" && sameDay(new Date(x.tanggal), new Date()));
         const terakhir = semua.find((x) => x.berat !== null);
         if (terakhir?.berat) setBerat(terakhir.berat);
@@ -191,6 +196,7 @@ export function Sesi({ programId }: { programId?: string }) {
           sesiId={sesiId}
           demo={demo}
           awalRingan={ringan}
+          intensitas={intensitas}
           onSelesai={selesaiGerak}
           onKeluar={keluar}
           onLive={(l) => laporLive(sesiId, l, demo)}
@@ -441,8 +447,18 @@ export function Sesi({ programId }: { programId?: string }) {
         )}
         {langkah === "mood-awal" && (
           <>
-            <p className="mb-6 text-tinta-2">
+            <p className="text-tinta-2">
               Program {program.id}, {program.judul}. {program.menit} menit, {program.ringkas}.
+            </p>
+            <p className="mt-2 mb-6 inline-flex w-fit flex-wrap items-center gap-2 rounded-2xl bg-kertas px-3.5 py-2 text-xs font-bold">
+              <span className="rounded-full bg-api px-2 py-0.5 text-tinta">
+                Lv. {intensitas.level} · {intensitas.nama}
+              </span>
+              <span className="text-tinta-2">
+                {ringan && streakSaatIni >= 7
+                  ? "Mode ringan aktif — intensitas ditahan di Lv. 1 demi keamanan"
+                  : intensitas.ringkas}
+              </span>
             </p>
             <MoodPicker value={moodAwal} onChange={setMoodAwal} label="Mood sebelum latihan" />
             <Tombol className="mt-auto" disabled={!moodAwal} onClick={() => setLangkah("berat")}>

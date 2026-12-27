@@ -2,7 +2,7 @@
 
 import { useEffect, useReducer, useRef, useState } from "react";
 import { GIF } from "@/lib/gif";
-import type { Program } from "@/lib/program";
+import type { Intensitas, Program } from "@/lib/program";
 import { formatDurasi } from "@/lib/data";
 import { Figur } from "./ui";
 import { Lintasan } from "./Lintasan";
@@ -75,6 +75,7 @@ export function Player({
   onKeluar,
   onLive,
   awalRingan = false,
+  intensitas,
 }: {
   program: Program;
   sesiId: string;
@@ -85,6 +86,8 @@ export function Player({
   onLive?: (l: Live) => void;
   /** Mulai dengan versi tanpa lompat, dari hasil cek kesehatan. */
   awalRingan?: boolean;
+  /** Level intensitas berdasarkan streak. */
+  intensitas?: Intensitas;
 }) {
   const [s, dispatch] = useReducer(reducer(program), undefined, () => {
     // Keluar di tengah jalan: lanjutkan dari gerakan terakhir, dalam keadaan pause.
@@ -339,6 +342,11 @@ export function Player({
           <span className="angka text-base font-extrabold text-api-teks">
             {s.selesai.length + 1}/{n}
           </span>
+          {intensitas && intensitas.level > 1 && (
+            <span className="rounded-full bg-api px-1.5 py-0.5 text-[10px] font-extrabold text-tinta">
+              Lv.{intensitas.level}
+            </span>
+          )}
         </p>
         <div className="flex items-center gap-1.5">
           <button

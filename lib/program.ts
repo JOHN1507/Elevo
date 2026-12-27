@@ -294,6 +294,65 @@ export function programKedua(pertama: ProgramId, jadwal: number[], hariIni: Date
   return "A";
 }
 
+export type Intensitas = {
+  level: number;
+  nama: string;
+  minStreak: number;
+  /** Tambahan detik pada tiap gerakan inti (warm-up & cool-down tidak berubah). */
+  tambahDetik: number;
+  /** Pengurangan detik pada istirahat antar gerakan (minimal 5 detik). */
+  kurangIstirahat: number;
+  /** Durasi jeda antar set (detik). */
+  jedaSet: number;
+  ringkas: string;
+};
+
+/**
+ * Progressive overload otomatis mengikuti streak: makin tinggi streak, gerakan inti makin lama
+ * dan jeda makin rapat. Warm-up & cool-down tetap standar demi keamanan sendi.
+ */
+export const TINGKAT_INTENSITAS: Intensitas[] = [
+  { level: 1, nama: "Dasar", minStreak: 0, tambahDetik: 0, kurangIstirahat: 0, jedaSet: 15, ringkas: "30 dtk/gerakan · tempo awal" },
+  { level: 2, nama: "Naik Tempo", minStreak: 7, tambahDetik: 5, kurangIstirahat: 1, jedaSet: 15, ringkas: "+5 dtk/gerakan · jeda lebih rapat" },
+  { level: 3, nama: "Membara", minStreak: 14, tambahDetik: 10, kurangIstirahat: 2, jedaSet: 15, ringkas: "+10 dtk/gerakan · tempo tinggi" },
+  { level: 4, nama: "Tantangan", minStreak: 30, tambahDetik: 15, kurangIstirahat: 3, jedaSet: 15, ringkas: "+15 dtk/gerakan · stamina penuh" },
+  { level: 5, nama: "Api Juara", minStreak: 60, tambahDetik: 20, kurangIstirahat: 3, jedaSet: 12, ringkas: "+20 dtk/gerakan · level puncak" },
+];
+
+export function intensitasStreak(streak: number): Intensitas {
+  const s = Math.max(0, Math.floor(streak));
+  let hasil = TINGKAT_INTENSITAS[0];
+  for (const t of TINGKAT_INTENSITAS) {
+    if (s >= t.minStreak) hasil = t;
+  }
+  return hasil;
+}
+
+export function intensitasBerikutnya(streak: number): Intensitas | null {
+  const s = Math.max(0, Math.floor(streak));
+  return TINGKAT_INTENSITAS.find((t) => t.minStreak > s) ?? null;
+}
+
 export function getProgram(id?: string): Program {
   return PROGRAMS[id as ProgramId] ?? PROGRAM_A;
+}
+
+/** Menghasilkan salinan program dengan durasi & jeda gerakan inti yang disesuaikan level streak. */
+export function programDenganStreak(id: string | undefined, streak: number): Program {
+  const dasar = getProgram(id);
+  const lv = intensitasStreak(streak);
+  if (lv.level === 1) return dasar;
+  const gerakan = dasar.gerakan.map((gr) => {
+    if (gr.bagian) return gr;
+    const durasi = Math.min(60, gr.durasi + lv.tambahDetik);
+    const istirahat =
+      gr.istirahat === 0
+        ? 0
+        : gr.istirahat >= 15
+          ? lv.jedaSet
+          : Math.max(5, gr.istirahat - lv.kurangIstirahat);
+    return { ...gr, durasi, istirahat };
+  });
+  const totalDetik = gerakan.reduce((acc, gr) => acc + gr.durasi + gr.istirahat, 0);
+  return { ...dasar, gerakan, menit: Math.round(totalDetik / 60) };
 }

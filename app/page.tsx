@@ -29,7 +29,17 @@ import {
   artiMood,
 } from "@/lib/data";
 import { MaskotBicara, WajahMood } from "@/components/Maskot";
-import { ID_PROGRAM, MAKS_SESI_SEHARI, PROGRAMS, programKedua, programTanggal, type ProgramId } from "@/lib/program";
+import {
+  ID_PROGRAM,
+  MAKS_SESI_SEHARI,
+  PROGRAMS,
+  intensitasBerikutnya,
+  intensitasStreak,
+  programDenganStreak,
+  programKedua,
+  programTanggal,
+  type ProgramId,
+} from "@/lib/program";
 import { teksKalori } from "@/lib/kalori";
 import { KartuBolos } from "@/components/KartuBolos";
 
@@ -125,6 +135,8 @@ export default function Beranda() {
   const bolehTambah = akun.demo || sahHariIni.length < MAKS_SESI_SEHARI;
   const jadwalHariIni = jadwal.includes(hariIni.getDay());
   const selesai = sesi.filter((s) => s.status !== "berjalan" && s.status !== "tidak_sah");
+  const intensitas = intensitasStreak(streak);
+  const levelBerikut = intensitasBerikutnya(streak);
   // Berat terakhir yang dicatat, untuk perkiraan kalori di kartu program.
   const beratAkhir = [...sesi]
     .filter((s) => s.berat !== null)
@@ -346,10 +358,25 @@ export default function Beranda() {
           )}
           {berjalan ? null : !sudahHariIni || (sesiKedua && bolehTambah) ? (
           <>
-          <fieldset className="mt-5 grid min-w-0 gap-3">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-matras px-4 py-3 text-sm">
+            <div className="min-w-0">
+              <p className="flex flex-wrap items-center gap-2 font-bold">
+                <span>Intensitas streak</span>
+                <Pil warna={intensitas.level >= 3 ? "api" : intensitas.level === 2 ? "sah" : "abu"}>
+                  Lv. {intensitas.level} · {intensitas.nama}
+                </Pil>
+              </p>
+              <p className="mt-0.5 text-xs text-tinta-2">
+                {intensitas.ringkas}
+                {levelBerikut ? ` · ${levelBerikut.minStreak - streak} hari lagi naik ke Lv. ${levelBerikut.level} (${levelBerikut.nama})` : " · Level tertinggi aktif!"}
+              </p>
+            </div>
+          </div>
+
+          <fieldset className="mt-4 grid min-w-0 gap-3">
             <legend className="sr-only">Pilih program</legend>
             {ID_PROGRAM.map((id) => {
-              const p = PROGRAMS[id];
+              const p = programDenganStreak(id, streak);
               const aktif = pilih === id;
               return (
                 <label
@@ -429,7 +456,7 @@ export default function Beranda() {
           </button>
           <div className="lipat" data-buka={lihatGerakan} id="daftar-gerakan">
             <div>
-              <DaftarGerakan programId={pilih} />
+              <DaftarGerakan programId={pilih} streak={streak} />
             </div>
           </div>
 
@@ -565,8 +592,8 @@ function RencanaMinggu({ minggu, jadwal, sesi, hariIni }: { minggu: Date[]; jadw
 }
 
 /** Daftar gerakan unik satu program, dengan GIF kecil dan durasinya. */
-function DaftarGerakan({ programId }: { programId: ProgramId }) {
-  const p = PROGRAMS[programId];
+function DaftarGerakan({ programId, streak }: { programId: ProgramId; streak: number }) {
+  const p = programDenganStreak(programId, streak);
   const unik = new Map<string, { durasi: number; kali: number; bagian?: string }>();
   for (const g of p.gerakan) {
     const ada = unik.get(g.nama);
