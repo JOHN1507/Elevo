@@ -12,6 +12,8 @@ import { aturSuara, bicara, bip, buka, diam, kataSemangat, suaraNyala } from "@/
 
 // Satu gerakan per layar (docs/02 Gerakan dan Referensi.md).
 // Gerakan yang di-skip masuk antrean lagi di akhir (docs/09 Aturan Sesi Sah.md).
+/** Laju timer latihan: 0,85x (tiap 1 detik di layar berjalan ~1,18 detik waktu nyata). */
+const LAJU_TIMER = 0.85;
 
 type State = {
   antrean: number[];
@@ -191,7 +193,7 @@ export function Player({
       total: Math.round(s.total / 1000),
       jalan: s.jalan,
       dilewati: s.dilewati.length,
-      kali: cepat ? 10 : 1,
+      kali: cepat ? 10 : LAJU_TIMER,
       kamera: kameraAktif,
     };
   };
@@ -288,7 +290,7 @@ export function Player({
     let last = performance.now();
     const id = setInterval(() => {
       const now = performance.now();
-      dispatch({ t: "tick", dt: (now - last) * (cepat ? 10 : 1) });
+      dispatch({ t: "tick", dt: (now - last) * (cepat ? 10 : LAJU_TIMER) });
       last = now;
     }, 200);
     return () => clearInterval(id);
