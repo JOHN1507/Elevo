@@ -66,6 +66,7 @@ const TIP: Record<string, string> = {
   "Bodyweight squat": "Kaki selebar bahu, dada tegak, turun sampai paha sejajar lantai.",
   "Glute bridge": "Berbaring, tumit dekat bokong, angkat pinggul lalu remas bokong di atas.",
   "Sumo squat": "Kaki lebar, ujung kaki menghadap keluar, turun pelan.",
+  "Sumo squat pulse": "Posisi sumo squat rendah, naik turun kecil sambil rasakan paha dalam.",
   "Fire hydrant (sisi 1)": "Posisi merangkak, angkat lutut ke samping setinggi pinggul.",
   "Fire hydrant (sisi 2)": "Sisi satunya, tempo sama.",
   "Calf raise": "Berdiri, naik ke ujung jari kaki, turun pelan.",
@@ -207,19 +208,19 @@ export const PROGRAM_B: Program = {
 };
 
 const setC = [
-  ["Bodyweight squat", "Glute bridge", "Reverse lunge", "Sumo squat", "Fire hydrant (sisi 1)", "Fire hydrant (sisi 2)", "Calf raise", "Jump squat"],
-  ["Split squat (sisi 1)", "Split squat (sisi 2)", "Glute bridge march", "Curtsy lunge", "Side-lying leg raise (sisi 1)", "Side-lying leg raise (sisi 2)", "Squat pulse", "Skater jump"],
-  ["Lateral lunge (sisi 1)", "Lateral lunge (sisi 2)", "Glute bridge hold", "Jump squat", "Single-leg calf raise", "Sumo squat", "Glute bridge march", "Squat hold"],
+  ["Bodyweight squat", "Glute bridge", "Sumo squat", "Reverse lunge", "In-and-out squat", "Fire hydrant (sisi 1)", "Fire hydrant (sisi 2)", "Squat pulse", "Jump squat"],
+  ["Split squat (sisi 1)", "Split squat (sisi 2)", "Glute bridge march", "Sumo squat", "Curtsy lunge", "Squat + oblique crunch", "Calf raise", "Squat + side hop", "Squat hold"],
+  ["Bodyweight squat", "Lateral lunge (sisi 1)", "Lateral lunge (sisi 2)", "Sumo squat pulse", "Glute bridge hold", "Snowboard jump squat", "Single-leg calf raise", "Jump squat", "Squat hold"],
 ];
 
 export const PROGRAM_C: Program = {
   id: "C",
   judul: "Legs & Glutes",
-  ringkas: "Warm-up, 3 sets of 8, cool-down",
-  menit: 21,
+  ringkas: "Warm-up, 3 sets of 9 (45s, fokus squat), cool-down",
+  menit: 30,
   sumber: "",
   gerakan: lengkap(
-    setC.flatMap((set, si) => set.map((nama, i) => g(nama, 30, i === set.length - 1 ? (si < 2 ? 15 : 0) : 8, si + 1))),
+    setC.flatMap((set, si) => set.map((nama, i) => g(nama, 45, i === set.length - 1 ? (si < 2 ? 15 : 0) : 8, si + 1))),
   ),
 };
 

@@ -67,6 +67,7 @@ export const GIF: Record<string, { url: string; mirip: boolean }> = {
   "Glute bridge hold": G("196HJGw"),
   "Glute bridge march": G("GibBPPg"),
   "Sumo squat": G("75Bgtjy", true),
+  "Sumo squat pulse": G("75Bgtjy", true),
   "Squat hold": G("75Bgtjy", true),
   "Squat pulse": G("5BZHW9s", true),
   "Fire hydrant (sisi 1)": G("mQ1tBXn", true),
