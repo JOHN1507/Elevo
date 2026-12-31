@@ -118,7 +118,7 @@ export function TabelSesi({ list }: { list: Sesi[] }) {
             const jalan = s.status === "berjalan" || s.status === "tidak_sah";
             return (
               <tr key={s.id}>
-                <td className="py-3 pr-3">
+                <td className="py-3 pr-3 whitespace-nowrap">
                   <span className="block font-bold">{tgl(s.tanggal)}</span>
                   <span className="text-xs text-tinta-2">{jam(s.tanggal)}</span>
                 </td>
@@ -126,12 +126,14 @@ export function TabelSesi({ list }: { list: Sesi[] }) {
                   <span className="inline-flex items-center gap-2">
                     <span
                       aria-hidden="true"
-                      className={`angka grid h-7 w-7 place-items-center rounded-lg text-base font-extrabold ${WARNA_PROGRAM[s.program]}`}
+                      className={`angka grid h-7 w-7 shrink-0 place-items-center rounded-lg text-base font-extrabold ${WARNA_PROGRAM[s.program]}`}
                     >
                       {s.program}
                     </span>
-                    <span className="hidden sm:inline">{PROGRAMS[s.program].judul}</span>
-                    <span className="sm:hidden">{jalan ? "" : `${Math.round(s.durasi / 60)} mnt`}</span>
+                    <span className="min-w-0">
+                      <span className="block leading-tight font-bold">{PROGRAMS[s.program]?.judul ?? `Program ${s.program}`}</span>
+                      <span className="block text-xs text-tinta-2 sm:hidden">{jalan ? "–" : `${Math.round(s.durasi / 60)} mnt`}</span>
+                    </span>
                   </span>
                 </td>
                 <td className="hidden py-3 pr-3 tabular-nums sm:table-cell">{jalan ? "–" : formatDurasi(s.durasi)}</td>
