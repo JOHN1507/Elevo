@@ -15,6 +15,7 @@ export const GIF: Record<string, { url: string; mirip: boolean }> = {
   "Bicycle crunch": G("1ZFqTDN"),
   Bicycle: G("1ZFqTDN"),
   "Plank shoulder tap": G("yRpV5TC"),
+  "Plank hold": G("yRpV5TC", true),
   "Lateral + curtsy lunge (sisi 1)": G("gUjqdei", true),
   "Lateral + curtsy lunge (sisi 2)": G("gUjqdei", true),
   "Push-up + mountain climber": G("I4hDWkc", true),

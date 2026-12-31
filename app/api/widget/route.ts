@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { PROGRAMS, programHari } from "@/lib/program";
+import { PROGRAMS, programHari, type ProgramId } from "@/lib/program";
 import { cekTokenWidget } from "@/lib/widgetToken";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +21,7 @@ type ProfilRow = {
 
 type SesiRow = {
   tanggal: string; // YYYY-MM-DD
-  program: "A" | "B" | "C" | "D";
+  program: ProgramId;
   status: string;
 };
 

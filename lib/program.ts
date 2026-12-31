@@ -11,7 +11,7 @@ export type Gerakan = {
   lowImpact?: string; // versi tanpa lompat
 };
 
-export type ProgramId = "A" | "B" | "C" | "D";
+export type ProgramId = "A" | "B" | "C" | "D" | "E";
 
 export type Program = {
   id: ProgramId;
@@ -83,6 +83,8 @@ const TIP: Record<string, string> = {
   "Glute bridge hold": "Tahan pinggul di atas, bokong tetap diremas.",
   "Single-leg calf raise": "Berdiri satu kaki, naik ke ujung jari, ganti kaki di tengah waktu.",
   "Squat hold": "Tahan posisi squat, berat badan di tumit.",
+  // Program E: endurance
+  "Plank hold": "Tahan posisi plank lurus dari bahu ke tumit, perut dikencangkan, napas teratur.",
   // Program D: lengan
   "Arm circles": "Rentangkan tangan, putar lingkaran kecil, ganti arah di tengah waktu.",
   "Push-up": "Badan lurus dari kepala ke tumit, dada turun hampir menyentuh lantai.",
@@ -241,11 +243,28 @@ export const PROGRAM_D: Program = {
   ),
 };
 
-export const PROGRAMS: Record<ProgramId, Program> = { A: PROGRAM_A, B: PROGRAM_B, C: PROGRAM_C, D: PROGRAM_D };
-export const ID_PROGRAM: ProgramId[] = ["A", "B", "C", "D"];
+const setE = [
+  ["Jumping jack", "High knees", "Mountain climber", "Bodyweight squat", "Plank hold", "Butt kicker", "Reverse lunge", "Burpee"],
+  ["Skater jump", "Plank jack", "Squat hold", "Bear crawl", "Heisman", "Bicycle crunch", "Up-and-down plank", "In-and-out squat"],
+  ["High knees", "Crossbody mountain climber", "Sumo squat", "Plank shoulder tap", "Jumping jack", "Glute bridge hold", "Burpee", "Plank hold"],
+];
 
-/** Program yang membebani kaki dengan lompatan. Program D (lengan) diselipkan di antaranya. */
-const PROGRAM_KAKI: ProgramId[] = ["A", "B", "C"];
+export const PROGRAM_E: Program = {
+  id: "E",
+  judul: "Endurance",
+  ringkas: "Warm-up, 3 sets of 8 (45s/5s, stamina penuh), cool-down",
+  menit: 26,
+  sumber: "",
+  gerakan: lengkap(
+    setE.flatMap((set, si) => set.map((nama, i) => g(nama, 45, i === set.length - 1 ? (si < 2 ? 15 : 0) : 5, si + 1))),
+  ),
+};
+
+export const PROGRAMS: Record<ProgramId, Program> = { A: PROGRAM_A, B: PROGRAM_B, C: PROGRAM_C, D: PROGRAM_D, E: PROGRAM_E };
+export const ID_PROGRAM: ProgramId[] = ["A", "B", "C", "D", "E"];
+
+/** Program yang membebani kaki/kardio. Program D (lengan) diselipkan di antaranya. */
+const PROGRAM_KAKI: ProgramId[] = ["A", "B", "C", "E"];
 const URUT_SENIN = [1, 2, 3, 4, 5, 6, 0];
 const SENIN_PERTAMA = Date.UTC(2026, 0, 5); // Senin, 5 Januari 2026: minggu ke-0
 
@@ -269,7 +288,8 @@ export function programHari(jadwal: number[], tahun: number, bulan: number, tang
   if (ke < 0) return null;
   if (ke % 2 === 1) return "D";
   const w = mingguKe(tahun, bulan, tanggal);
-  return PROGRAM_KAKI[(((w + ke / 2) % 3) + 3) % 3];
+  const n = PROGRAM_KAKI.length;
+  return PROGRAM_KAKI[(((w + ke / 2) % n) + n) % n];
 }
 
 /** programHari untuk objek Date, memakai tanggal lokal perangkat. */

@@ -20,7 +20,7 @@ const LANGKAH = [
   { judul: "Timbang badan", isi: "Berat badan wajib diisi sebelum latihan. Tidak ada timbangan? Isi perkiraanmu." },
   {
     judul: "Pilih program",
-    isi: "Full Body 19 menit, Fat Burn 21 menit, Legs & Glutes 21 menit, atau Arms 17 menit, sudah termasuk pemanasan dan pendinginan. Semua tanpa alat.",
+    isi: "Full Body 19 menit, Fat Burn 21 menit, Legs & Glutes 30 menit, Arms 17 menit, atau Endurance 26 menit, sudah termasuk pemanasan dan pendinginan. Semua tanpa alat.",
   },
   { judul: "Foto awal", isi: "Timer baru jalan setelah foto awal diambil, jadi jam mulainya tercatat jujur." },
   { judul: "Ikuti gerakan", isi: "Tiap gerakan ada contoh animasi, hitung mundur, dan jeda istirahat yang pas." },
@@ -31,7 +31,7 @@ const LANGKAH = [
 const ATURAN = [
   {
     judul: "Durasi latihan inti penuh",
-    isi: "Sesi sah kalau semua gerakan selesai sampai timer habis. Latihan inti minimal 10,5 menit (A), 12,5 menit (B), 12 menit (C), dan 9 menit (D).",
+    isi: "Sesi sah kalau semua gerakan selesai sampai timer habis. Latihan inti minimal 10,5 menit (A), 12,5 menit (B), 12 menit (C), 9 menit (D), dan 18 menit (E).",
   },
   {
     judul: "Batas kirim pukul 23.59",
@@ -105,6 +105,7 @@ const WARNA_PROGRAM = {
   B: "bg-bata text-white",
   C: "bg-sah text-white",
   D: "bg-tinta text-kertas",
+  E: "bg-[#143d48] text-[#ffd67a]",
 } as const;
 
 const LANGKAH_PWA = {

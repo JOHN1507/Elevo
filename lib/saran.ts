@@ -42,6 +42,11 @@ const PROGRAM: Record<ProgramId, Saran> = {
     isi: "Tarik siku ke belakang kepala untuk trisep, lalu buka dada di kusen pintu. 20 detik per sisi.",
     ikon: "regang",
   },
+  E: {
+    judul: "Ganti cairan dan atur napas",
+    isi: "Latihan endurance menguras keringat. Minum 2 gelas air putih pelan-pelan dan jalan santai 2 menit sampai detak jantung turun.",
+    ikon: "air",
+  },
 };
 
 const UMUM: Saran[] = [
