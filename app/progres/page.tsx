@@ -20,6 +20,9 @@ export default function Progres() {
   const { sesi, galat } = useRiwayat(boleh);
   // Foto depan lewat signed URL (mode Supabase). Kunci: id sesi.
   const [foto, setFoto] = useState<Record<string, string>>({});
+  // Privasi: foto galeri disembunyikan secara default, bisa dibuka semua atau satu per satu.
+  const [bukaGaleri, setBukaGaleri] = useState(false);
+  const [fotoDipilih, setFotoDipilih] = useState<{ src: string; tanggal: string } | null>(null);
 
   useEffect(() => {
     if (!sesi || a.demo) return;
@@ -165,16 +168,76 @@ export default function Progres() {
             )}
           </Kartu>
 
-          <Kartu judul="Front photos over time" id="judul-galeri" aksi={galeri.length ? <Pil warna="abu">Last {galeri.length}</Pil> : undefined}>
+          <Kartu
+            judul="Front photos over time"
+            id="judul-galeri"
+            aksi={
+              galeri.length ? (
+                <div className="flex items-center gap-2">
+                  <Pil warna="abu">{galeri.length} foto</Pil>
+                  <button
+                    type="button"
+                    onClick={() => setBukaGaleri((v) => !v)}
+                    aria-pressed={bukaGaleri}
+                    className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-matras px-3 py-1 text-xs font-bold text-tinta transition hover:bg-api-lembut"
+                  >
+                    {bukaGaleri ? "Sembunyikan" : "Tampilkan"}
+                  </button>
+                </div>
+              ) : undefined
+            }
+          >
             {galeri.length ? (
-              <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                {galeri.map((s) => (
-                  <li key={s.id} className="relative aspect-[3/4] overflow-hidden rounded-xl bg-matras">
-                    <img src={fotoDepan(s)} alt={`Foto depan ${tgl(s.tanggal)}`} loading="lazy" className="h-full w-full object-cover" />
-                    <span className="absolute inset-x-0 bottom-0 bg-tinta/70 py-0.5 text-center text-xs text-white">{tgl(s.tanggal)}</span>
-                  </li>
-                ))}
-              </ul>
+              bukaGaleri ? (
+                <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                  {galeri.map((s) => {
+                    const src = fotoDepan(s)!;
+                    return (
+                      <li key={s.id}>
+                        <button
+                          type="button"
+                          onClick={() => setFotoDipilih({ src, tanggal: s.tanggal })}
+                          className="group relative block aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-xl bg-matras"
+                        >
+                          <img src={src} alt={`Foto depan ${tgl(s.tanggal)}`} loading="lazy" className="h-full w-full object-cover transition group-hover:scale-105" />
+                          <span className="absolute inset-x-0 bottom-0 bg-black/75 py-1 text-center text-xs font-bold text-white">
+                            {tgl(s.tanggal)}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <div className="space-y-3">
+                  <p className="text-xs text-tinta-2">
+                    Disembunyikan demi privasi. Ketuk salah satu tanggal untuk melihat satu foto, atau tekan <strong>Tampilkan</strong>.
+                  </p>
+                  <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                    {galeri.map((s) => {
+                      const src = fotoDepan(s)!;
+                      return (
+                        <li key={s.id}>
+                          <button
+                            type="button"
+                            onClick={() => setFotoDipilih({ src, tanggal: s.tanggal })}
+                            aria-label={`Lihat foto depan ${tgl(s.tanggal)}`}
+                            className="flex aspect-[3/4] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-garis bg-matras/80 p-2 text-center transition hover:border-api hover:bg-api-lembut/40"
+                          >
+                            <span className="grid h-9 w-9 place-items-center rounded-xl bg-kertas text-tinta-2">
+                              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <rect x="4" y="11" width="16" height="9" rx="2.5" />
+                                <path d="M8 11V7.5a4 4 0 0 1 8 0V11" />
+                              </svg>
+                            </span>
+                            <span className="text-xs font-bold text-tinta">{tgl(s.tanggal)}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )
             ) : (
               <p className="text-tinta-2">
                 Foto depan dari setiap sesi muncul di sini. Foto terhapus otomatis setelah 6 bulan, jadi galeri ini
@@ -184,6 +247,34 @@ export default function Progres() {
           </Kartu>
         </div>
       </div>
+
+      {fotoDipilih && (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-black/85 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Foto depan ${tgl(fotoDipilih.tanggal)}`}
+          onClick={() => setFotoDipilih(null)}
+        >
+          <div className="relative w-full max-w-md overflow-hidden rounded-3xl bg-[#101920] ring-1 ring-white/15" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between gap-2 px-4 py-3 text-sm text-white">
+              <span className="font-bold">Foto depan · {tgl(fotoDipilih.tanggal, true)}</span>
+              <button
+                type="button"
+                onClick={() => setFotoDipilih(null)}
+                className="cursor-pointer rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white hover:bg-white/25"
+              >
+                Tutup
+              </button>
+            </div>
+            <img
+              src={fotoDipilih.src}
+              alt={`Foto depan ${tgl(fotoDipilih.tanggal)}`}
+              className="max-h-[75dvh] w-full bg-black object-contain"
+            />
+          </div>
+        </div>
+      )}
     </Shell>
   );
 }

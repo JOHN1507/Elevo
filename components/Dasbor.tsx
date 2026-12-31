@@ -179,57 +179,100 @@ export function SebelumSesudah({
   akhir?: { src?: string; tanggal: string };
 }) {
   const [geser, setGeser] = useState(50);
-  const ada = awal?.src && akhir?.src;
+  const [terbuka, setTerbuka] = useState(false);
+  const ada = Boolean(awal?.src && akhir?.src);
   return (
     <div>
       <div className={`relative overflow-hidden rounded-2xl bg-matras select-none ${ada ? "aspect-[4/5]" : "aspect-[16/10] lg:aspect-[4/5]"}`}>
         {ada ? (
-          <>
-            <img src={akhir!.src} alt={`Foto depan ${tgl(akhir!.tanggal)}`} className="absolute inset-0 h-full w-full object-cover" />
-            <img
-              src={awal!.src}
-              alt={`Foto depan ${tgl(awal!.tanggal)}`}
-              className="absolute inset-0 h-full w-full object-cover"
-              style={{ clipPath: `inset(0 ${100 - geser}% 0 0)` }}
-            />
-          </>
+          terbuka ? (
+            <>
+              <img src={akhir!.src} alt={`Foto depan ${tgl(akhir!.tanggal)}`} className="absolute inset-0 h-full w-full object-cover" />
+              <img
+                src={awal!.src}
+                alt={`Foto depan ${tgl(awal!.tanggal)}`}
+                className="absolute inset-0 h-full w-full object-cover"
+                style={{ clipPath: `inset(0 ${100 - geser}% 0 0)` }}
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 w-0.5 bg-white"
+                style={{ left: `${geser}%` }}
+              >
+                <span className="absolute top-1/2 left-1/2 grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-[#172a3a] shadow-md">
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m9 7-5 5 5 5M15 7l5 5-5 5" />
+                  </svg>
+                </span>
+              </span>
+              <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-[#101920]/85 px-2.5 py-1 text-xs font-bold text-white">
+                Sebelum, {tgl(awal!.tanggal)}
+              </span>
+              <span className="pointer-events-none absolute top-3 right-3 rounded-full bg-api px-2.5 py-1 text-xs font-bold text-[#172a3a]">
+                Sesudah, {tgl(akhir!.tanggal)}
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={geser}
+                onChange={(e) => setGeser(Number(e.target.value))}
+                aria-label="Geser untuk membandingkan foto sebelum dan sesudah"
+                className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
+              />
+              <button
+                type="button"
+                onClick={() => setTerbuka(false)}
+                className="absolute right-3 bottom-3 z-10 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#101920]/85 px-3 py-1.5 text-xs font-bold text-white backdrop-blur transition hover:bg-[#101920]"
+              >
+                <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C7 20 2.73 16.89 1 12c.73-2.06 2.02-3.85 3.68-5.17M9.9 4.24A10.94 10.94 0 0 1 12 4c5 0 9.27 3.11 11 8a11.7 11.7 0 0 1-2.16 3.19M1 1l22 22" />
+                </svg>
+                Sembunyikan
+              </button>
+            </>
+          ) : (
+            <div className="matras-garis absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-kertas">
+              <div className="grid h-14 w-14 place-items-center rounded-2xl bg-white/10 text-api ring-1 ring-white/15">
+                <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="4" y="11" width="16" height="9" rx="2.5" />
+                  <path d="M8 11V7.5a4 4 0 0 1 8 0V11" />
+                </svg>
+              </div>
+              <p className="mt-4 text-base font-extrabold">Foto progres disembunyikan</p>
+              <p className="mt-1 text-xs text-kertas/70">
+                {tgl(awal!.tanggal)} → {tgl(akhir!.tanggal)}
+              </p>
+              <button
+                type="button"
+                onClick={() => setTerbuka(true)}
+                className="mt-5 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-api px-5 py-2.5 text-sm font-extrabold text-[#172a3a] transition active:scale-95"
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                Lihat perbandingan
+              </button>
+            </div>
+          )
         ) : (
-          <div className="absolute inset-0 grid grid-cols-2">
-            <Figur className="h-full w-full p-6 opacity-70" />
-            <Figur className="h-full w-full border-l-2 border-kertas p-6 opacity-70" />
-          </div>
-        )}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 w-0.5 bg-kertas"
-          style={{ left: `${ada ? geser : 50}%` }}
-        >
-          <span className="absolute top-1/2 left-1/2 grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-kertas text-tinta shadow-md">
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m9 7-5 5 5 5M15 7l5 5-5 5" />
-            </svg>
-          </span>
-        </span>
-        {awal && (
-          <span className="absolute top-3 left-3 rounded-full bg-tinta/80 px-2.5 py-1 text-xs font-bold text-white">
-            Sebelum, {tgl(awal.tanggal)}
-          </span>
-        )}
-        {akhir && (
-          <span className="absolute top-3 right-3 rounded-full bg-api px-2.5 py-1 text-xs font-bold text-[#172a3a]">
-            Sesudah, {tgl(akhir.tanggal)}
-          </span>
-        )}
-        {ada && (
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={geser}
-            onChange={(e) => setGeser(Number(e.target.value))}
-            aria-label="Geser untuk membandingkan foto sebelum dan sesudah"
-            className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
-          />
+          <>
+            <div className="absolute inset-0 grid grid-cols-2">
+              <Figur className="h-full w-full p-6 opacity-70" />
+              <Figur className="h-full w-full border-l-2 border-kertas p-6 opacity-70" />
+            </div>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-1/2 w-0.5 bg-kertas"
+            >
+              <span className="absolute top-1/2 left-1/2 grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-kertas text-tinta shadow-md">
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m9 7-5 5 5 5M15 7l5 5-5 5" />
+                </svg>
+              </span>
+            </span>
+          </>
         )}
       </div>
       {!ada && (
