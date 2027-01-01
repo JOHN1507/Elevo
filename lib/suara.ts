@@ -6,6 +6,35 @@ const KUNCI = "elevo.suara";
 
 let ctx: AudioContext | null = null;
 let suaraId: SpeechSynthesisVoice | null | undefined;
+const pendengarBicara = new Set<(aktif: boolean) => void>();
+let hitungBicara = 0;
+let timerBicara: ReturnType<typeof setTimeout> | null = null;
+
+function kabariBicara(aktif: boolean) {
+  for (const fn of pendengarBicara) {
+    try {
+      fn(aktif);
+    } catch {}
+  }
+}
+
+/** Dengarkan kapan instruktur sedang bicara (misalnya untuk mengecilkan musik latar sementara). */
+export function daftarBicara(fn: (aktif: boolean) => void): () => void {
+  pendengarBicara.add(fn);
+  return () => {
+    pendengarBicara.delete(fn);
+  };
+}
+
+/** Ambil AudioContext bersama agar musik dan efek bunyi berbagi izin audio yang sama di HP. */
+export function konteksAudio(): AudioContext | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (AC && !ctx) ctx = new AC();
+  } catch {}
+  return ctx;
+}
 
 export function suaraNyala(): boolean {
   if (typeof window === "undefined") return false;
@@ -14,7 +43,7 @@ export function suaraNyala(): boolean {
 
 export function aturSuara(nyala: boolean) {
   localStorage.setItem(KUNCI, nyala ? "nyala" : "mati");
-  if (!nyala) window.speechSynthesis?.cancel();
+  if (!nyala) diam();
 }
 
 function pilihSuara(): SpeechSynthesisVoice | null {
@@ -63,6 +92,26 @@ function ucap(ss: SpeechSynthesis, teks: string) {
   if (v) u.voice = v;
   u.rate = 1.05;
   u.pitch = 1.05;
+
+  const id = ++hitungBicara;
+  const selesai = () => {
+    if (id !== hitungBicara) return;
+    if (timerBicara) {
+      clearTimeout(timerBicara);
+      timerBicara = null;
+    }
+    kabariBicara(false);
+  };
+
+  u.onstart = () => kabariBicara(true);
+  u.onend = selesai;
+  u.onerror = selesai;
+  kabariBicara(true);
+  // Pengaman kalau browser HP tidak memicu onend: kembalikan volume musik setelah perkiraan durasi ucapan.
+  if (timerBicara) clearTimeout(timerBicara);
+  const estimasiMs = Math.min(12_000, Math.max(2_200, teks.length * 90 + 900));
+  timerBicara = setTimeout(selesai, estimasiMs);
+
   ss.speak(u);
 }
 
@@ -115,6 +164,12 @@ export function fanfare() {
 }
 
 export function diam() {
+  hitungBicara++;
+  if (timerBicara) {
+    clearTimeout(timerBicara);
+    timerBicara = null;
+  }
+  kabariBicara(false);
   if (typeof window !== "undefined") window.speechSynthesis?.cancel();
 }
 
