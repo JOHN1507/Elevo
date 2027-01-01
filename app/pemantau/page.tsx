@@ -195,6 +195,7 @@ export default function Pemantau() {
             sesiId={sedangLatihan.id}
             demo={akun.demo}
             nama={nama}
+            namaPemantau={akun.profil?.nama ?? "Pemantau"}
             program={sedangLatihan.program}
             mulai={sedangLatihan.tanggal}
             data={live[sedangLatihan.id] ?? null}
@@ -206,6 +207,7 @@ export default function Pemantau() {
               sesiId={demoLive.sesiId}
               demo
               nama="Teman demo"
+              namaPemantau="Pemantau demo"
               program={demoLive.live.program ?? "A"}
               mulai={new Date(demoLive.mulai).toISOString()}
               data={demoLive}

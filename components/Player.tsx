@@ -7,8 +7,10 @@ import { formatDurasi } from "@/lib/data";
 import { Figur } from "./ui";
 import { Lintasan } from "./Lintasan";
 import { DETAK, type Live } from "@/lib/live";
+import { dengarBareng, type PesertaBareng } from "@/lib/barengLive";
 import { PengirimKamera } from "@/lib/kameraLive";
 import { aturSuara, bicara, bip, buka, diam, kataSemangat, suaraNyala } from "@/lib/suara";
+import { aturMusik, MusikLatihan, musikNyala, type SuasanaMusik } from "@/lib/musikLatihan";
 
 // Satu gerakan per layar (docs/02 Gerakan dan Referensi.md).
 // Gerakan yang di-skip masuk antrean lagi di akhir (docs/09 Aturan Sesi Sah.md).
@@ -112,6 +114,28 @@ export function Player({
   const [cepat, setCepat] = useState(false);
   const [gifGagal, setGifGagal] = useState<string[]>([]);
   const [toast, setToast] = useState<{ teks: string; id: number } | null>(null);
+  const [pesertaBareng, setPesertaBareng] = useState<PesertaBareng | null>(null);
+  const barengSebelumnyaRef = useRef<string | null>(null);
+
+  // Dengarkan kalau pemantau ikut latihan bareng secara live atau mengirim sorakan semangat.
+  useEffect(() => {
+    return dengarBareng(
+      sesiId,
+      demo,
+      (p) => {
+        setPesertaBareng(p);
+        if (p && barengSebelumnyaRef.current !== p.nama) {
+          setToast({ teks: `${p.nama} ikut latihan bareng kamu! 🔥`, id: Date.now() });
+          navigator.vibrate?.([70, 50, 70]);
+        }
+        barengSebelumnyaRef.current = p?.nama ?? null;
+      },
+      (sorak) => {
+        setToast({ teks: `${sorak.nama}: ${sorak.teks}`, id: sorak.id });
+        navigator.vibrate?.(60);
+      },
+    );
+  }, [sesiId, demo]);
 
   // Kamera live (opt-in): pemantau hanya bisa melihat kalau yang latihan menyalakannya.
   const [kameraAktif, setKameraAktif] = useState(false);
@@ -216,6 +240,42 @@ export function Player({
   // Suara instruktur. Mengikuti perubahan fase, gerakan, jeda, dan sisa detik.
   const [suara, setSuara] = useState(false);
   useEffect(() => setSuara(suaraNyala()), []);
+
+  // Musik latar mellow santai. Mengikuti jeda, fase istirahat, dan bagian latihan.
+  const [musik, setMusik] = useState(false);
+  useEffect(() => setMusik(musikNyala()), []);
+  const musikRef = useRef<MusikLatihan | null>(null);
+  const habis = s.antrean.length === 0;
+  const gerakanAktif = s.antrean[0] !== undefined ? program.gerakan[s.antrean[0]] : undefined;
+  const suasanaMusik: SuasanaMusik =
+    s.fase === "istirahat" ? "istirahat" : gerakanAktif?.bagian ? "santai" : "gerak";
+  const suasanaRef = useRef(suasanaMusik);
+  suasanaRef.current = suasanaMusik;
+
+  useEffect(() => {
+    if (!musik || habis) {
+      musikRef.current?.berhenti();
+      musikRef.current = null;
+      return;
+    }
+    if (!s.jalan) {
+      musikRef.current?.jeda();
+      return;
+    }
+    if (!musikRef.current) musikRef.current = new MusikLatihan();
+    musikRef.current.mulai(suasanaRef.current);
+  }, [musik, s.jalan, habis]);
+
+  useEffect(() => {
+    musikRef.current?.aturSuasana(suasanaMusik);
+  }, [suasanaMusik]);
+
+  useEffect(() => {
+    return () => {
+      musikRef.current?.berhenti();
+      musikRef.current = null;
+    };
+  }, []);
   const lalu = useRef<{ fase: State["fase"]; idx?: number; jalan: boolean; awal: boolean }>({
     fase: s.fase,
     idx: undefined,
@@ -296,12 +356,13 @@ export function Player({
     return () => clearInterval(id);
   }, [cepat]);
 
-  const habis = s.antrean.length === 0;
   useEffect(() => {
     if (!habis) return;
-    // Lepas kamera live dulu agar kamera siap dipakai di tahap Foto bukti.
+    // Lepas kamera live dan hentikan musik latar agar transisi ke Foto bukti bersih.
     pengirimRef.current?.tutup();
     pengirimRef.current = null;
+    musikRef.current?.berhenti();
+    musikRef.current = null;
     bip(true);
     bicara("Selesai! Kerja bagus hari ini. Sekarang ambil foto bukti.");
     onSelesai();
@@ -350,7 +411,7 @@ export function Player({
             </span>
           )}
         </p>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={() => void toggleKamera()}
@@ -358,7 +419,7 @@ export function Player({
             aria-pressed={kameraAktif}
             aria-label={kameraAktif ? "Matikan kamera live untuk pemantau" : "Bagikan kamera live ke pemantau"}
             title={kameraAktif ? "Kamera live aktif (ketuk untuk matikan)" : "Bagikan kamera live ke pemantau"}
-            className={`relative grid h-10 w-10 cursor-pointer place-items-center rounded-full transition disabled:opacity-50 ${
+            className={`relative grid h-9 w-9 cursor-pointer place-items-center rounded-full transition disabled:opacity-50 ${
               kameraAktif ? "bg-bata text-white" : "bg-kertas/60 opacity-75 hover:opacity-100"
             }`}
           >
@@ -368,6 +429,29 @@ export function Player({
               {!kameraAktif && <path d="m3 4 18 16" />}
             </svg>
             {kameraAktif && <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 animate-pulse rounded-full bg-api ring-2 ring-kertas" aria-hidden="true" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const baru = !musik;
+              aturMusik(baru);
+              setMusik(baru);
+              if (baru) buka();
+              setToast({ teks: baru ? "Musik santai nyala" : "Musik santai mati", id: Date.now() });
+            }}
+            aria-pressed={musik}
+            aria-label={musik ? "Matikan musik santai" : "Nyalakan musik santai"}
+            title="Musik santai"
+            className={`grid h-9 w-9 cursor-pointer place-items-center rounded-full transition ${
+              musik ? "bg-api text-tinta" : "bg-kertas/60 opacity-75 hover:opacity-100"
+            }`}
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M9 18V6.5l11-2V16" />
+              <circle cx="6.5" cy="18" r="2.5" fill="currentColor" />
+              <circle cx="17.5" cy="16" r="2.5" fill="currentColor" />
+              {!musik && <path d="m3 4 18 16" />}
+            </svg>
           </button>
           <button
             type="button"
@@ -383,7 +467,7 @@ export function Player({
             aria-pressed={suara}
             aria-label={suara ? "Matikan suara instruktur" : "Nyalakan suara instruktur"}
             title="Suara instruktur"
-            className={`grid h-10 w-10 cursor-pointer place-items-center rounded-full transition ${
+            className={`grid h-9 w-9 cursor-pointer place-items-center rounded-full transition ${
               suara ? "bg-api text-tinta" : "bg-kertas/60 opacity-75 hover:opacity-100"
             }`}
           >
@@ -398,7 +482,7 @@ export function Player({
               onClick={() => setCepat((c) => !c)}
               aria-pressed={cepat}
               title="Mode demo: waktu berjalan 10 kali lebih cepat"
-              className={`min-h-10 cursor-pointer rounded-full px-3 text-xs font-extrabold transition ${
+              className={`min-h-9 cursor-pointer rounded-full px-2.5 text-xs font-extrabold transition ${
                 cepat ? "bg-api text-tinta" : "bg-kertas/60 opacity-75 hover:opacity-100"
               }`}
             >
@@ -549,6 +633,7 @@ export function Player({
           </Kontrol>
           <Kontrol
             onClick={() => {
+              buka();
               bip(true);
               bicara(`Ulang, ${nama(idx)}. Mulai!`);
               dispatch({ t: "ulang" });
@@ -580,12 +665,20 @@ export function Player({
             <span>Gerakan terakhir sesi ini</span>
           )}
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-matras px-2.5 py-1 text-xs font-bold text-tinta-2">
-          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <rect x="3.5" y="7" width="9" height="6.5" rx="1.5" />
-            <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
-          </svg>
-          {s.antrean.length} lagi
+        <span className="flex shrink-0 items-center gap-1.5">
+          {pesertaBareng && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-api px-2.5 py-1 text-xs font-extrabold text-[#172a3a]">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#172a3a]" aria-hidden="true" />
+              {pesertaBareng.nama} bareng
+            </span>
+          )}
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-matras px-2.5 py-1 text-xs font-bold text-tinta-2">
+            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3.5" y="7" width="9" height="6.5" rx="1.5" />
+              <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+            </svg>
+            {s.antrean.length} lagi
+          </span>
         </span>
       </div>
 

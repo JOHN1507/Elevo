@@ -6,8 +6,10 @@ import { BATAS_SEPI, sisaSekarang, type LiveDiterima } from "@/lib/live";
 import { PenontonKamera, type StatusPenonton } from "@/lib/kameraLive";
 import { getProgram, type ProgramId } from "@/lib/program";
 import { formatDurasi } from "@/lib/data";
+import { buka } from "@/lib/suara";
 import { Figur } from "./ui";
 import { Lintasan } from "./Lintasan";
+import { LatihanBareng } from "./LatihanBareng";
 
 const TAHAP_LAIN: Record<string, { judul: string; isi: string }> = {
   "foto-bukti": { judul: "Latihan selesai", isi: "Sedang mengambil foto bukti depan, kiri, dan kanan." },
@@ -28,6 +30,7 @@ export function PanelLive({
   sesiId,
   demo = false,
   nama,
+  namaPemantau = "Pemantau",
   program,
   mulai,
   data,
@@ -35,12 +38,14 @@ export function PanelLive({
   sesiId: string;
   demo?: boolean;
   nama: string;
+  namaPemantau?: string;
   program: ProgramId;
   /** Jam mulai sesi (ISO). */
   mulai: string;
   data: LiveDiterima | null;
 }) {
   const [kini, setKini] = useState(() => Date.now());
+  const [ikutBareng, setIkutBareng] = useState(false);
   useEffect(() => {
     const id = setInterval(() => setKini(Date.now()), 250);
     return () => clearInterval(id);
@@ -202,6 +207,28 @@ export function PanelLive({
       )}
 
       {latihan && !sepi && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/8 px-4 py-3 ring-1 ring-white/12">
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-kertas">Mau ikut gerak bareng {nama}?</p>
+            <p className="text-xs text-kertas/70">Timer, GIF, dan istirahat otomatis sinkron — tanpa foto bukti.</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              buka();
+              setIkutBareng(true);
+            }}
+            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-api px-4 py-2 text-sm font-extrabold text-[#172a3a] transition active:scale-95"
+          >
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
+              <path d="M8 5.5v13l11-6.5z" />
+            </svg>
+            Ikut latihan bareng
+          </button>
+        </div>
+      )}
+
+      {latihan && !sepi && (
         <div className="mt-4 border-t border-kertas/15 pt-4">
           {statusCam === "mati" ? (
             bolehTonton ? (
@@ -286,6 +313,18 @@ export function PanelLive({
             </div>
           )}
         </div>
+      )}
+
+      {ikutBareng && (
+        <LatihanBareng
+          sesiId={sesiId}
+          demo={demo}
+          namaTeman={nama}
+          namaPemantau={namaPemantau}
+          programId={program}
+          data={data}
+          onKeluar={() => setIkutBareng(false)}
+        />
       )}
     </section>
   );
